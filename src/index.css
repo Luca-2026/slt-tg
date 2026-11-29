@@ -315,8 +315,9 @@
 }
 
 @media print {
-  body:has(.planner-page) > div > header,
-  body:has(.planner-page) footer,
+  body:has(.planner-page) .min-h-screen > header,
+  body:has(.planner-page) .min-h-screen > footer,
+  body:has(.planner-page) .min-h-screen > main ~ *,
   .planner-page .planner-screen {
     display: none !important;
   }

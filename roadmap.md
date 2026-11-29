@@ -1,6 +1,10 @@
 # Roadmap: SEO-Metadaten & Regionalseiten (08.11.2026)
 
 ## Konferenzraumplaner (29.11.2026)
+- [ ] Zusätzliche Abnahme: nativen Druck ohne bestätigte Kontaktanlage vollständig ohne SLT-Bericht sperren.
+- [ ] Zusätzliche Abnahme: maßstäblichen 2D-Grundriss und räumliche Ansicht aus demselben gespeicherten Modell in LaTeX und PHP-PDF ausgeben; private Grundrissdatei nicht übertragen.
+- [ ] Zusätzliche Abnahme: Kundenoberfläche zuerst auf nutzbare Raumansicht und kurze Projektinhalte ausrichten; technische Hosting-Erklärungen nur in Betriebsdoku.
+- [ ] Zusätzliche Abnahme: Beispiel-PDF, Browserdruck, Release-/Postbuild-Ergebnis und Commit abschließen.
 - [x] Bestand, Herstellerdaten und Serverprofis-Integrationspunkte geprüft; keinen vorhandenen Planer überschrieben.
 - [x] Öffentliche schreibgeschützte Demo, 3D-/2D-Planung, bestätigte Maus-/Touch-Verschiebung, parametrische Bestuhlung, getrennte Sitzplatzbewertung und Varianten umgesetzt.
 - [x] Lokale PDF-/Bildkalibrierung, echtes DXF, ausdrücklich offene DWG-Fachprüfung, Druckbericht und LaTeX-/PHP-PDF-Optionen umgesetzt und im Browser geprüft.

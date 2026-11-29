@@ -107,6 +107,9 @@ async def run_flow(playwright, server):
         await open_planner(page)
         assert await page.get_by_label("Breite in Metern").is_disabled()
         assert await page.get_by_role("button", name="DXF exportieren").is_disabled()
+        await page.emulate_media(media="print")
+        assert await page.locator("#planner-print-report").count() == 0, "Native print must not expose a report before confirmed contact creation"
+        await page.emulate_media(media="screen")
         await page.get_by_label("Interaktive 3D-Raumszene").screenshot(path=str(OUTPUT / "desktop-scene.png"))
         await unlock(page, "Synthetische Desktop GmbH")
 
@@ -161,11 +164,21 @@ async def run_flow(playwright, server):
         assert "Synthetische Desktop GmbH" in tex_path.read_text()
         pdf_path = await download_from(page, "PDF mit PHP-Fallback", OUTPUT / "desktop-report.pdf")
         assert pdf_path.read_bytes()[:5] == b"%PDF-"
+        pdf_info = subprocess.check_output(["pdfinfo", str(pdf_path)], text=True)
+        assert int(pdf_info.split("Pages:")[1].splitlines()[0].strip()) >= 2
+        pdf_text = subprocess.check_output(["pdftotext", str(pdf_path), "-"], text=True)
+        assert "MODELLANSICHTEN" in pdf_text and "Massstablicher Grundriss" in pdf_text and "Raeumliche Modellansicht" in pdf_text
 
         await page.evaluate("window.__printed = false; window.print = () => { window.__printed = true; }")
         await page.get_by_role("button", name="Bericht anzeigen / drucken").click()
         await page.wait_for_function("window.__printed === true")
         assert await page.locator("#planner-print-report").is_visible()
+        assert await page.get_by_test_id("report-model-2d").is_visible()
+        assert await page.get_by_test_id("report-model-3d").is_visible()
+        await page.emulate_media(media="print")
+        assert not await page.locator("header.fixed").is_visible(), "Global navigation must not overlay the printable report"
+        await page.locator("#planner-print-report").screenshot(path=str(OUTPUT / "browser-print-report.png"))
+        await page.emulate_media(media="screen")
 
         await page.locator('input[type="file"]').set_input_files(str(pdf_path))
         floor_canvas = page.locator("canvas[aria-label^='Grundriss:']")

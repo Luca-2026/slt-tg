@@ -107,6 +107,11 @@ for (const extension of ["json", "sqlite"]) {
     assert.ok(texText.includes("Müller \\& Co\\_\\#"));
     assert.ok(texText.includes("Test \\{Kontakt\\}"));
     assert.ok(texText.includes("keine aktuellen Herstellerpreise"));
+    assert.ok(texText.includes("\\usepackage{tikz}"));
+    assert.ok(texText.includes("Maßstäblicher Grundriss"));
+    assert.ok(texText.includes("Räumliche Modellansicht"));
+    assert.ok((texText.match(/\\begin\{tikzpicture\}/g) || []).length === 2);
+    assert.ok(!texText.includes("data:image"), "Private background data must not enter LaTeX");
 
     const pdf = await request(server.url, { action: "report", id, editToken, format: "pdf" }, auth);
     assert.equal(pdf.response.headers.get("x-report-engine"), "php-fallback");
@@ -114,7 +119,14 @@ for (const extension of ["json", "sqlite"]) {
     const pdfPath = join(directory, "report.pdf"); writeFileSync(pdfPath, pdf.payload);
     const info = spawnSync("pdfinfo", [pdfPath], { encoding: "utf8" });
     assert.equal(info.status, 0, info.stderr);
-    assert.match(info.stdout, /Pages:\s+[1-9]/);
+    const pageCount = Number(info.stdout.match(/Pages:\s+(\d+)/)?.[1]);
+    assert.ok(pageCount >= 2, `PDF must include a separate vector model page: ${info.stdout}`);
+    const text = spawnSync("pdftotext", [pdfPath, "-"], { encoding: "utf8" });
+    assert.equal(text.status, 0, text.stderr);
+    assert.ok(text.stdout.includes("MODELLANSICHTEN"));
+    assert.ok(text.stdout.includes("Massstablicher Grundriss"));
+    assert.ok(text.stdout.includes("Raeumliche Modellansicht"));
+    assert.ok(!pdf.payload.includes(Buffer.from("data:image")), "Private background data must not enter PDF");
     await request(server.url, { action: "report", id, editToken: "wrong", format: "pdf" }, { ...auth, expected: 403 });
     await request(server.url, { action: "report", id, editToken, format: "dwg" }, { ...auth, expected: 400 });
 

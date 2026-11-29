@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/room-planner-visuals.php';
+
 function room_planner_tex_escape(string $value): string
 {
     $replacements = [
@@ -73,6 +75,7 @@ function room_planner_tex(array $record): string
         '@@HEIGHT@@' => number_format($plan['height'], 2, ',', '.'),
         '@@SEATS@@' => (string) $plan['seatCount'],
         '@@CAMERA@@' => room_planner_tex_escape($plan['cameraId']),
+        '@@MODELVIEWS@@' => room_planner_tex_visuals($plan),
         '@@BOMROWS@@' => $rows,
         '@@BUDGETLOW@@' => number_format($low, 0, ',', '.'),
         '@@BUDGETHIGH@@' => number_format($high, 0, ',', '.'),
@@ -195,23 +198,26 @@ function room_planner_plain_pdf(array $record): string
         }
     }
     $pages = array_chunk($wrapped, 46);
+    $pageStreams = [room_planner_pdf_visual_stream($plan)];
+    foreach ($pages as $pageLines) {
+        $textStream = "BT /F1 9 Tf 42 800 Td 15 TL\n";
+        foreach ($pageLines as $line) {
+            $textStream .= '(' . room_planner_pdf_escape($line) . ") Tj T*\n";
+        }
+        $pageStreams[] = $textStream . 'ET';
+    }
     $objects = [1 => '', 2 => '', 3 => '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'];
     $pageReferences = [];
     $next = 4;
-    foreach ($pages as $pageLines) {
+    foreach ($pageStreams as $stream) {
         $pageNumber = $next++;
         $contentNumber = $next++;
         $pageReferences[] = $pageNumber . ' 0 R';
         $objects[$pageNumber] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents $contentNumber 0 R >>";
-        $stream = "BT /F1 9 Tf 42 800 Td 15 TL\n";
-        foreach ($pageLines as $line) {
-            $stream .= '(' . room_planner_pdf_escape($line) . ") Tj T*\n";
-        }
-        $stream .= 'ET';
         $objects[$contentNumber] = '<< /Length ' . strlen($stream) . " >>\nstream\n" . $stream . "\nendstream";
     }
     $objects[1] = '<< /Type /Catalog /Pages 2 0 R >>';
-    $objects[2] = '<< /Type /Pages /Kids [' . implode(' ', $pageReferences) . '] /Count ' . count($pages) . ' >>';
+    $objects[2] = '<< /Type /Pages /Kids [' . implode(' ', $pageReferences) . '] /Count ' . count($pageStreams) . ' >>';
     ksort($objects);
     $pdf = "%PDF-1.4\n%SLT\n";
     $offsets = [0];

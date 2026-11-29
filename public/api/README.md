@@ -7,7 +7,7 @@ Die Dateien in diesem Verzeichnis werden von Vite unverändert nach `dist/api/` 
 - PHP 8.1 oder neuer, JSON und Session-Unterstützung.
 - Optional `pdo_sqlite`; ohne SQLite arbeitet dieselbe Ablage mit einer exklusiv gesperrten JSON-Datei und atomarem Ersetzen.
 - Schreibzugriff auf ein Verzeichnis **außerhalb des öffentlichen Webroot**.
-- Optional LaTeX: `pdflatex`, `proc_open` und die im Template verwendeten Standardpakete. Ohne ausdrückliche Aktivierung wird LaTeX nie ausgeführt.
+- Optional LaTeX: `pdflatex`, `proc_open` und die Template-Pakete einschließlich TikZ/PGF. Ohne ausdrückliche Aktivierung wird LaTeX nie ausgeführt.
 
 ## Konfiguration über die Hosting-Umgebung
 
