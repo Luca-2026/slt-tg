@@ -29,7 +29,7 @@ function submitStep() {
 }
 function contact() {
   fireEvent.change(screen.getByLabelText("Firma *"), { target: { value: " Test GmbH " } });
-  fireEvent.change(screen.getByLabelText("Ansprechpartner *"), { target: { value: "Jörg Müller" } });
+  fireEvent.change(screen.getByLabelText("Ansprechpartner *"), { target: { value: "Testkontakt" } });
   fireEvent.change(screen.getByLabelText("E-Mail *"), { target: { value: "test@example.com" } });
 }
 function finish() {
@@ -68,7 +68,7 @@ describe("Project request interaction with exclusively mocked delivery", () => {
     setup(); finish(); fireEvent.click(document.getElementById("dsgvo") as HTMLElement); submitStep();
     await waitFor(() => expect(mocks.invoke).toHaveBeenCalledTimes(1));
     expect(mocks.invoke).toHaveBeenCalledWith("send-contact-email", { body: expect.objectContaining({
-      type: "project", company: "Test GmbH", name: "Jörg Müller", email: "test@example.com", roomType: "Konferenzraum", attachments: [],
+      type: "project", company: "Test GmbH", name: "Testkontakt", email: "test@example.com", roomType: "Konferenzraum", attachments: [],
     }) });
     await waitFor(() => expect(document.querySelector("form")).toBeNull());
   });
@@ -97,6 +97,46 @@ describe("Project request interaction with exclusively mocked delivery", () => {
     fireEvent.click(consent); submitStep(); submitStep();
     expect(mocks.invoke).toHaveBeenCalledTimes(1);
   });
+  it.each(["error", "abort", "invalid", "empty", "throw"])("never sends partial attachments after a reader %s and retains files and values", async failure => {
+    let reads = 0;
+    vi.stubGlobal("FileReader", class {
+      result: unknown = null;
+      onload?: () => void;
+      onerror?: () => void;
+      onabort?: () => void;
+      readAsDataURL() {
+        reads++;
+        if (reads === 1) { this.result = "data:application/pdf;base64,c2ltdWxhdGVk"; this.onload?.(); return; }
+        if (failure === "throw") throw new Error("simulated");
+        if (failure === "empty") { this.result = "data:application/pdf;base64,"; this.onload?.(); return; }
+        if (failure === "invalid") { this.result = "not a data URL"; this.onload?.(); }
+        else if (failure === "abort") this.onabort?.();
+        else this.onerror?.();
+      }
+    });
+    setup(); contact(); submitStep();
+    fireEvent.click(screen.getByLabelText("Konferenzraum")); submitStep(); submitStep();
+    const input = document.getElementById("fileUpload");
+    if (!input) throw new Error("Missing upload control");
+    fireEvent.change(input, { target: { files: [
+      new File(["simulated"], "readable.pdf", { type: "application/pdf" }),
+      new File(["simulated"], "test.pdf", { type: "application/pdf" }),
+    ] } });
+    submitStep();
+    const consent = document.getElementById("dsgvo");
+    if (!consent) throw new Error("Missing consent");
+    fireEvent.click(consent); submitStep();
+    await waitFor(() => expect(mocks.toast).toHaveBeenCalledWith(expect.objectContaining({ title: "Anhang konnte nicht gelesen werden" })));
+    expect(mocks.invoke).not.toHaveBeenCalled();
+    expect(reads).toBe(2);
+    fireEvent.click(screen.getByRole("button", { name: "Zurück" }));
+    expect(screen.getByRole("button", { name: "test.pdf entfernen" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "readable.pdf entfernen" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Zurück" }));
+    fireEvent.click(screen.getByRole("button", { name: "Zurück" }));
+    fireEvent.click(screen.getByRole("button", { name: "Zurück" }));
+    expect(screen.getByLabelText("Firma *")).toHaveValue(" Test GmbH ");
+  });
   it.each([
     { data: null, error: new Error("local test failure") },
     { data: { success: false, error: "local test failure" }, error: null },
@@ -110,6 +150,6 @@ describe("Project request interaction with exclusively mocked delivery", () => {
     fireEvent.click(screen.getByRole("button", { name: "Zurück" }));
     fireEvent.click(screen.getByRole("button", { name: "Zurück" }));
     fireEvent.click(screen.getByRole("button", { name: "Zurück" }));
-    expect(screen.getByLabelText("Ansprechpartner *")).toHaveValue("Jörg Müller");
+    expect(screen.getByLabelText("Ansprechpartner *")).toHaveValue("Testkontakt");
   });
 });

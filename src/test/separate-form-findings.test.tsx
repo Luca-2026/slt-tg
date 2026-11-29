@@ -1,4 +1,4 @@
-/** Read-only characterization: these findings are intentionally NOT fixed in this round. */
+/** Contact acceptance regression and read-only characterization of remaining separate findings. */
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -17,8 +17,8 @@ vi.mock("@/components/SEOHead", () => ({ SEOHead: () => null }));
 beforeEach(() => { vi.clearAllMocks(); });
 afterEach(cleanup);
 
-it("documents contact's false success on a resolved success:false response", async () => {
-  mocks.invoke.mockResolvedValue({ data: { success: false }, error: null });
+it.each([false, undefined, "true"])("retains contact inputs unless success is exactly true (%s)", async success => {
+  mocks.invoke.mockResolvedValue({ data: { success }, error: null });
   const { container, getByLabelText } = render(<MemoryRouter><Kontakt /></MemoryRouter>);
   fireEvent.change(getByLabelText("Name *"), { target: { value: "Lokaler Test" } });
   fireEvent.change(getByLabelText("E-Mail *"), { target: { value: "test@example.com" } });
@@ -27,8 +27,22 @@ it("documents contact's false success on a resolved success:false response", asy
   if (!form) throw new Error("Missing contact form");
   fireEvent.submit(form);
   await waitFor(() => expect(mocks.toast).toHaveBeenCalled());
+  expect(mocks.toast.mock.calls[0]?.[0].variant).toBe("destructive");
+  expect(getByLabelText("Name *")).toHaveValue("Lokaler Test");
+  expect(getByLabelText("Nachricht *")).toHaveValue("Lokaler Test");
+});
+
+it("clears contact inputs only after positive acceptance", async () => {
+  mocks.invoke.mockResolvedValue({ data: { success: true }, error: null });
+  const { container, getByLabelText } = render(<MemoryRouter><Kontakt /></MemoryRouter>);
+  fireEvent.change(getByLabelText("Name *"), { target: { value: "Testformular" } });
+  fireEvent.change(getByLabelText("E-Mail *"), { target: { value: "test@example.com" } });
+  fireEvent.change(getByLabelText("Nachricht *"), { target: { value: "Simulierte Anfrage" } });
+  const form = container.querySelector("form");
+  if (!form) throw new Error("Missing form");
+  fireEvent.submit(form);
+  await waitFor(() => expect(getByLabelText("Name *")).toHaveValue(""));
   expect(mocks.toast.mock.calls[0]?.[0].variant).not.toBe("destructive");
-  expect(getByLabelText("Name *")).toHaveValue("");
 });
 
 it("documents contact's lack of a whitespace-only input guard", async () => {

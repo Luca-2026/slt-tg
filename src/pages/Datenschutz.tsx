@@ -374,8 +374,7 @@ const Datenschutz = () => {
                 <h3 className="text-lg font-semibold text-foreground mb-3">Google Fonts (lokales Hosting)</h3>
                 <p className="text-muted-foreground mb-4">
                   Diese Seite nutzt zur einheitlichen Darstellung von Schriftarten so genannte Google Fonts, die von Google bereitgestellt werden. 
-                  Die Google Fonts (Montserrat) werden über ein externes CDN geladen. Dabei kann Ihre IP-Adresse an den CDN-Anbieter übermittelt werden. 
-                  Es erfolgt keine weitergehende Zusammenführung der Daten mit anderen Diensten von Google.
+                  Montserrat wird lokal von unserem Webserver geladen. Für das Laden dieser Schriftart wird keine Verbindung zu den Schriftservern von Google hergestellt.
                 </p>
                 <p className="text-muted-foreground mb-4">
                   Die Nutzung von Google Fonts erfolgt auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO. Der Websitebetreiber hat ein berechtigtes 

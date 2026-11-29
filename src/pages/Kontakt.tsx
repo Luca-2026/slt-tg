@@ -12,6 +12,7 @@ import { scrollReveal, useScrollAnimation } from "@/hooks/useScrollAnimation";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Mail, MapPin, Phone, Send, MessageSquare } from "lucide-react";
+import { projectResponseAccepted } from "@/lib/project-request-validation";
 
 const Kontakt = () => {
   const { toast } = useToast();
@@ -42,6 +43,7 @@ const Kontakt = () => {
       });
 
       if (error) throw error;
+      if (!projectResponseAccepted(data)) throw new Error("Nachricht wurde nicht bestätigt.");
 
       toast({
         title: "Nachricht gesendet!",
@@ -50,7 +52,6 @@ const Kontakt = () => {
 
       setFormData({ name: "", email: "", phone: "", message: "" });
     } catch (error) {
-      console.error("Error sending message:", error);
       toast({
         title: "Fehler beim Senden",
         description: "Bitte versuchen Sie es später erneut oder kontaktieren Sie uns direkt per E-Mail.",

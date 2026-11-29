@@ -11,6 +11,9 @@ import { ArrowRight, CheckCircle, MapPin, Phone, Mail, ChevronDown } from "lucid
 import { cities, topics, getContentOverride } from "@/data/localSEO";
 import { getRegion, referenzenFuerLeistung, visibleFaqs, isServiceKey, isPlaceholder } from "@/data/regionen";
 import { regionalSupplements } from "@/data/regionalSupplements";
+import { regionalHubs } from "@/data/regionalNavigation";
+
+const topicHub = (topicKey: string) => Object.entries(regionalHubs).find(([, keys]) => keys.includes(topicKey))?.[0];
 
 interface LocalSEOPageProps {
   topicKey: string;
@@ -43,7 +46,7 @@ const LocalSEOPage = ({ topicKey, cityKey }: LocalSEOPageProps) => {
       <SEOHead title={h1} description={content.einleitung ?? ""} />
       <section className="py-20 lg:py-28 bg-gradient-to-b from-primary/5 to-background">
         <div className="section-container">
-          <Breadcrumbs items={[{ label: topic.title, href: `/${topic.baseSlug}/krefeld` }, { label: region.stadt }]} />
+          <Breadcrumbs items={[{ label: topic.title, href: topicHub(topicKey) }, { label: region.stadt }]} />
           <div className="max-w-3xl mx-auto mt-6">
             <h1 className="text-4xl lg:text-5xl font-bold text-foreground mb-6">{h1}</h1>
             {content.einleitung && <p className="text-muted-foreground leading-relaxed" data-regional-intro>{content.einleitung}</p>}
@@ -121,7 +124,7 @@ const NrwFallback = ({ topicKey, cityKey }: LocalSEOPageProps) => {
 
       <section className="py-20 lg:py-28 bg-gradient-to-b from-primary/5 to-background">
         <div className="section-container">
-          <Breadcrumbs items={[{ label: topic.title, href: `/${topic.baseSlug}/krefeld` }, { label: city.name }]} />
+          <Breadcrumbs items={[{ label: topic.title, href: topicHub(topicKey) }, { label: city.name }]} />
           <div className="max-w-3xl mx-auto text-center mt-6">
             <Badge variant="outline" className="mb-6">
               <MapPin className="h-3 w-3 mr-1" />

@@ -6,6 +6,7 @@ import { useLocation } from "react-router-dom";
 import { JsonLd } from "@/components/JsonLd";
 import { ALL_ROUTES } from "@/data/seo-routes";
 import { buildGlobalSchemas, resolveRouteSchemas } from "@/data/schemas";
+import { RegionalNavigation } from "@/components/RegionalNavigation";
 
 interface LayoutProps {
   children: ReactNode;
@@ -20,6 +21,7 @@ export function Layout({ children }: LayoutProps) {
       <Header />
       <main className="flex-1 pt-20 lg:pt-24">
         {children}
+        <RegionalNavigation path={pathname} />
       </main>
       <Footer />
       <CookieConsent />

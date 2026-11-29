@@ -2,6 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Montserrat 5.3.0 via Fontsource, SIL OFL 1.1; bundled on our own origin. */
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../node_modules/@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Montserrat";
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../node_modules/@fontsource-variable/montserrat/files/montserrat-latin-wght-italic.woff2") format("woff2");
+}
+
 /* SLT Technology Group - Design System
    Dark Navy Blue Theme with Orange Corporate Color
    All colors in HSL format */

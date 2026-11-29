@@ -1,5 +1,13 @@
 # Roadmap: SEO-Metadaten & Regionalseiten (08.11.2026)
 
+## Zweite Korrekturrunde (29.11.2026, nur Quellcode)
+- [x] Bereits entfernte CV-Lesepolicy exakt als nicht ausgeführten SQL-Entwurf in docs/pending-migrations sichern; historische Migration, Upload/Insert und Service-Role-Code unverändert; Datenschutz-/Zustellaudit dokumentiert.
+- [ ] SQL-Entwurf als registrierte Folgemigration übernehmen: blockiert durch plattformseitig schreibgeschütztes Migrationsverzeichnis; verfügbare Migrationsfunktion führt live aus und ist hier ausdrücklich untersagt.
+- [x] Katalogbasierte Navigation für alle 36 Regionalrouten; Chromium-Snapshot-Linkgraph ab Startseite 36/36 erreichbar, keine neuen/selbstbezogenen Ziele; Redaktion/Sitemap unverändert. Pfadketten in docs/regional-reachability.tsv.
+- [x] Montserrat normal/kursiv lokal mit OFL-Lizenz bereitgestellt; null Google-Font-Anfragen, mobile Darstellung/Kursiv in Chromium geprüft; widersprüchlichen CDN-Tatsachensatz an lokale Auslieferung angepasst.
+- [x] Kontakt nur bei success:true erfolgreich; fünf Dateilesefehlerfälle ohne Teilversand mit erhaltenen Dateien/Werten geprüft; dokumentierte 40-MB-Mailgrenze und Folgeempfehlung ohne neues Zahlenlimit.
+- [x] 120 Tests, 2 Chromium-Tests und 42 echte Vorschau-Snapshots mit 0 % JS/no-JS-Abweichung bestanden; Einschränkungen in docs/second-correction-round.md dokumentiert; kein Produktionsbuild, Live-Zugriff oder Rollout.
+
 ## Erste Korrekturrunde (29.11.2026, nur Lovable)
 - [x] Projektanfrage: schrittweise und abschließende Validierung, zugängliche Fehler, erhaltene Anhänge, Doppelversandschutz und ausschließlich abgefangene Versandtests; 27 gezielte Tests bestanden.
 - [x] Homepage: sichtbare einzelne H1, statischer untergeordneter Slogan, falscher globaler Preload entfernt; Desktop/390px/Reduced Motion/JS-Parität geprüft.

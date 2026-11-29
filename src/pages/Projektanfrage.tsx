@@ -194,13 +194,20 @@ const Projektanfrage = () => {
   const fileToBase64 = (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
-      reader.readAsDataURL(file);
       reader.onload = () => {
-        const result = reader.result as string;
-        // Remove the data:...;base64, prefix
-        resolve(result.split(",")[1]);
+        const result = reader.result;
+        if (typeof result !== "string" || !/^data:[^,]*;base64,/.test(result)) {
+          reject(new Error("ATTACHMENT_READ_FAILED"));
+          return;
+        }
+        const content = result.slice(result.indexOf(",") + 1);
+        if (!content) { reject(new Error("ATTACHMENT_READ_FAILED")); return; }
+        resolve(content);
       };
-      reader.onerror = reject;
+      reader.onerror = () => reject(new Error("ATTACHMENT_READ_FAILED"));
+      reader.onabort = () => reject(new Error("ATTACHMENT_READ_FAILED"));
+      try { reader.readAsDataURL(file); }
+      catch { reject(new Error("ATTACHMENT_READ_FAILED")); }
     });
   };
 
@@ -246,10 +253,14 @@ const Projektanfrage = () => {
         description: "Vielen Dank! Wir melden uns innerhalb von 24 Stunden bei Ihnen.",
       });
     } catch (error) {
-      setSubmitError("Ihre Anfrage konnte nicht gesendet werden. Ihre Eingaben bleiben erhalten. Bitte versuchen Sie es erneut.");
+      const attachmentFailed = error instanceof Error && error.message === "ATTACHMENT_READ_FAILED";
+      const description = attachmentFailed
+        ? "Ein ausgewählter Anhang konnte nicht gelesen werden. Es wurde nichts gesendet. Ihre Dateien und Eingaben bleiben erhalten. Bitte wählen Sie den Anhang erneut aus."
+        : "Ihre Anfrage konnte nicht gesendet werden. Ihre Eingaben bleiben erhalten. Bitte versuchen Sie es erneut.";
+      setSubmitError(description);
       toast({
-        title: "Fehler beim Senden",
-        description: "Bitte versuchen Sie es später erneut oder kontaktieren Sie uns direkt per E-Mail.",
+        title: attachmentFailed ? "Anhang konnte nicht gelesen werden" : "Fehler beim Senden",
+        description,
         variant: "destructive",
       });
     } finally {

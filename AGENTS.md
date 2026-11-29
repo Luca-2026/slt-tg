@@ -28,3 +28,6 @@
 - Project requests share step/final Zod validation and require explicit successful email-function acceptance; this keeps keyboard navigation and error responses from bypassing required inputs or showing false success.
 - Homepage positioning uses one visible H1 and a single static subordinate slogan; prioritize the actual hero image on the homepage instead of preloading a different image across every route.
 - Marquee copies are aria-hidden and removed from tab order; original links remain keyboard-accessible with motion stopped on focus to prevent duplicated or moving navigation.
+- Regional navigation derives hub and same-city links from the existing route catalogue inside main, not the global footer, to make every regional route reachable without changing editorial data.
+- Bundle licensed Montserrat normal/italic variable fonts locally so preview and static exports never request Google font servers.
+- Attachment read errors abort the complete project request and retain state; contact acceptance requires explicit success, so incomplete requests cannot appear sent.
