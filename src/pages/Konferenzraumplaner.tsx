@@ -9,6 +9,7 @@ import { HardwareAdvisor } from "@/features/room-planner/HardwareAdvisor";
 import { BomAndVariants } from "@/features/room-planner/BomAndVariants";
 import { ContactGate } from "@/features/room-planner/ContactGate";
 import { FloorPlanImport } from "@/features/room-planner/FloorPlanImport";
+import { PlanFileImport } from "@/features/room-planner/PlanFileImport";
 import { Plan2D } from "@/features/room-planner/Plan2D";
 import { PlannerControls } from "@/features/room-planner/PlannerControls";
 import { PrintableReport } from "@/features/room-planner/PrintableReport";
@@ -22,6 +23,8 @@ const initialPlan = (): RoomPlan => ({ ...DEFAULT_PLAN, table: { ...DEFAULT_PLAN
 
 export default function Konferenzraumplaner() {
   const [plan, setPlan] = useState<RoomPlan>(initialPlan);
+  const [importPreview, setImportPreview] = useState<RoomPlan | null>(null);
+  const scenePlan = importPreview ?? plan;
   const [variants, setVariants] = useState<PlannerVariant[]>([]);
   const [session, setSession] = useState<PlannerSession | null>(null);
   const [contact, setContact] = useState<PlannerContact | null>(null);
@@ -87,9 +90,10 @@ export default function Konferenzraumplaner() {
           </section>
 
           <div id="arbeitsbereich" className="section-container grid scroll-mt-28 gap-6 py-5">
-            <div className="planner-workspace"><PlannerControls plan={plan} readOnly={readOnly} onChange={updatePlan} /><RoomScene3D plan={plan} readOnly={readOnly} onChange={updatePlan} /></div>
-            <Plan2D plan={plan} readOnly={readOnly} onChange={updatePlan} background={background} />
-            <AssessmentPanel plan={plan} />
+            <PlanFileImport plan={plan} csrf={csrf} dwgEnabled={capabilities?.dwgEnabled ?? false} onPreview={setImportPreview} onConfirm={setPlan} />
+            <div className="planner-workspace"><PlannerControls plan={plan} readOnly={readOnly} onChange={updatePlan} /><RoomScene3D plan={scenePlan} readOnly={readOnly || !!importPreview} onChange={updatePlan} /></div>
+            <Plan2D plan={scenePlan} readOnly={readOnly || !!importPreview} onChange={updatePlan} background={background} />
+            <AssessmentPanel plan={scenePlan} />
             <HardwareAdvisor plan={plan} session={session} variants={variants} onChange={updatePlan} />
           </div>
 

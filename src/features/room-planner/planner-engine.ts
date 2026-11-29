@@ -1,5 +1,6 @@
 import { CAMERAS, DISPLAY_BUDGETS, MXA920, VXC4, getCamera } from "./device-catalog";
 import type { MicrophoneId, PlannerVariant, Point, RoomPlan, SpeakerId } from "./planner-types";
+import { roomContains, interiorPoint, roomOutline, polygonArea, roomSight } from "./room-geometry";
 
 export const DEFAULT_PLAN: RoomPlan = {
   name: "Boardroom – Ausgangsvorschlag",
@@ -57,10 +58,14 @@ export function clamp(value: number, min: number, max: number): number {
 }
 
 export function clampPoint(point: Point, plan: RoomPlan, margin = 0.25): Point {
-  return {
+  const next = {
     x: clamp(Number.isFinite(point.x) ? point.x : margin, margin, plan.width - margin),
     y: clamp(Number.isFinite(point.y) ? point.y : margin, margin, plan.length - margin),
   };
+  if (!plan.outline || roomContains(plan,next)) return next;
+  const center=interiorPoint(roomOutline(plan));
+  for(let t=0;t<=1;t+=.01){const p={x:next.x+(center.x-next.x)*t,y:next.y+(center.y-next.y)*t};if(roomContains(plan,p,margin))return p;}
+  return center;
 }
 
 export function tableDimensions(plan: RoomPlan): { width: number; length: number } {
@@ -114,7 +119,7 @@ export function assessSeats(plan: RoomPlan): SeatAssessment[] {
   return generateSeats(plan).map((seat) => {
     const optical = angularDistanceToAxis(seat.position, plan.camera);
     const vertical = Math.abs(Math.atan2(plan.cameraHeight - 1.15, optical.distance) * 180 / Math.PI);
-    const inCamera = optical.forward && optical.horizontal <= camera.horizontalFov / 2 && vertical <= camera.verticalFov / 2;
+    const inCamera = optical.forward && optical.horizontal <= camera.horizontalFov / 2 && vertical <= camera.verticalFov / 2 && roomSight(plan,plan.camera,seat.position);
 
     let inMicrophone: boolean | null = null;
     if (plan.microphoneId === "shure-mxa920") {
@@ -134,7 +139,7 @@ export function assessSeats(plan: RoomPlan): SeatAssessment[] {
       microphone: inMicrophone,
       speakerNominal: inSpeakerNominal,
       distanceToCamera: optical.distance,
-      result: relevantChecks.every(Boolean) ? "im-modell" : "pruefen",
+      result: relevantChecks.every(Boolean) && roomContains(plan,seat.position,.25) ? "im-modell" : "pruefen",
     };
   });
 }
@@ -146,7 +151,7 @@ export function summarizePlan(plan: RoomPlan) {
     microphoneCovered: assessments.filter((assessment) => assessment.microphone === true).length,
     speakerNominalCovered: assessments.filter((assessment) => assessment.speakerNominal === true).length,
     total: assessments.length,
-    area: plan.width * plan.length,
+    area: polygonArea(roomOutline(plan)),
   };
 }
 
@@ -194,7 +199,7 @@ export function deviceChains(plan: RoomPlan): { title: string; chain: string[] }
 }
 
 export function createVariant(plan: RoomPlan, index: number): PlannerVariant {
-  return { id: `variant-${Date.now()}-${index}`, name: `Variante ${index}`, plan: { ...plan, name: `Variante ${index}` } };
+  return { id: `variant-${Date.now()}-${index}`, name: `Variante ${index}`, plan: { ...structuredClone(plan), name: `Variante ${index}` } };
 }
 
 export function normalizeForCamera(plan: RoomPlan, cameraId: RoomPlan["cameraId"]): RoomPlan {

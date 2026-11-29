@@ -1,5 +1,7 @@
 import type { PlannerContact, RoomPlan } from "./planner-types";
 
+import { validOutline, roomContains } from "./room-geometry";
+
 export type ContactErrors = Partial<Record<keyof PlannerContact, string>>;
 
 export function validateContact(contact: PlannerContact): ContactErrors {
@@ -15,7 +17,8 @@ export function isPlanWithinBounds(plan: RoomPlan): boolean {
   const points = [plan.table, plan.camera, plan.microphone, ...plan.speakers];
   return plan.width >= 3 && plan.width <= 20 && plan.length >= 3 && plan.length <= 25 && plan.height >= 2.4 && plan.height <= 6
     && Number.isInteger(plan.seatCount) && plan.seatCount >= 2 && plan.seatCount <= 24
-    && points.every((point) => Number.isFinite(point.x) && Number.isFinite(point.y) && point.x >= 0 && point.x <= plan.width && point.y >= 0 && point.y <= plan.length);
+    && (!plan.outline || validOutline(plan.outline))
+    && points.every((point) => Number.isFinite(point.x) && Number.isFinite(point.y) && point.x >= 0 && point.x <= plan.width && point.y >= 0 && point.y <= plan.length && roomContains(plan,point));
 }
 
 export function safePlanForTransport(plan: RoomPlan): RoomPlan {

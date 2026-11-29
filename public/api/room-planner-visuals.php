@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/room-planner-geometry.php';
+
 /** Shared geometric report model. No imported background data enters these functions. */
 function room_planner_visual_table(array $plan): array
 {
@@ -68,11 +70,11 @@ function room_planner_tex_visuals(array $plan): string
     $n = static fn(float $value): string => room_planner_visual_number($value * $scale);
     $table = room_planner_visual_table($plan);
     $cameraFov = room_planner_visual_camera_fov($plan['cameraId']);
-    $left = room_planner_visual_ray($plan['camera'], -$cameraFov / 2 * M_PI / 180, $plan['width'], $plan['length']);
-    $right = room_planner_visual_ray($plan['camera'], $cameraFov / 2 * M_PI / 180, $plan['width'], $plan['length']);
+    $left = room_planner_polygon_ray($plan, -$cameraFov / 2 * M_PI / 180);
+    $right = room_planner_polygon_ray($plan, $cameraFov / 2 * M_PI / 180);
     $tex = "\\section*{Modellansichten}\nMaßstäblicher Grundriss und schematische räumliche Ansicht aus demselben gespeicherten parametrischen Modell. Eine importierte Hintergrunddatei ist nicht enthalten.\n";
     $tex .= "\\begin{center}\\begin{tikzpicture}[x=1mm,y=1mm]\n";
-    $tex .= '\\draw[SLTBlue,thick] (0,0) rectangle (' . $n($plan['width']) . ',' . $n($plan['length']) . ");\n";
+    $tex .= '\\draw[SLTBlue,thick] ' . implode(' -- ',array_map(static fn(array $p): string => '(' . $n($p['x']) . ',' . $n($p['y']) . ')',room_planner_outline($plan))) . " -- cycle;\n";
     $tex .= '\\draw[SLTOrange] (' . $n($plan['camera']['x']) . ',' . $n($plan['camera']['y']) . ') -- (' . $n($left['x']) . ',' . $n($left['y']) . ');' . "\n";
     $tex .= '\\draw[SLTOrange] (' . $n($plan['camera']['x']) . ',' . $n($plan['camera']['y']) . ') -- (' . $n($right['x']) . ',' . $n($right['y']) . ');' . "\n";
     if ($plan['microphoneId'] === 'shure-mxa920') {
@@ -99,12 +101,11 @@ function room_planner_tex_visuals(array $plan): string
 
     $project = room_planner_visual_projection($plan);
     $p = static fn(array $point, float $z = 0): array => $project($point, $z);
-    $floor = [ $p(['x' => 0, 'y' => 0]), $p(['x' => $plan['width'], 'y' => 0]), $p(['x' => $plan['width'], 'y' => $plan['length']]), $p(['x' => 0, 'y' => $plan['length']]) ];
+    $floor = array_map($p,room_planner_outline($plan));
     $path = static function (array $points): string { return implode(' -- ', array_map(static fn(array $point): string => '(' . room_planner_visual_number($point['x']) . ',' . room_planner_visual_number($point['y']) . ')', $points)) . ' -- cycle'; };
     $tex .= "\\begin{center}\\begin{tikzpicture}[x=1mm,y=1mm]\n";
     $tex .= '\\draw[SLTBlue,fill=SLTBlue!8] ' . $path($floor) . ";\n";
-    $tex .= '\\draw[SLTBlue,fill=SLTBlue!12] ' . $path([$p(['x' => 0, 'y' => $plan['length']]), $p(['x' => $plan['width'], 'y' => $plan['length']]), $p(['x' => $plan['width'], 'y' => $plan['length']], $plan['height']), $p(['x' => 0, 'y' => $plan['length']], $plan['height'])]) . ";\n";
-    $tex .= '\\draw[SLTBlue,fill=SLTBlue!5] ' . $path([$p(['x' => 0, 'y' => 0]), $p(['x' => 0, 'y' => $plan['length']]), $p(['x' => 0, 'y' => $plan['length']], $plan['height']), $p(['x' => 0, 'y' => 0], $plan['height'])]) . ";\n";
+    foreach (room_planner_outline($plan) as $i=>$a) { $b=room_planner_outline($plan)[($i+1)%count(room_planner_outline($plan))]; $tex .= '\\draw[SLTBlue,fill=SLTBlue!5] ' . $path([$p($a),$p($b),$p($b,$plan['height']),$p($a,$plan['height'])]) . ";\n"; }
     $corners = [
         ['x' => $plan['table']['x'] - $table['width'] / 2, 'y' => $plan['table']['y'] - $table['length'] / 2],
         ['x' => $plan['table']['x'] + $table['width'] / 2, 'y' => $plan['table']['y'] - $table['length'] / 2],
@@ -152,12 +153,12 @@ function room_planner_pdf_visual_stream(array $plan): string
     $scale = min(490 / $plan['width'], 255 / $plan['length']);
     $originX = 42 + (511 - $plan['width'] * $scale) / 2; $originY = 480;
     $map = static fn(array $point): array => ['x' => $originX + $point['x'] * $scale, 'y' => $originY + $point['y'] * $scale];
-    $stream .= room_planner_visual_number($originX) . ' ' . room_planner_visual_number($originY) . ' ' . room_planner_visual_number($plan['width'] * $scale) . ' ' . room_planner_visual_number($plan['length'] * $scale) . " re S\n";
+    $outline=room_planner_outline($plan); $stream .= room_planner_pdf_visual_polygon(array_map($map,array_merge($outline,[$outline[0]])));
     $fov = room_planner_visual_camera_fov($plan['cameraId']);
     $camera = $map($plan['camera']);
     $stream .= "1 0.557 0.008 RG\n";
     foreach ([-$fov / 2, $fov / 2] as $degrees) {
-        $end = $map(room_planner_visual_ray($plan['camera'], $degrees * M_PI / 180, $plan['width'], $plan['length']));
+        $end = $map(room_planner_polygon_ray($plan, $degrees * M_PI / 180));
         $stream .= room_planner_visual_number($camera['x']) . ' ' . room_planner_visual_number($camera['y']) . ' m ' . room_planner_visual_number($end['x']) . ' ' . room_planner_visual_number($end['y']) . " l S\n";
     }
     if ($plan['microphoneId'] === 'shure-mxa920') {
@@ -181,11 +182,9 @@ function room_planner_pdf_visual_stream(array $plan): string
     $stream .= "0 0 0 rg\n" . room_planner_pdf_visual_text('Raeumliche Modellansicht / schematische Perspektive', 42, 420, 11);
     $project = room_planner_visual_projection($plan);
     $p = static function (array $point, float $z = 0) use ($project): array { $value = $project($point, $z); return ['x' => $value['x'] + 120, 'y' => $value['y'] + 190]; };
-    $floor = [$p(['x' => 0, 'y' => 0]), $p(['x' => $plan['width'], 'y' => 0]), $p(['x' => $plan['width'], 'y' => $plan['length']]), $p(['x' => 0, 'y' => $plan['length']])];
+    $floor = array_map($p,room_planner_outline($plan));
     $stream .= "0.93 0.96 0.98 rg 0 0.314 0.49 RG\n" . room_planner_pdf_visual_polygon($floor, true);
-    $back = [$p(['x' => 0, 'y' => $plan['length']]), $p(['x' => $plan['width'], 'y' => $plan['length']]), $p(['x' => $plan['width'], 'y' => $plan['length']], $plan['height']), $p(['x' => 0, 'y' => $plan['length']], $plan['height'])];
-    $stream .= "0.9 0.94 0.96 rg\n" . room_planner_pdf_visual_polygon($back, true);
-    $stream .= "0 0.314 0.49 RG\n" . room_planner_pdf_visual_polygon(array_merge($back, [$back[0]]));
+    foreach (room_planner_outline($plan) as $i=>$a) { $b=room_planner_outline($plan)[($i+1)%count(room_planner_outline($plan))]; $wall=[$p($a),$p($b),$p($b,$plan['height']),$p($a,$plan['height'])]; $stream .= "0 0.314 0.49 RG\n" . room_planner_pdf_visual_polygon(array_merge($wall,[$wall[0]])); }
     $corners = [
         ['x' => $plan['table']['x'] - $table['width'] / 2, 'y' => $plan['table']['y'] - $table['length'] / 2],
         ['x' => $plan['table']['x'] + $table['width'] / 2, 'y' => $plan['table']['y'] - $table['length'] / 2],

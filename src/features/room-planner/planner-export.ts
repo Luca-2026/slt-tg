@@ -1,6 +1,8 @@
 import { budgetTotal, generateSeats, tableDimensions } from "./planner-engine";
 import type { PlannerContact, PlannerVariant, RoomPlan } from "./planner-types";
 
+import { roomOutline } from "./room-geometry";
+
 function dxfPair(code: number, value: string | number): string {
   return `${code}\n${value}\n`;
 }
@@ -20,7 +22,7 @@ function dxfText(layer: string, point: { x: number; y: number }, text: string): 
 
 export function createDxf(plan: RoomPlan): string {
   const table = tableDimensions(plan);
-  const corners = [{ x: 0, y: 0 }, { x: plan.width, y: 0 }, { x: plan.width, y: plan.length }, { x: 0, y: plan.length }];
+  const corners = roomOutline(plan);
   let entities = corners.map((corner, index) => dxfLine("RAUM", corner, corners[(index + 1) % corners.length])).join("");
   const tableCorners = [
     { x: plan.table.x - table.width / 2, y: plan.table.y - table.length / 2 },

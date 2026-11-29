@@ -1,0 +1,109 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=18mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{xcolor}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\definecolor{SLTBlue}{HTML}{00507D}
+\definecolor{SLTOrange}{HTML}{FF8E02}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\begin{document}
+{\color{SLTOrange}\small\bfseries SLT TECHNOLOGY GROUP -- AV-FACHPLANUNG}\par
+{\color{SLTBlue}\Huge\bfseries Konferenzraum-Vorplanung}\par
+{\large Boardroom – Ausgangsvorschlag}\par
+\textcolor{SLTOrange}{\rule{\textwidth}{1.2pt}}
+\textbf{Technische Arbeitsgrundlage -- kein Angebot -- keine verbindliche Auslegung}
+
+\section*{Projekt und Raum}
+\begin{tabular}{>{\bfseries}p{38mm}p{110mm}}
+Firma & Import Test GmbH \\
+Ansprechpartner & Lokaler Test \\
+E-Mail & test@example.invalid \\
+Standort & Testort \\
+Raummaße & 8,00 m $\times$ 8,00 m $\times$ 3,20 m \\
+Sitzplätze & 10 \\
+Kamera & yealink-a40 \\
+\end{tabular}
+
+\section*{Modellansichten}
+Maßstäblicher Grundriss und schematische räumliche Ansicht aus demselben gespeicherten parametrischen Modell. Eine importierte Hintergrunddatei ist nicht enthalten.
+\begin{center}\begin{tikzpicture}[x=1mm,y=1mm]
+\draw[SLTBlue,thick] (0,78) -- (78,78) -- (78,39) -- (39,39) -- (39,0) -- (0,0) -- cycle;
+\draw[SLTOrange] (36.465,7.995) -- (0,33.528);
+\draw[SLTOrange] (36.465,7.995) -- (39,9.77);
+\draw[fill=gray!55] (22.103,53.303) ellipse ({7.313} and {21.938});
+\fill[SLTBlue] (9.136,34.535) circle (0.8mm);\node[font=\tiny,anchor=west] at (9.916,34.535) {P1};
+\fill[SLTBlue] (35.071,34.535) circle (0.8mm);\node[font=\tiny,anchor=west] at (35.851,34.535) {P2};
+\fill[SLTBlue] (9.136,43.919) circle (0.8mm);\node[font=\tiny,anchor=west] at (9.916,43.919) {P3};
+\fill[SLTBlue] (35.071,43.919) circle (0.8mm);\node[font=\tiny,anchor=west] at (35.851,43.919) {P4};
+\fill[SLTBlue] (9.136,53.303) circle (0.8mm);\node[font=\tiny,anchor=west] at (9.916,53.303) {P5};
+\fill[SLTBlue] (35.071,53.303) circle (0.8mm);\node[font=\tiny,anchor=west] at (35.851,53.303) {P6};
+\fill[SLTBlue] (9.136,62.688) circle (0.8mm);\node[font=\tiny,anchor=west] at (9.916,62.688) {P7};
+\fill[SLTBlue] (35.071,62.688) circle (0.8mm);\node[font=\tiny,anchor=west] at (35.851,62.688) {P8};
+\fill[SLTBlue] (9.136,72.072) circle (0.8mm);\node[font=\tiny,anchor=west] at (9.916,72.072) {P9};
+\fill[SLTBlue] (35.071,72.072) circle (0.8mm);\node[font=\tiny,anchor=west] at (35.851,72.072) {P10};
+\draw[fill=black] (33.54,7.02) rectangle (39.39,8.97);
+\end{tikzpicture}
+\textbf{Maßstäblicher Grundriss}\end{center}
+\begin{center}\begin{tikzpicture}[x=1mm,y=1mm]
+\draw[SLTBlue,fill=SLTBlue!8] (56.774,39.226) -- (160,39.226) -- (131.613,19.613) -- (80,19.613) -- (51.613,0) -- (0,0) -- cycle;
+\draw[SLTBlue,fill=SLTBlue!5] (56.774,39.226) -- (160,39.226) -- (160,80.516) -- (56.774,80.516) -- cycle;
+\draw[SLTBlue,fill=SLTBlue!5] (160,39.226) -- (131.613,19.613) -- (131.613,60.903) -- (160,80.516) -- cycle;
+\draw[SLTBlue,fill=SLTBlue!5] (131.613,19.613) -- (80,19.613) -- (80,60.903) -- (131.613,60.903) -- cycle;
+\draw[SLTBlue,fill=SLTBlue!5] (80,19.613) -- (51.613,0) -- (51.613,41.29) -- (80,60.903) -- cycle;
+\draw[SLTBlue,fill=SLTBlue!5] (51.613,0) -- (0,0) -- (0,41.29) -- (51.613,41.29) -- cycle;
+\draw[SLTBlue,fill=SLTBlue!5] (0,0) -- (56.774,39.226) -- (56.774,80.516) -- (0,41.29) -- cycle;
+\draw[fill=gray!55] (42.405,25.322) -- (61.759,25.322) -- (93.695,47.387) -- (74.34,47.387) -- cycle;
+\fill[SLTBlue] (37.227,23.174) circle (0.6mm);
+\fill[SLTBlue] (71.55,23.174) circle (0.6mm);
+\fill[SLTBlue] (44.058,27.893) circle (0.6mm);
+\fill[SLTBlue] (78.38,27.893) circle (0.6mm);
+\fill[SLTBlue] (50.888,32.612) circle (0.6mm);
+\fill[SLTBlue] (85.211,32.612) circle (0.6mm);
+\fill[SLTBlue] (57.719,37.332) circle (0.6mm);
+\fill[SLTBlue] (92.042,37.332) circle (0.6mm);
+\fill[SLTBlue] (64.55,42.051) circle (0.6mm);
+\fill[SLTBlue] (98.872,42.051) circle (0.6mm);
+\draw[fill=black] (52.577,23.866) rectangle (55.577,25.466);
+\end{tikzpicture}
+\textbf{Räumliche Modellansicht}\end{center}
+
+
+\section*{Stückliste und unverbindliche Netto-Planwerte}
+\begin{longtable}{p{73mm}r>{\raggedright\arraybackslash}p{29mm}>{\raggedright\arraybackslash}p{29mm}}
+\toprule
+\textbf{Position} & \textbf{Menge} & \textbf{Netto von} & \textbf{Netto bis} \\
+\midrule
+Yealink MeetingBar A40 & 1 & 2.200 EUR & 4.200 EUR \\ 
+Display 86 Zoll inkl. Halterung & 1 & 2.600 EUR & 5.800 EUR \\ 
+Montage-, Verkabelungs- und Inbetriebnahme-Reserve & 1 & 2.200 EUR & 7.800 EUR \\ 
+
+\bottomrule
+\end{longtable}
+\textbf{Summe der Planungsannahmen netto: 7.000 EUR bis 17.800 EUR.}
+
+Alle Beträge sind technische Demo- und Planwerte netto, keine aktuellen Herstellerpreise und kein SLT-Angebot. Nullwerte bei offenen Positionen bedeuten nicht kostenlos. Vor einer externen Verwendung ist jede Spanne kaufmännisch freizugeben.
+
+\section*{Modellgrenzen}
+Kamerasicht, MXA920-Standardfläche und VXC4-Nominalwinkel werden getrennt betrachtet. Eine Position innerhalb dieser geometrischen Bereiche ist keine Zusage für Bildqualität, Sprachverständlichkeit, Schallpegel oder Plattformkompatibilität. Kamerawerte gelten beim AVer CAM520 Pro3 im Weitwinkel; motorische Bewegung und Autoframing sind nicht eingerechnet.
+
+\section*{Offene Fach- und Prüfpunkte}
+\begin{itemize}
+\item Raummaße, Kalibrierung, Fluchtwege und Montage vor Ort prüfen.
+\item Kamerahöhe, Blendung, Sichtbeziehungen und Presets am Objekt prüfen.
+\item Mikrofon-Loben, DSP/AEC, Netzwerk und Plattform projektspezifisch auslegen.
+\item Lautsprecheranzahl und -position mit akustischer Berechnung bestätigen.
+\item Alle Netto-Planwerte vor externer Verwendung kaufmännisch freigeben.
+
+\end{itemize}
+
+\section*{Datei- und Berichtsgrenzen}
+Der lokal kalibrierte Grundriss wird nicht an den Server übertragen und ist nicht Bestandteil dieses Berichts. DXF enthält das parametrisierte Modell. DWG wird nicht erzeugt und erfordert eine gesonderte CAD-Fachprüfung.
+
+{\color{SLTBlue}\rule{\textwidth}{0.5pt}}
+\small SLT Technology Group -- Konferenzraum-Vorplanung. Dieses Dokument ersetzt keine Vor-Ort-Prüfung, Fachplanung oder kaufmännische Freigabe.
+\end{document}

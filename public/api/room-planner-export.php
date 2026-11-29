@@ -10,9 +10,9 @@ function room_planner_dxf(array $plan): string
     $line = static fn(string $layer, array $a, array $b): string => $pair(0, 'LINE') . $pair(8, $layer) . $pair(10, $a['x']) . $pair(20, $a['y']) . $pair(30, 0) . $pair(11, $b['x']) . $pair(21, $b['y']) . $pair(31, 0);
     $circle = static fn(string $layer, array $p, float $r): string => $pair(0, 'CIRCLE') . $pair(8, $layer) . $pair(10, $p['x']) . $pair(20, $p['y']) . $pair(30, 0) . $pair(40, $r);
     $text = static fn(array $p, string $label): string => $pair(0, 'TEXT') . $pair(8, 'BESCHRIFTUNG') . $pair(10, $p['x']) . $pair(20, $p['y']) . $pair(30, 0) . $pair(40, 0.18) . $pair(1, preg_replace('/[^\x20-\x7E]/', '?', $label) ?? '');
-    $corners = [['x' => 0, 'y' => 0], ['x' => $plan['width'], 'y' => 0], ['x' => $plan['width'], 'y' => $plan['length']], ['x' => 0, 'y' => $plan['length']]];
+    $corners = room_planner_outline($plan);
     $entities = '';
-    foreach ($corners as $i => $corner) $entities .= $line('RAUM', $corner, $corners[($i + 1) % 4]);
+    foreach ($corners as $i => $corner) $entities .= $line('RAUM', $corner, $corners[($i + 1) % count($corners)]);
     $table = room_planner_visual_table($plan);
     $corners = [];
     foreach ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as [$x, $y]) $corners[] = ['x' => $plan['table']['x'] + $x * $table['width'] / 2, 'y' => $plan['table']['y'] + $y * $table['length'] / 2];

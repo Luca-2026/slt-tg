@@ -3,6 +3,8 @@ import { CAMERAS } from "./device-catalog";
 import { assessSeats, budgetTotal, generateSeats } from "./planner-engine";
 import type { RoomPlan } from "./planner-types";
 
+import { roomContains } from "./room-geometry";
+
 export type HardwareCandidate = {
   id: string;
   label: string;
@@ -20,7 +22,7 @@ export function hardwareCandidates(plan: RoomPlan): HardwareCandidate[] {
   const farthest = Math.max(...seats.map((seat) => Math.hypot(seat.position.x - plan.camera.x, seat.position.y - plan.camera.y)));
   const separateAudio = plan.seatCount > 8 || farthest > 4;
   const displaySize = farthest > 7 ? 98 : farthest > 4 ? 86 : 75;
-  const seatsOutside = seats.filter(({ position }) => position.x - 0.25 < 0 || position.y - 0.25 < 0 || position.x + 0.25 > plan.width || position.y + 0.25 > plan.length).length;
+  const seatsOutside = seats.filter(({ position }) => !roomContains(plan,position,.25)).length;
   return CAMERAS.flatMap((camera) => {
     const modes = camera.integratedAudio ? ["compact", "ceiling"] : ["ceiling"];
     return modes.map((mode): HardwareCandidate => {
@@ -57,5 +59,5 @@ export function validateAiAdvice(input: unknown, plan: RoomPlan): AiAdvice {
 /** Excludes name, contacts, private images and tokens from model freshness keys. */
 export function recommendationModelKey(plan: RoomPlan): string {
   const point = (p: RoomPlan["table"]) => [Math.round(p.x * 1000) / 1000, Math.round(p.y * 1000) / 1000];
-  return JSON.stringify([plan.width, plan.length, plan.height, plan.seatCount, plan.tableShape, point(plan.table), point(plan.camera), point(plan.microphone), plan.speakers.map(point), plan.cameraId, plan.microphoneId, plan.speakerId, plan.cameraHeight, plan.displaySize]);
+  return JSON.stringify([plan.width, plan.length, plan.height, plan.seatCount, plan.tableShape, point(plan.table), point(plan.camera), point(plan.microphone), plan.speakers.map(point), plan.cameraId, plan.microphoneId, plan.speakerId, plan.cameraHeight, plan.displaySize, plan.outline?.map(point)]);
 }

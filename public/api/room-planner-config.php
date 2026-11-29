@@ -29,7 +29,7 @@ function room_planner_config(): array
     if ($raw === false || strlen($raw) > 16384) throw new RuntimeException('Planner configuration invalid');
     $values = json_decode($raw, true, 8, JSON_THROW_ON_ERROR);
     if (!is_array($values) || array_is_list($values)) throw new RuntimeException('Planner configuration invalid');
-    $allowed = ['SLT_PLANNER_STORAGE', 'SLT_PLANNER_REVIEW_TOKEN', 'SLT_PLANNER_AI_URL', 'SLT_PLANNER_AI_PROXY_SECRET', 'SLT_PLANNER_LATEX', 'SLT_PLANNER_PDFLATEX'];
+    $allowed = ['SLT_PLANNER_STORAGE', 'SLT_PLANNER_REVIEW_TOKEN', 'SLT_PLANNER_AI_URL', 'SLT_PLANNER_AI_PROXY_SECRET', 'SLT_PLANNER_LATEX', 'SLT_PLANNER_PDFLATEX', 'SLT_PLANNER_DWGREAD'];
     foreach ($values as $key => $value) {
         if (!in_array($key, $allowed, true) || !is_string($value)) throw new RuntimeException('Planner configuration invalid');
     }

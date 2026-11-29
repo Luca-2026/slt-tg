@@ -7,6 +7,7 @@ type Props = { plan: RoomPlan; readOnly: boolean; onChange: (plan: RoomPlan) => 
 export function PlannerControls({ plan, readOnly, onChange }: Props) {
   function updateDimensions(key: "width" | "length" | "height", value: number) {
     const next = { ...plan, [key]: value };
+    if (plan.outline && key !== "height") next.outline = plan.outline.map(p => ({ x: key === "width" ? p.x * value / plan.width : p.x, y: key === "length" ? p.y * value / plan.length : p.y }));
     next.table = clampPoint(next.table, next);
     next.camera = clampPoint(next.camera, next);
     next.microphone = clampPoint(next.microphone, next);

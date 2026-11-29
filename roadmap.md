@@ -1,6 +1,11 @@
 # Roadmap: SEO-Metadaten & Regionalseiten (08.11.2026)
 
 ## Konferenzraumplaner (29.11.2026)
+- [x] Dateieinstieg: Vektor-/Raster-PDF und echte binäre DWG lokal bzw. isoliert selbsthostbar dekodieren; Seiten, mehrere Räume, L-Konturen, Maßstab, korrigierbare Vorschau und editierbare Höhe.
+- [x] Polygongeometrie konsistent in AV-Szene, 2D, Serverprofis-Persistenz, Varianten, Berichten und DXF verwenden; Kontaktbarriere und vorhandene Kamera-/Advisor-Funktionen erhalten.
+- [x] Echte binäre DWG-/Vektor-/Scan-PDF-Fixtures, Desktop-/Touch-Import bis PHP-Persistenz/Varianten/vier Exporte; 178 Vitest-Tests, vier PHP-Abnahmen und echtes dreiseitiges LaTeX-PDF bestanden. Nachweis docs/serverprofis/room-import-abnahme.md.
+- [ ] Importstand: vollständiger Release-/Prerender-/Postbuild-Nachweis wartet auf erlaubten CI-Produktionslauf; manuelle Builds hier untersagt, Paritätstest ohne dist Exit 1.
+- [ ] DWG-Hostingabnahme: Betreiber muss privaten isolierten LibreDWG-Wrapper installieren und Namespace-/Tarifunterstützung prüfen; lokale Sandbox hier nicht ausführbar, kein Hostingzugang. Nur AC1015 binär end-to-end geprüft.
 - [x] Kamera unter Display ohne Überlagerung positioniert; Geräte-/Teilnehmeransicht per Maus und Touch steuerbar, ohne Nachlauf und mit stabiler Größe. 32 gezielte Tests und vier Chromium-Maus/Touch-Prüfungen bestanden; Zurücksetzen erhält gewählte Perspektive. Keine Veröffentlichung.
 - [x] Serverprofis-Quellintegration vervollständigt: private JSON-Konfiguration, vorhandener gemeinsamer KI-Schlüssel unverändert, echte Speicherbereitschaftsprüfung und besitzgeprüfte PHP-Exporte für JSON/DXF/TeX/PDF. 167 Vitest-Tests und drei PHP-Abnahmen bestanden; echte lokale Browser-Kontaktanlage, Speicherung und vier Downloads bestätigt. Anleitung public/api/README.md, Nachweis docs/serverprofis/integration-abnahme.md.
 - [ ] Serverprofis-Konfiguration und Freigabetest vor Ort: Betreiber hinterlegt privaten Speicherpfad, vorhandenen gemeinsamen Schlüssel und Cloud-Funktionsadresse selbst; Hostingzugang liegt hier nicht vor. Kein Upload und keine Veröffentlichung ausgeführt.

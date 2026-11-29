@@ -3,6 +3,8 @@ import { getCamera, MXA920, VXC4 } from "./device-catalog";
 import { assessSeats, clampPoint, tableDimensions } from "./planner-engine";
 import type { FloorPlanCalibration, Point, RoomPlan } from "./planner-types";
 
+import { roomOutline, polygonPoints } from "./room-geometry";
+
 type Props = {
   plan: RoomPlan;
   readOnly: boolean;
@@ -85,9 +87,9 @@ export function Plan2D({ plan, readOnly, onChange, background }: Props) {
         activeRef.current = null;
         setActive(null);
       }} onPointerCancel={() => { activeRef.current = null; setActive(null); }}>
-        <defs><clipPath id={clipId}><rect width={plan.width} height={plan.length} /></clipPath><pattern id={`${clipId}-grid`} width="1" height="1" patternUnits="userSpaceOnUse"><path d="M 1 0 L 0 0 0 1" fill="none" className="stroke-border" strokeWidth="0.015" /></pattern></defs>
+        <defs><clipPath id={clipId}><polygon points={polygonPoints(roomOutline(plan))} /></clipPath><pattern id={`${clipId}-grid`} width="1" height="1" patternUnits="userSpaceOnUse"><path d="M 1 0 L 0 0 0 1" fill="none" className="stroke-border" strokeWidth="0.015" /></pattern></defs>
         {background && <image href={background.dataUrl} width={plan.width} height={plan.length} preserveAspectRatio="none" opacity="0.28" aria-label={`Kalibrierter Grundriss: ${background.label}`} />}
-        <rect width={plan.width} height={plan.length} fill={`url(#${clipId}-grid)`} className="stroke-primary" strokeWidth="0.06" />
+        <polygon points={polygonPoints(roomOutline(plan))} fill={`url(#${clipId}-grid)`} className="stroke-primary" strokeWidth="0.06" />
         <g clipPath={`url(#${clipId})`}>
           <path d={coveragePath} className="fill-accent/15 stroke-accent" strokeWidth="0.025" strokeDasharray="0.12 0.08" />
           {plan.microphoneId === "shure-mxa920" && <rect x={plan.microphone.x - MXA920.standardAreaSide / 2} y={plan.microphone.y - MXA920.standardAreaSide / 2} width={MXA920.standardAreaSide} height={MXA920.standardAreaSide} className="fill-primary/5 stroke-primary/50" strokeWidth="0.035" strokeDasharray="0.16 0.1" />}

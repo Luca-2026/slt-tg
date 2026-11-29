@@ -52,6 +52,7 @@ export async function requestPlannerAdvice(session: PlannerSession, plan: RoomPl
   const raw = z.record(z.unknown()).parse(body.analyzedPlan);
   const parsePoint = (input: unknown) => { const p = point.parse(input); return { x: z.number().parse(p.x), y: z.number().parse(p.y) }; };
   const analyzed: RoomPlan = { name: z.string().parse(raw.name), width: z.number().parse(raw.width), length: z.number().parse(raw.length), height: z.number().parse(raw.height), seatCount: z.number().parse(raw.seatCount), tableShape: z.enum(["rectangle", "oval"]).parse(raw.tableShape), table: parsePoint(raw.table), camera: parsePoint(raw.camera), microphone: parsePoint(raw.microphone), speakers: z.array(z.unknown()).parse(raw.speakers).map(parsePoint), cameraId: z.enum(["yealink-a40", "logitech-rally-bar-mini", "aver-cam520-pro3"]).parse(raw.cameraId), microphoneId: z.enum(["integrated", "shure-mxa920", "open"]).parse(raw.microphoneId), speakerId: z.enum(["integrated", "yamaha-vxc4", "open"]).parse(raw.speakerId), cameraHeight: z.number().parse(raw.cameraHeight), displaySize: z.union([z.literal(75), z.literal(86), z.literal(98)]).parse(raw.displaySize) };
+  if (raw.outline !== undefined) analyzed.outline = z.array(point).min(3).max(128).parse(raw.outline).map(parsePoint);
   if (recommendationModelKey(analyzed) !== recommendationModelKey(plan)) throw new Error("Der gespeicherte Raumstand wurde inzwischen geändert. Bitte die KI-Prüfung erneut starten.");
   return validateAiAdvice(body.advice, plan);
 }

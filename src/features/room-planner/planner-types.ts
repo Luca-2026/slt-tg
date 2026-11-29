@@ -6,6 +6,7 @@ export type SpeakerId = "integrated" | "yamaha-vxc4" | "open";
 export type TableShape = "rectangle" | "oval";
 
 export type RoomPlan = {
+  outline?: Point[];
   name: string;
   width: number;
   length: number;
@@ -41,6 +42,7 @@ export type PlannerCapabilities = {
   pdfEngine: "latex" | "php" | "none";
   reviewEnabled: boolean;
   aiEnabled?: boolean;
+  dwgEnabled?: boolean;
 };
 
 export type PlannerSession = {

@@ -2,15 +2,17 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { generateResponse, GatewayError } from "@lovable.dev/ai-gateway";
 import type {} from "./generated/models.d.ts";
 import { z } from "zod";
+import { validOutline, roomContains } from "../_shared/room-polygon.ts";
 import { evaluateCandidates } from "./model.ts";
 
 const point = z.object({ x: z.number().finite().min(0).max(25), y: z.number().finite().min(0).max(25) }).strict();
 const geometrySchema = z.object({
+  outline: z.array(point).min(3).max(128).optional(),
   width: z.number().min(3).max(20), length: z.number().min(3).max(25), height: z.number().min(2.4).max(6), seatCount: z.number().int().min(2).max(24),
   tableShape: z.enum(["rectangle", "oval"]), table: point, camera: point, microphone: point, speakers: z.array(point).min(1).max(4),
   cameraId: z.enum(["yealink-a40", "logitech-rally-bar-mini", "aver-cam520-pro3"]), microphoneId: z.enum(["integrated", "shure-mxa920", "open"]), speakerId: z.enum(["integrated", "yamaha-vxc4", "open"]),
   cameraHeight: z.number().min(0.8).max(6), displaySize: z.union([z.literal(75), z.literal(86), z.literal(98)]),
-}).strict().refine((p) => p.cameraHeight <= p.height && [p.table, p.camera, p.microphone, ...p.speakers].every((v) => v.x <= p.width && v.y <= p.length));
+}).strict().refine((p) => p.cameraHeight <= p.height && (!p.outline || validOutline(p.outline)) && [p.table, p.camera, p.microphone, ...p.speakers].every((v) => v.x <= p.width && v.y <= p.length && roomContains(p,v)));
 const adviceSchema = z.object({ candidateId: z.string().max(100), summary: z.string().trim().min(1).max(1600), reasons: z.array(z.string().trim().min(1).max(600)).min(1).max(6), checks: z.array(z.string().trim().min(1).max(600)).min(1).max(8) }).strict();
 
 function reply(body: unknown, status = 200) {

@@ -154,12 +154,27 @@ for (const extension of ["json", "sqlite"]) {
     await request(server.url, { action: "report", id, editToken: "wrong", format: "pdf" }, { ...auth, expected: 403 });
     await request(server.url, { action: "report", id, editToken, format: "dwg" }, { ...auth, expected: 400 });
 
+    const outline=[{x:0,y:0},{x:8,y:0},{x:8,y:4},{x:4,y:4},{x:4,y:8},{x:0,y:8}];
+    const polygonPlan={...changedPlan,width:8,length:8,outline,table:{x:2,y:4},camera:{x:2,y:.3},microphone:{x:2,y:4},speakers:[{x:2,y:3}]};
+    await request(server.url,{action:"save",id,editToken,plan:{...polygonPlan,table:{x:6,y:6}},variants:[]},{...auth,expected:422});
+    await request(server.url,{action:"save",id,editToken,plan:{...polygonPlan,outline:[{x:0,y:0},{x:8,y:8},{x:0,y:8},{x:8,y:0}]},variants:[]},{...auth,expected:422});
+    await request(server.url,{action:"save",id,editToken,plan:polygonPlan,variants:[{name:"L-Variante",plan:polygonPlan}]},auth);
+    const polygonJson=await request(server.url,{action:"report",id,editToken,format:"json"},auth);
+    assert.deepEqual(polygonJson.payload.plan.outline,outline);
+    assert.deepEqual(polygonJson.payload.variants[0].plan.outline,outline);
+    const polygonDxf=await request(server.url,{action:"report",id,editToken,format:"dxf"},auth);
+    assert.equal((polygonDxf.payload.toString().match(/8\nRAUM\n/g)||[]).length,6);
+    const polygonTex=await request(server.url,{action:"report",id,editToken,format:"tex"},auth);
+    assert.ok(polygonTex.payload.toString().includes(" -- cycle;"));
+    const polygonPdf=await request(server.url,{action:"report",id,editToken,format:"pdf"},auth);
+    assert.equal(polygonPdf.payload.subarray(0,5).toString(),"%PDF-");
     await stopServer(server.child);
     server = await startServer(port, storage, sessions, configPath);
     const secondSession = await request(server.url, { action: "session" });
     const persisted = await request(server.url, { action: "review" }, { cookie: secondSession.cookie, csrf: secondSession.payload.csrf, token: reviewToken });
     assert.equal(persisted.payload.entries[0].status, "in-pruefung");
     assert.equal(persisted.payload.entries[0].plan.seatCount, 12);
+    assert.deepEqual(persisted.payload.entries[0].plan.outline,outline);
   });
 }
 

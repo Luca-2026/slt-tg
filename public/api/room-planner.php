@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/room-planner-store.php';
 require_once __DIR__ . '/room-planner-pdf.php';
 require_once __DIR__ . '/room-planner-export.php';
+require_once __DIR__ . '/room-planner-geometry.php';
 
 ini_set('display_errors', '0');
 session_name('slt_room_planner');
@@ -64,6 +65,7 @@ function room_planner_capabilities(bool $persistence): array
         'pdfEngine' => room_planner_latex_enabled() ? 'latex' : 'php',
         'reviewEnabled' => is_string(room_planner_setting('SLT_PLANNER_REVIEW_TOKEN')) && strlen(room_planner_setting('SLT_PLANNER_REVIEW_TOKEN')) >= 24,
         'aiEnabled' => room_planner_ai_configured(),
+        'dwgEnabled' => function_exists('proc_open') && is_string(room_planner_setting('SLT_PLANNER_DWGREAD')) && is_executable(room_planner_setting('SLT_PLANNER_DWGREAD')),
     ];
 }
 
@@ -144,6 +146,13 @@ function room_planner_plan(mixed $input): array
     $speakers = $input['speakers'] ?? [];
     if (!is_array($speakers) || count($speakers) < 1 || count($speakers) > 4) throw new InvalidArgumentException('Ein bis vier Lautsprecherpositionen erforderlich');
     $plan['speakers'] = array_map(static fn(mixed $point): array => room_planner_point($point, $plan['width'], $plan['length']), $speakers);
+    if (isset($input['outline'])) {
+        if (!is_array($input['outline']) || !array_is_list($input['outline']) || count($input['outline']) > 128) throw new InvalidArgumentException('Raumkontur ungültig');
+        $outline = array_map(static fn(mixed $p): array => room_planner_point($p, $plan['width'], $plan['length']), $input['outline']);
+        if (!room_planner_valid_outline($outline) || abs(min(array_column($outline, 'x'))) > .002 || abs(min(array_column($outline, 'y'))) > .002 || abs(max(array_column($outline,'x'))-$plan['width']) > .002 || abs(max(array_column($outline,'y'))-$plan['length']) > .002) throw new InvalidArgumentException('Raumkontur überschneidet sich oder Maße stimmen nicht überein');
+        foreach ([$plan['table'], $plan['camera'], $plan['microphone'], ...$plan['speakers']] as $p) if (!room_planner_contains($outline,$p)) throw new InvalidArgumentException('Objekt außerhalb der Raumkontur');
+        $plan['outline']=$outline;
+    }
     return $plan;
 }
 
@@ -186,8 +195,8 @@ function room_planner_ai_candidates(array $plan): array
             foreach ($seats as $seat) {
                 $dx = $seat['x'] - $plan['camera']['x']; $dy = $seat['y'] - $plan['camera']['y'];
                 $distance = hypot($dx, $dy);
-                if ($dy > 0 && abs(atan2($dx, $dy) * 180 / M_PI) <= $fov[0] / 2 && abs(atan2($plan['cameraHeight'] - 1.15, $distance) * 180 / M_PI) <= $fov[1] / 2) $camera++;
-                if ($seat['x'] - 0.25 < 0 || $seat['y'] - 0.25 < 0 || $seat['x'] + 0.25 > $plan['width'] || $seat['y'] + 0.25 > $plan['length']) $outside++;
+                if ($dy > 0 && abs(atan2($dx, $dy) * 180 / M_PI) <= $fov[0] / 2 && abs(atan2($plan['cameraHeight'] - 1.15, $distance) * 180 / M_PI) <= $fov[1] / 2 && room_planner_sight($plan,$plan['camera'],$seat)) $camera++;
+                foreach ([[-.25,-.25],[.25,-.25],[.25,.25],[-.25,.25]] as [$ox,$oy]) if (!room_planner_contains(room_planner_outline($plan),['x'=>$seat['x']+$ox,'y'=>$seat['y']+$oy])) { $outside++; break; }
                 $mic = abs($seat['x'] - $plan['microphone']['x']) <= 9.14 / 2 && abs($seat['y'] - $plan['microphone']['y']) <= 9.14 / 2;
                 $speaker = false; $radius = max(0, $plan['height'] - 1.15) * tan(65 * M_PI / 180);
                 foreach ($plan['speakers'] as $point) if (hypot($seat['x'] - $point['x'], $seat['y'] - $point['y']) <= $radius) $speaker = true;

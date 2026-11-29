@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { getCamera, MXA920 } from "./device-catalog";
 import { assessSeats, chairRotationY, generateSeats, tableDimensions } from "./planner-engine";
 import { Button } from "@/components/ui/button";
+import { roomOutline, roomRayEnd, roomContains, interiorPoint } from "./room-geometry";
 import { cameraPreview, displayMount, dragLook } from "./camera-preview";
 import { RotateCcw, Video, Users, Box } from "lucide-react";
 import type { Point, RoomPlan } from "./planner-types";
@@ -98,10 +99,11 @@ function Floor({ plan }: { plan: RoomPlan }) {
   }, [plan.width, plan.length]);
 
   useEffect(() => () => texture?.dispose(), [texture]);
+  const floorShape = useMemo(() => { const shape = new THREE.Shape(); roomOutline(plan).forEach((p,i) => { if(i===0) shape.moveTo(p.x-plan.width/2,p.y-plan.length/2); else shape.lineTo(p.x-plan.width/2,p.y-plan.length/2); }); shape.closePath(); return shape; }, [plan.outline,plan.width,plan.length]);
   return (
-    <mesh rotation-x={-Math.PI / 2} receiveShadow>
-      <planeGeometry args={[plan.width, plan.length]} />
-      <meshStandardMaterial map={texture} color={tokenColor("card")} roughness={0.88} metalness={0.02} />
+    <mesh rotation-x={Math.PI / 2} receiveShadow>
+      <shapeGeometry args={[floorShape]} />
+      <meshStandardMaterial side={THREE.DoubleSide} map={texture} color={tokenColor("card")} roughness={0.88} metalness={0.02} />
     </mesh>
   );
 }
@@ -138,7 +140,8 @@ function CameraCoverage({ plan }: { plan: RoomPlan }) {
       const xLimit = dx >= 0 ? plan.width / 2 - origin.x : -plan.width / 2 - origin.x;
       const zLimit = dz >= 0 ? plan.length / 2 - origin.z : -plan.length / 2 - origin.z;
       const distance = Math.max(0, Math.min(Math.abs(dx) > 0.0001 ? xLimit / dx : Infinity, Math.abs(dz) > 0.0001 ? zLimit / dz : Infinity));
-      const end = new THREE.Vector3(origin.x + dx * distance, 0.05, origin.z + dz * distance);
+      const hit=roomRayEnd(plan,radians);
+      const end = new THREE.Vector3(hit.x-plan.width/2, 0.05, hit.y-plan.length/2);
       points.push(origin, end);
     });
     return new THREE.BufferGeometry().setFromPoints(points);
@@ -170,8 +173,10 @@ function CameraRig({ plan, view }: { plan: RoomPlan; view: "overview" | "camera"
       perspective.lookAt(...preview.target);
       perspective.fov = preview.verticalFov;
     } else if (view === "participant") {
-      perspective.position.set(0, 1.25, plan.length / 2 - 1.1);
-      perspective.lookAt(0, 1.25, -plan.length / 2);
+      const position={x:plan.width/2,y:plan.length-1.1};
+      const viewer=roomContains(plan,position)?position:interiorPoint(roomOutline(plan));
+      perspective.position.set(viewer.x-plan.width/2, 1.25, viewer.y-plan.length/2);
+      perspective.lookAt(plan.camera.x-plan.width/2, 1.25, plan.camera.y-plan.length/2);
       perspective.fov = 58;
     } else {
       perspective.position.set(plan.width * 0.9, Math.max(plan.width, plan.length) * 0.95, plan.length * 0.95);
@@ -253,14 +258,7 @@ function SceneContent({ plan, readOnly, onChange, view, onReady }: SceneProps & 
         <Lightformer intensity={0.8} position={[-5, 2, -1]} rotation-y={Math.PI / 2} scale={[12, 2, 1]} />
       </Environment>
       <Floor plan={plan} />
-      <mesh position={[0, plan.height / 2, -plan.length / 2]} receiveShadow>
-        <boxGeometry args={[plan.width, plan.height, 0.12]} />
-        <meshStandardMaterial color={tokenColor("card")} roughness={0.92} />
-      </mesh>
-      <mesh position={[-plan.width / 2, plan.height / 2, 0]} receiveShadow>
-        <boxGeometry args={[0.12, plan.height, plan.length]} />
-        <meshStandardMaterial color={tokenColor("secondary")} roughness={0.9} />
-      </mesh>
+      {roomOutline(plan).map((p,i,polygon)=>{const q=polygon[(i+1)%polygon.length]; const wallHeight=view==="overview" ? Math.min(.45,plan.height) : plan.height; return <mesh key={i} position={[(p.x+q.x)/2-plan.width/2,wallHeight/2,(p.y+q.y)/2-plan.length/2]} rotation-y={-Math.atan2(q.y-p.y,q.x-p.x)} receiveShadow><boxGeometry args={[Math.hypot(q.x-p.x,q.y-p.y),wallHeight,.1]}/><meshStandardMaterial color={tokenColor("card")} roughness={.92}/></mesh>;})}
       <mesh position={[plan.camera.x - plan.width / 2, display.centerHeight, -plan.length / 2 + 0.09]} castShadow>
         <boxGeometry args={[plan.displaySize * 0.022, display.height, 0.07]} />
         <meshStandardMaterial color={tokenColor("foreground")} metalness={0.25} roughness={0.3} />
