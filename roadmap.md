@@ -1,12 +1,12 @@
 # Roadmap: SEO-Metadaten & Regionalseiten (08.11.2026)
 
 ## Konferenzraumplaner (29.11.2026)
-- [ ] Bestand, Herstellerdaten und Serverprofis-Integrationspunkte prüfen; keinen vorhandenen Planer überschreiben.
-- [ ] Öffentliche schreibgeschützte Demo, hochwertige 3D-/2D-Planung, Touch-Verschiebung, parametrische Bestuhlung, Sitzplatzbewertung und Varianten umsetzen.
-- [ ] Lokale PDF-/Bildkalibrierung, echtes DXF, ausdrücklich offene DWG-Fachprüfung, Druckbericht und LaTeX-/PHP-PDF-Optionen umsetzen.
-- [ ] Kontaktbarriere mit vollständiger Kontaktangabe, POST ohne PII in URLs, selbsthostbarer PHP-Persistenz und geschützter SLT-Prüfliste umsetzen.
-- [ ] SEO, Navigation, Konferenzraum-Leistungsseite, Sitemap und Serverprofis-Export integrieren.
-- [ ] Regressions-, API-, Desktop-/Mobil-, Kontaktbarrieren- und Exporttests ausführen; Produktionsgrenzen und offene kaufmännische/technische Prüfungen benennen.
+- [x] Bestand, Herstellerdaten und Serverprofis-Integrationspunkte geprüft; keinen vorhandenen Planer überschrieben.
+- [x] Öffentliche schreibgeschützte Demo, 3D-/2D-Planung, bestätigte Maus-/Touch-Verschiebung, parametrische Bestuhlung, getrennte Sitzplatzbewertung und Varianten umgesetzt.
+- [x] Lokale PDF-/Bildkalibrierung, echtes DXF, ausdrücklich offene DWG-Fachprüfung, Druckbericht und LaTeX-/PHP-PDF-Optionen umgesetzt und im Browser geprüft.
+- [x] Kontaktbarriere mit vollständiger Kontaktangabe, POST ohne PII in URLs, selbsthostbarer PHP-Persistenz und geschützter SLT-Prüfliste umgesetzt; Kontakt-/Transferfehler und Wiederholung geprüft.
+- [x] SEO, Navigation, Konferenzraum-Leistungsseite, Sitemap und Serverprofis-Export integriert.
+- [ ] Vollregression 148 Tests, API beide Speicherarten und Desktop-/Mobil-E2E bestanden; isolierter Release-Build/Postbuild und Abschlussbericht noch mit tatsächlichem Ergebnis zu vollenden.
 
 ## Drei ausgewählte Sicherheitsbefunde (29.11.2026)
 - [x] Schutz gegen bekannt kompromittierte Passwörter in Lovable Cloud aktiviert; Werkzeug bestätigte erfolgreiche Konfiguration, ausgewählten Befund als behoben markiert.

@@ -45,6 +45,22 @@ async def attach_api(context):
 
     await context.route("**/*", block_external)
     await context.route("**/api/room-planner.php", forward_api)
+    return forward_api
+
+
+async def review_records(playwright):
+    request = await playwright.request.new_context()
+    try:
+        json_headers = {"Content-Type": "application/json", "Accept": "application/json"}
+        session_response = await request.post(BACKEND_URL, headers=json_headers, data=json.dumps({"action": "session"}))
+        session_body = await session_response.json()
+        assert session_response.ok and session_body["success"] is True
+        response = await request.post(BACKEND_URL, headers={**json_headers, "X-CSRF-Token": session_body["csrf"], "Authorization": f"Bearer {REVIEW_TOKEN}"}, data=json.dumps({"action": "review"}))
+        body = await response.json()
+        assert response.ok and body["success"] is True
+        return body["entries"]
+    finally:
+        await request.dispose()
 
 
 async def dismiss_cookies(page):
@@ -115,13 +131,15 @@ async def run_flow(playwright, server):
         await table.scroll_into_view_if_needed()
         box = await table.bounding_box()
         assert box
-        await page.evaluate("""window.__dragDebug = []; const t = document.querySelector('[data-object=table]'); window.__tableDebug = t; const s = t.closest('svg'); for (const type of ['pointerdown','pointermove','pointerup']) { t.addEventListener(type,e=>window.__dragDebug.push(['t',type,e.clientX,e.clientY,e.button])); s.addEventListener(type,e=>window.__dragDebug.push(['s',type,e.clientX,e.clientY,e.button])); } document.addEventListener('pointerdown', e => window.__dragDebug.push(['path', e.composedPath().map(n => n.tagName + ':' + (n.dataset?.object || '')), window.__tableDebug === document.querySelector('[data-object=table]')]), true);""")
-        await page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        # Die Raummitte liegt unter dem MXA920; eine freie Tischfläche daneben ziehen.
+        start_x = box["x"] + box["width"] * 0.25
+        start_y = box["y"] + box["height"] * 0.5
+        assert await page.evaluate("([x,y]) => document.elementFromPoint(x,y)?.closest('[data-object]')?.getAttribute('data-object')", [start_x, start_y]) == "table"
+        await page.mouse.move(start_x, start_y)
         await page.mouse.down()
-        await page.mouse.move(box["x"] + box["width"] / 2 + 35, box["y"] + box["height"] / 2 + 18, steps=5)
+        await page.mouse.move(start_x + 35, start_y + 18, steps=5)
         await page.mouse.up()
         table_after = float(await table.get_attribute("data-x"))
-        print("Drag debug", box, await page.evaluate("window.__dragDebug"), table_before, table_after, await page.evaluate("([x,y]) => document.elementFromPoint(x,y)?.outerHTML", [box["x"] + box["width"] / 2, box["y"] + box["height"] / 2]))
         assert table_after != table_before, "2D table should move with pointer"
 
         camera = page.locator('[data-object="camera"]')
@@ -183,8 +201,9 @@ async def run_flow(playwright, server):
         mobile_box = await mobile_table.bounding_box()
         assert mobile_box
         cdp = await mobile_context.new_cdp_session(mobile)
-        x = mobile_box["x"] + mobile_box["width"] / 2
-        y = mobile_box["y"] + mobile_box["height"] / 2
+        x = mobile_box["x"] + mobile_box["width"] * 0.25
+        y = mobile_box["y"] + mobile_box["height"] * 0.5
+        assert await mobile.evaluate("([x,y]) => document.elementFromPoint(x,y)?.closest('[data-object]')?.getAttribute('data-object')", [x, y]) == "table"
         await cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y, "id": 1}]})
         await cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x + 28, "y": y + 12, "id": 1}]})
         await cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
@@ -215,9 +234,45 @@ async def run_flow(playwright, server):
         assert await failure.get_by_label("Breite in Metern").is_disabled()
         await failure_context.close()
 
+        transfer_context = await browser.new_context(accept_downloads=True)
+        transfer_api = await attach_api(transfer_context)
+        transfer = await transfer_context.new_page()
+        transfer.set_default_timeout(20000)
+        transfer_downloads = []
+        transfer.on("download", lambda download: transfer_downloads.append(download.suggested_filename))
+        await open_planner(transfer)
+        await unlock(transfer, "Synthetische Transfer GmbH")
+        before_failure = next(entry for entry in await review_records(playwright) if entry["contact"]["company"] == "Synthetische Transfer GmbH")
+        transfer_seats = transfer.get_by_label("Anzahl Sitzplätze")
+        await transfer_seats.focus()
+        await transfer_seats.press("Home")
+        for _ in range(8):
+            await transfer_seats.press("ArrowRight")
+        assert await transfer_seats.input_value() == "10"
+
+        async def reject_update(route):
+            await route.fulfill(status=503, content_type="application/json", body=json.dumps({"success": False, "error": "Synthetischer Übertragungsfehler: Export nicht gestartet."}))
+        await transfer_context.unroute("**/api/room-planner.php", transfer_api)
+        await transfer_context.route("**/api/room-planner.php", reject_update)
+        await transfer.get_by_role("button", name="Jetzt speichern + JSON").click()
+        await transfer.get_by_text("Synthetischer Übertragungsfehler: Export nicht gestartet.").wait_for()
+        assert transfer_downloads == [], "A failed save must not start a download"
+        assert await transfer_seats.input_value() == "10"
+        assert await transfer.get_by_role("heading", name="Synthetische Transfer GmbH · Testort").is_visible()
+        after_failure = next(entry for entry in await review_records(playwright) if entry["contact"]["company"] == "Synthetische Transfer GmbH")
+        assert after_failure == before_failure, "Failed transfer must leave the complete review record unchanged"
+
+        await transfer_context.unroute("**/api/room-planner.php", reject_update)
+        await transfer_context.route("**/api/room-planner.php", transfer_api)
+        retry_path = await download_from(transfer, "Jetzt speichern + JSON", OUTPUT / "transfer-retry.json")
+        assert json.loads(retry_path.read_text())["plan"]["seatCount"] == 10
+        after_retry = next(entry for entry in await review_records(playwright) if entry["contact"]["company"] == "Synthetische Transfer GmbH")
+        assert after_retry["plan"]["seatCount"] == 10
+        await transfer_context.close()
+
         assert runtime_errors == []
-        assert api_save_count >= 8
-        print(json.dumps({"result": "passed", "desktop": "contact, drag, keyboard, variants, JSON, DXF, LaTeX, PDF, print, PDF calibration, review", "mobile": "contact, touch drag, DXF, overflow", "negative": "503 retains inputs and stays locked", "apiSaveCount": api_save_count, "runtimeErrors": runtime_errors}, ensure_ascii=False, indent=2))
+        assert api_save_count >= 10
+        print(json.dumps({"result": "passed", "desktop": "contact, drag, keyboard, variants, JSON, DXF, LaTeX, PDF, print, PDF calibration, review", "mobile": "contact, touch drag, DXF, overflow", "negative": "contact 503 retains fields and stays locked; update 503 starts no export and preserves inputs and identical review record; retry persists and exports", "apiSaveCount": api_save_count, "runtimeErrors": runtime_errors}, ensure_ascii=False, indent=2))
     finally:
         await browser.close()
 
@@ -233,7 +288,8 @@ async def main():
                     # Use Playwright's API request client for the readiness check.
                     request = await playwright.request.new_context()
                     try:
-                        await request.post(BACKEND_URL, data={})
+                        response = await request.post(BACKEND_URL, headers={"Content-Type": "application/json"}, data=json.dumps({"action": "session"}))
+                        assert response.ok
                         break
                     finally:
                         await request.dispose()
