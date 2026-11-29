@@ -59,5 +59,5 @@ export function validateAiAdvice(input: unknown, plan: RoomPlan): AiAdvice {
 /** Excludes name, contacts, private images and tokens from model freshness keys. */
 export function recommendationModelKey(plan: RoomPlan): string {
   const point = (p: RoomPlan["table"]) => [Math.round(p.x * 1000) / 1000, Math.round(p.y * 1000) / 1000];
-  return JSON.stringify([plan.width, plan.length, plan.height, plan.seatCount, plan.tableShape, point(plan.table), point(plan.camera), point(plan.microphone), plan.speakers.map(point), plan.cameraId, plan.microphoneId, plan.speakerId, plan.cameraHeight, plan.displaySize, plan.outline?.map(point)]);
+  return JSON.stringify([plan.width, plan.length, plan.height, plan.seatCount, plan.tableShape, point(plan.table), point(plan.camera), point(plan.microphone), plan.speakers.map(point), plan.cameraId, plan.microphoneId, plan.speakerId, plan.cameraHeight, plan.displaySize, plan.outline?.map(point), plan.display ? point(plan.display) : null, Boolean(plan.touchPanel), Boolean(plan.tableConnection)]);
 }

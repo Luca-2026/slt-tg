@@ -143,6 +143,11 @@ function room_planner_plan(mixed $input): array
     $integratedCamera = $plan['cameraId'] !== 'aver-cam520-pro3';
     if (!$integratedCamera && ($plan['microphoneId'] === 'integrated' || $plan['speakerId'] === 'integrated')) throw new InvalidArgumentException('Diese Kamera hat keine integrierte Audiokette');
     foreach (['table', 'camera', 'microphone'] as $key) $plan[$key] = room_planner_point($input[$key] ?? null, $plan['width'], $plan['length']);
+    if (array_key_exists('display',$input)) $plan['display']=room_planner_point($input['display'],$plan['width'],$plan['length']);
+    foreach (['touchPanel','tableConnection'] as $key) if (array_key_exists($key,$input)) {
+        if (!is_bool($input[$key])) throw new InvalidArgumentException('Tischoption ungültig');
+        $plan[$key]=$input[$key];
+    }
     $speakers = $input['speakers'] ?? [];
     if (!is_array($speakers) || count($speakers) < 1 || count($speakers) > 4) throw new InvalidArgumentException('Ein bis vier Lautsprecherpositionen erforderlich');
     $plan['speakers'] = array_map(static fn(mixed $point): array => room_planner_point($point, $plan['width'], $plan['length']), $speakers);
@@ -150,7 +155,7 @@ function room_planner_plan(mixed $input): array
         if (!is_array($input['outline']) || !array_is_list($input['outline']) || count($input['outline']) > 128) throw new InvalidArgumentException('Raumkontur ungültig');
         $outline = array_map(static fn(mixed $p): array => room_planner_point($p, $plan['width'], $plan['length']), $input['outline']);
         if (!room_planner_valid_outline($outline) || abs(min(array_column($outline, 'x'))) > .002 || abs(min(array_column($outline, 'y'))) > .002 || abs(max(array_column($outline,'x'))-$plan['width']) > .002 || abs(max(array_column($outline,'y'))-$plan['length']) > .002) throw new InvalidArgumentException('Raumkontur überschneidet sich oder Maße stimmen nicht überein');
-        foreach ([$plan['table'], $plan['camera'], $plan['microphone'], ...$plan['speakers']] as $p) if (!room_planner_contains($outline,$p)) throw new InvalidArgumentException('Objekt außerhalb der Raumkontur');
+        foreach ([$plan['table'], $plan['camera'], $plan['microphone'], ...$plan['speakers'], ... (isset($plan['display']) ? [$plan['display']] : [])] as $p) if (!room_planner_contains($outline,$p)) throw new InvalidArgumentException('Objekt außerhalb der Raumkontur');
         $plan['outline']=$outline;
     }
     return $plan;
@@ -211,7 +216,7 @@ function room_planner_ai_candidates(array $plan): array
 function room_planner_ai_advice(array $plan): array
 {
     if (!room_planner_ai_configured()) throw new RuntimeException('AI not configured');
-    $geometry = $plan; unset($geometry['name']);
+    $geometry = $plan; unset($geometry['name'], $geometry['display'], $geometry['touchPanel'], $geometry['tableConnection']);
     $payload = json_encode(['geometry' => $geometry], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
     $stamp = (string) time(); $nonce = bin2hex(random_bytes(16));
     $signature = hash_hmac('sha256', $stamp . '.' . $nonce . '.' . $payload, (string) room_planner_setting('SLT_PLANNER_AI_PROXY_SECRET'));

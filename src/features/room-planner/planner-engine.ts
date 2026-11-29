@@ -179,6 +179,8 @@ export function buildBom(plan: RoomPlan): BomLine[] {
   } else if (plan.speakerId === "open") {
     lines.push({ key: "speaker-open", label: "Wiedergabe und Verstärkung", quantity: 1, unit: "Los", low: 0, high: 0, basis: "Noch nicht ausgelegt – nicht als kostenlos interpretieren" });
   }
+  if(plan.touchPanel) lines.push({key:"touch-panel",label:"Touchpanel am Tisch",quantity:1,unit:"Stück",low:0,high:0,basis:"Modell, Plattformfreigabe und Preis offen – nicht kostenlos"});
+  if(plan.tableConnection) lines.push({key:"table-connection",label:"Tischanschlussfeld",quantity:1,unit:"Stück",low:0,high:0,basis:"Anschlussmodule, Elektroinstallation und Preis offen – nicht kostenlos"});
   lines.push({ key: "installation", label: "Montage-, Verkabelungs- und Inbetriebnahme-Reserve", quantity: 1, unit: "Los", low: 2200, high: 7800, basis: "Planwert, nach Vor-Ort-Prüfung und Leistungsumfang" });
   return lines;
 }

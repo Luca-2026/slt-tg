@@ -22,6 +22,9 @@ export type RoomPlan = {
   speakerId: SpeakerId;
   cameraHeight: number;
   displaySize: 75 | 86 | 98;
+  display?: Point;
+  touchPanel?: boolean;
+  tableConnection?: boolean;
 };
 
 export type PlannerContact = {

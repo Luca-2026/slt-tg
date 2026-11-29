@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/room-planner-visuals.php';
 require_once __DIR__ . '/room-planner-config.php';
+require_once __DIR__ . '/room-planner-cabling.php';
 
 function room_planner_tex_escape(string $value): string
 {
@@ -36,6 +37,8 @@ function room_planner_bom(array $plan): array
     } elseif ($plan['speakerId'] === 'open') {
         $lines[] = ['Wiedergabe und Verstärkung (noch nicht ausgelegt)', 1, 0, 0];
     }
+    if ($plan['touchPanel']??false) $lines[]=['Touchpanel am Tisch (Modell/Preis offen)',1,0,0];
+    if ($plan['tableConnection']??false) $lines[]=['Tischanschlussfeld (Module/Preis offen)',1,0,0];
     $lines[] = ['Montage-, Verkabelungs- und Inbetriebnahme-Reserve', 1, 2200, 7800];
     return $lines;
 }
@@ -78,7 +81,7 @@ function room_planner_tex(array $record): string
         '@@HEIGHT@@' => number_format($plan['height'], 2, ',', '.'),
         '@@SEATS@@' => (string) $plan['seatCount'],
         '@@CAMERA@@' => room_planner_tex_escape($plan['cameraId']),
-        '@@MODELVIEWS@@' => room_planner_tex_visuals($plan),
+        '@@MODELVIEWS@@' => room_planner_tex_visuals($plan) . "\\section*{Verkabelungsanforderungen}\n\\begin{itemize}\n" . implode("\n",array_map(static fn(string $line): string => '\\item ' . room_planner_tex_escape($line),room_planner_cabling($plan))) . "\n\\end{itemize}\n",
         '@@BOMROWS@@' => $rows,
         '@@BUDGETLOW@@' => number_format($low, 0, ',', '.'),
         '@@BUDGETHIGH@@' => number_format($high, 0, ',', '.'),
@@ -194,6 +197,7 @@ function room_planner_plain_pdf(array $record): string
         '- Budgetspannen technisch und kaufmännisch freigeben.',
         '', 'DWG wird nicht erzeugt. DXF-Austausch und DWG-Fachprüfung bleiben getrennt.',
     ]);
+    $lines=array_merge($lines,['','VERKABELUNGSANFORDERUNGEN'],room_planner_cabling($plan));
     $wrapped = [];
     foreach ($lines as $line) {
         foreach (explode("\n", wordwrap($line, 92, "\n", true)) as $part) {

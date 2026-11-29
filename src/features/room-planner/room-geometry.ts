@@ -48,6 +48,7 @@ export function applyOutline(
     table: center,
     microphone: center,
     camera,
+    ...(plan.display ? {display:{...camera}} : {}),
     speakers: [center],
   };
 }

@@ -187,6 +187,20 @@ for (const extension of ["json", "sqlite"]) {
       const frontPdf=await request(server.url,{action:"report",id,editToken,format:"pdf"},auth);
       assert.equal(frontPdf.payload.subarray(0,5).toString(),"%PDF-");
     }
+    const deskPlan={...polygonPlan,display:{x:3,y:.2},touchPanel:true,tableConnection:true};
+    await request(server.url,{action:"save",id,editToken,plan:{...deskPlan,display:{x:6,y:6}},variants:[]},{...auth,expected:422});
+    await request(server.url,{action:"save",id,editToken,plan:{...deskPlan,touchPanel:"yes"},variants:[]},{...auth,expected:422});
+    await request(server.url,{action:"save",id,editToken,plan:deskPlan,variants:[{name:"Desk",plan:deskPlan}]},auth);
+    const deskJson=await request(server.url,{action:"report",id,editToken,format:"json"},auth);
+    assert.deepEqual(deskJson.payload.plan.display,{x:3,y:.2});assert.equal(deskJson.payload.plan.touchPanel,true);assert.equal(deskJson.payload.plan.tableConnection,true);assert.deepEqual(deskJson.payload.variants[0].plan.display,{x:3,y:.2});
+    const deskDxf=await request(server.url,{action:"report",id,editToken,format:"dxf"},auth);
+    for(const layer of ["DISPLAY","TOUCHPANEL","TISCHANSCHLUSSFELD"]) assert.ok(deskDxf.payload.toString().includes("8\n"+layer+"\n"));
+    const deskTex=await request(server.url,{action:"report",id,editToken,format:"tex"},auth);
+    for(const text of ["Touchpanel","Tischanschlussfeld","Verkabelungsanforderungen","Keine ermittelten Kabellaengen"]) assert.ok(deskTex.payload.toString().includes(text),text);
+    const deskPdf=await request(server.url,{action:"report",id,editToken,format:"pdf"},auth);
+    const deskPath=join(directory,"desk-report.pdf");writeFileSync(deskPath,deskPdf.payload);
+    const deskText=spawnSync("pdftotext",[deskPath,"-"],{encoding:"utf8"});assert.equal(deskText.status,0);
+    for(const text of ["Touchpanel","Tischanschlussfeld","VERKABELUNGSANFORDERUNGEN"]) assert.ok(deskText.stdout.includes(text),text);
     await request(server.url,{action:"save",id,editToken,plan:polygonPlan,variants:[]},auth);
     await stopServer(server.child);
     server = await startServer(port, storage, sessions, configPath);

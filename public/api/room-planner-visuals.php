@@ -13,6 +13,16 @@ function room_planner_visual_table(array $plan): array
     ];
 }
 
+function room_planner_visual_display(array $plan): array {
+    return $plan['display'] ?? (isset($plan['outline']) ? $plan['camera'] : ['x'=>$plan['camera']['x'],'y'=>.09]);
+}
+function room_planner_visual_desk(array $plan): array {
+    $table=room_planner_visual_table($plan); $devices=[];
+    if ($plan['touchPanel'] ?? false) $devices[]=['label'=>'Touchpanel','layer'=>'TOUCHPANEL','point'=>['x'=>$plan['table']['x']+$table['width']*.24,'y'=>$plan['table']['y']-$table['length']*.27]];
+    if ($plan['tableConnection'] ?? false) $devices[]=['label'=>'Tischanschlussfeld','layer'=>'TISCHANSCHLUSSFELD','point'=>$plan['table']];
+    return $devices;
+}
+
 function room_planner_visual_seats(array $plan): array
 {
     $table = room_planner_visual_table($plan);
@@ -88,6 +98,9 @@ function room_planner_tex_visuals(array $plan): string
     } else {
         $tex .= '\\draw[fill=gray!55] (' . $n($plan['table']['x'] - $table['width'] / 2) . ',' . $n($plan['table']['y'] - $table['length'] / 2) . ') rectangle (' . $n($plan['table']['x'] + $table['width'] / 2) . ',' . $n($plan['table']['y'] + $table['length'] / 2) . ");\n";
     }
+    $display=room_planner_visual_display($plan);
+    $tex .= '\draw[SLTBlue,line width=1mm] (' . $n($display['x']-$plan['displaySize']*.011) . ',' . $n($display['y']) . ') -- (' . $n($display['x']+$plan['displaySize']*.011) . ',' . $n($display['y']) . ");\n";
+    foreach(room_planner_visual_desk($plan) as $device) { $q=$device['point']; $tex .= '\node[fill=SLTBlue,text=white,font=\tiny] at (' . $n($q['x']) . ',' . $n($q['y']) . ') {' . $device['label'] . "};\n"; }
     foreach (room_planner_visual_seats($plan) as $seat) {
         $tex .= '\\fill[SLTBlue] (' . $n($seat['x']) . ',' . $n($seat['y']) . ') circle (0.8mm);';
         $tex .= '\\node[font=\\tiny,anchor=west] at (' . $n($seat['x'] + 0.08) . ',' . $n($seat['y']) . ') {' . $seat['label'] . "};\n";
@@ -116,6 +129,9 @@ function room_planner_tex_visuals(array $plan): string
     ];
     $tex .= '\\draw[fill=gray!55] ' . $path(array_map(static fn(array $point): array => $p($point, 0.74), $corners)) . ";\n";
     foreach (room_planner_visual_seats($plan) as $seat) { $point = $p($seat, 0.45); $tex .= '\\fill[SLTBlue] (' . room_planner_visual_number($point['x']) . ',' . room_planner_visual_number($point['y']) . ") circle (0.6mm);\n"; }
+    $d=$p(room_planner_visual_display($plan),$plan['cameraHeight']+.185+$plan['displaySize']*.0125/2);
+    $tex .= '\draw[SLTBlue,fill=white] (' . room_planner_visual_number($d['x']-8) . ',' . room_planner_visual_number($d['y']-4) . ') rectangle (' . room_planner_visual_number($d['x']+8) . ',' . room_planner_visual_number($d['y']+4) . ");\n";
+    foreach(room_planner_visual_desk($plan) as $device) { $q=$p($device['point'],.82); $tex .= '\node[fill=SLTBlue,text=white,font=\tiny] at (' . room_planner_visual_number($q['x']) . ',' . room_planner_visual_number($q['y']) . ') {' . $device['label'] . "};\n"; }
     $camera = $p($plan['camera'], $plan['cameraHeight']);
     $tex .= '\\draw[fill=black] (' . room_planner_visual_number($camera['x'] - 1.5) . ',' . room_planner_visual_number($camera['y'] - 0.8) . ') rectangle (' . room_planner_visual_number($camera['x'] + 1.5) . ',' . room_planner_visual_number($camera['y'] + 0.8) . ");\n";
     if (in_array($plan['speakerId'], ['front-column', 'front-point'], true)) foreach ($plan['speakers'] as $speaker) {
@@ -181,6 +197,9 @@ function room_planner_pdf_visual_stream(array $plan): string
     $stream .= "0.42 0.45 0.48 rg 0.1 0.14 0.18 RG\n";
     if ($plan['tableShape'] === 'oval') $stream .= room_planner_pdf_visual_ellipse($center['x'], $center['y'], $table['width'] * $scale / 2, $table['length'] * $scale / 2, true);
     else $stream .= room_planner_visual_number($center['x'] - $table['width'] * $scale / 2) . ' ' . room_planner_visual_number($center['y'] - $table['length'] * $scale / 2) . ' ' . room_planner_visual_number($table['width'] * $scale) . ' ' . room_planner_visual_number($table['length'] * $scale) . " re f\n";
+    $display=$map(room_planner_visual_display($plan));
+    $stream .= "0 0.314 0.49 RG\n" . room_planner_visual_number($display['x']-$plan['displaySize']*.011*$scale) . ' ' . room_planner_visual_number($display['y']) . ' m ' . room_planner_visual_number($display['x']+$plan['displaySize']*.011*$scale) . ' ' . room_planner_visual_number($display['y']) . " l S\n";
+    foreach(room_planner_visual_desk($plan) as $device) { $q=$map($device['point']); $stream .= "0 0.314 0.49 rg\n" . room_planner_visual_number($q['x']-3) . ' ' . room_planner_visual_number($q['y']-2) . " 6 4 re f\n" . room_planner_pdf_visual_text($device['label'],$q['x']+4,$q['y'],5); }
     $stream .= "0 0.314 0.49 rg\n";
     foreach (room_planner_visual_seats($plan) as $seat) {
         $point = $map($seat);
@@ -208,6 +227,9 @@ function room_planner_pdf_visual_stream(array $plan): string
     $stream .= room_planner_pdf_visual_polygon(array_merge($top, [$top[0]]));
     $stream .= "0 0.314 0.49 rg\n";
     foreach (room_planner_visual_seats($plan) as $seat) { $point = $p($seat, 0.45); $stream .= room_planner_pdf_visual_ellipse($point['x'], $point['y'], 2, 2, true); }
+    $d=$p(room_planner_visual_display($plan),$plan['cameraHeight']+.185+$plan['displaySize']*.0125/2);
+    $stream .= "0 0.314 0.49 RG\n" . room_planner_visual_number($d['x']-12) . ' ' . room_planner_visual_number($d['y']-7) . " 24 14 re S\n" . room_planner_pdf_visual_text('SLT AV',$d['x']-9,$d['y']-2,5);
+    foreach(room_planner_visual_desk($plan) as $device) { $q=$p($device['point'],.82); $stream .= "0 0.314 0.49 rg\n" . room_planner_visual_number($q['x']-3) . ' ' . room_planner_visual_number($q['y']-2) . " 6 4 re f\n" . room_planner_pdf_visual_text($device['label'],$q['x']+4,$q['y'],5); }
     $camera3d = $p($plan['camera'], $plan['cameraHeight']);
     $stream .= "0.1 0.14 0.18 rg\n" . room_planner_visual_number($camera3d['x'] - 5) . ' ' . room_planner_visual_number($camera3d['y'] - 3) . " 10 6 re f\n";
     $stream .= "0 0 0 rg\n" . room_planner_pdf_visual_text('Kamera', $camera3d['x'] + 8, $camera3d['y'] + 2, 7);

@@ -1,6 +1,7 @@
 import { budgetTotal, generateSeats, tableDimensions } from "./planner-engine";
 import type { PlannerContact, PlannerVariant, RoomPlan } from "./planner-types";
 
+import { deskDevices, displayPosition } from "./device-layout";
 import { isFrontSpeaker } from "./device-catalog";
 import { roomOutline } from "./room-geometry";
 
@@ -35,6 +36,12 @@ export function createDxf(plan: RoomPlan): string {
   generateSeats(plan).forEach((seat) => {
     entities += dxfCircle("STUEHLE", seat.position, 0.24);
     entities += dxfText("BESCHRIFTUNG", { x: seat.position.x - 0.1, y: seat.position.y }, seat.label);
+  });
+  const display=displayPosition(plan);
+  entities += dxfLine("DISPLAY",{x:display.x-plan.displaySize*.011,y:display.y},{x:display.x+plan.displaySize*.011,y:display.y}) + dxfText("BESCHRIFTUNG",display,"Display");
+  deskDevices(plan).forEach(device=>{
+    const p=device.point;
+    entities+=dxfLine(device.id==="touch-panel"?"TOUCHPANEL":"TISCHANSCHLUSSFELD",{x:p.x-device.width/2,y:p.y-device.depth/2},{x:p.x+device.width/2,y:p.y+device.depth/2})+dxfText("BESCHRIFTUNG",p,device.label);
   });
   entities += dxfCircle("KAMERA", plan.camera, 0.12) + dxfText("BESCHRIFTUNG", { x: plan.camera.x + 0.15, y: plan.camera.y }, plan.cameraId);
   if (plan.microphoneId === "shure-mxa920") {

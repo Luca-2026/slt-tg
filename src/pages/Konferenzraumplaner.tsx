@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/compone
 import { AssessmentPanel } from "@/features/room-planner/AssessmentPanel";
 import { HardwareAdvisor } from "@/features/room-planner/HardwareAdvisor";
 import { BomAndVariants } from "@/features/room-planner/BomAndVariants";
+import { CablingRequirements } from "@/features/room-planner/CablingRequirements";
 import { ContactGate } from "@/features/room-planner/ContactGate";
 import { FloorPlanImport } from "@/features/room-planner/FloorPlanImport";
 import { PlanFileImport } from "@/features/room-planner/PlanFileImport";
@@ -90,6 +91,7 @@ export default function Konferenzraumplaner() {
         <FloorPlanImport plan={plan} onPlanChange={setPlan} onCalibration={setBackground}/>
         <AssessmentPanel plan={scenePlan}/>
         <HardwareAdvisor plan={plan} session={session} variants={variants} onChange={setPlan} freePlanning requestOpenAdvice={preview || capabilities?.aiEnabled ? (next)=>requestOpenPlannerAdvice(next,capabilities?.aiEnabled?csrf:null) : undefined}/>
+        <CablingRequirements plan={scenePlan}/>
         <BomAndVariants plan={plan} variants={variants} readOnly={false} onAddVariant={()=>setVariants(current=>[...current,createVariant(plan,current.length+1)])} onLoadVariant={variant=>setPlan(structuredClone(variant.plan))}/>
       </div>
       {message&&<section className="section-container pb-6"><p role="status" className="border-l-2 border-primary py-2 pl-4 text-sm">{message}</p></section>}

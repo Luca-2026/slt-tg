@@ -4,6 +4,7 @@ import { assessSeats, clampPoint, tableDimensions } from "./planner-engine";
 import type { FloorPlanCalibration, Point, RoomPlan } from "./planner-types";
 
 import { cameraCoverageTriangles, microphoneCoverageTriangles, coverageSvgPath } from "./coverage-geometry";
+import { deskDevices, displayPosition, moveDisplay } from "./device-layout";
 import { roomOutline, polygonPoints } from "./room-geometry";
 
 type Props = {
@@ -14,7 +15,7 @@ type Props = {
   background?: FloorPlanCalibration | null;
 };
 
-type DragObject = "table" | "camera" | "microphone" | number;
+type DragObject = "display" | "table" | "camera" | "microphone" | number;
 
 export function Plan2D({ plan, readOnly, onChange, background, coverage }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
@@ -23,6 +24,7 @@ export function Plan2D({ plan, readOnly, onChange, background, coverage }: Props
   const clipId = useId();
   const camera = getCamera(plan.cameraId);
   const table = tableDimensions(plan);
+  const display = displayPosition(plan);
   const assessments = assessSeats(plan);
 
   function toPlanPoint(clientX: number, clientY: number): Point | null {
@@ -39,7 +41,8 @@ export function Plan2D({ plan, readOnly, onChange, background, coverage }: Props
 
   function moveObject(object: DragObject, point: Point) {
     const next = clampPoint(point, plan);
-    if (object === "table") onChange({ ...plan, table: next });
+    if (object === "display") onChange(moveDisplay(plan,point));
+    else if (object === "table") onChange({ ...plan, table: next });
     else if (object === "camera") onChange({ ...plan, camera: next });
     else if (object === "microphone") onChange({ ...plan, microphone: next });
     else onChange({ ...plan, speakers: plan.speakers.map((speaker, index) => index === object ? next : speaker) });
@@ -61,7 +64,7 @@ export function Plan2D({ plan, readOnly, onChange, background, coverage }: Props
       onKeyDown: (event: React.KeyboardEvent<SVGGElement>) => {
         if (readOnly || !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
         event.preventDefault();
-        const current = object === "table" ? plan.table : object === "camera" ? plan.camera : object === "microphone" ? plan.microphone : plan.speakers[object];
+        const current = object === "display" ? displayPosition(plan) : object === "table" ? plan.table : object === "camera" ? plan.camera : object === "microphone" ? plan.microphone : plan.speakers[object];
         const delta = event.shiftKey ? 0.5 : 0.1;
         moveObject(object, { x: current.x + (event.key === "ArrowRight" ? delta : event.key === "ArrowLeft" ? -delta : 0), y: current.y + (event.key === "ArrowDown" ? delta : event.key === "ArrowUp" ? -delta : 0) });
       },
@@ -102,6 +105,8 @@ export function Plan2D({ plan, readOnly, onChange, background, coverage }: Props
           {plan.tableShape === "oval" ? <ellipse cx={plan.table.x} cy={plan.table.y} rx={table.width / 2} ry={table.length / 2} className="fill-muted-foreground stroke-foreground" strokeWidth="0.04" /> : <rect x={plan.table.x - table.width / 2} y={plan.table.y - table.length / 2} width={table.width} height={table.length} rx="0.12" className="fill-muted-foreground stroke-foreground" strokeWidth="0.04" />}
           {!readOnly && <ellipse cx={plan.table.x} cy={plan.table.y} rx={table.width / 2 + 0.08} ry={table.length / 2 + 0.08} fill="none" className="stroke-accent" strokeWidth="0.035" opacity={active === "table" ? 1 : 0} />}
         </g>
+        {deskDevices(plan).map(device=><g key={device.id} data-object={device.id} data-x={device.point.x} data-y={device.point.y} pointerEvents="none"><rect x={device.point.x-device.width/2} y={device.point.y-device.depth/2} width={device.width} height={device.depth} rx=".02" className="fill-primary stroke-background" strokeWidth=".025"/><text x={device.point.x} y={device.point.y+.3} textAnchor="middle" fontSize=".12" className="fill-foreground">{device.label}</text></g>)}
+        <g {...dragHandlers("display","Display")} data-object="display" data-x={display.x} data-y={display.y}><rect x={display.x-plan.displaySize*.011} y={display.y-.055} width={plan.displaySize*.022} height=".11" className="fill-primary stroke-foreground" strokeWidth=".025"/><text x={display.x} y={display.y-.22} textAnchor="middle" className="fill-primary" fontSize=".16">Display</text></g>
         {assessments.map((assessment) => (
           <g key={assessment.seat.id} transform={`translate(${assessment.seat.position.x} ${assessment.seat.position.y}) rotate(${assessment.seat.angle})`} aria-label={`${assessment.seat.label}: ${assessment.result === "im-modell" ? "im geometrischen Modell abgedeckt" : "Fachprüfung erforderlich"}`}>
             <rect x="-0.25" y="-0.25" width="0.5" height="0.5" rx="0.08" className={assessment.result === "im-modell" ? "fill-primary" : "fill-accent"} />
@@ -111,7 +116,7 @@ export function Plan2D({ plan, readOnly, onChange, background, coverage }: Props
         ))}
         <g {...dragHandlers("camera", "Kamera")} data-object="camera" data-x={plan.camera.x} data-y={plan.camera.y}>
           <rect x={plan.camera.x - 0.34} y={plan.camera.y - 0.11} width="0.68" height="0.22" rx="0.06" className="fill-foreground stroke-accent" strokeWidth="0.035" />
-          <text x={plan.camera.x} y={plan.camera.y - 0.2} textAnchor="middle" className="fill-foreground" fontSize="0.16">Kamera</text>
+          <text x={plan.camera.x} y={plan.camera.y + 0.34} textAnchor="middle" className="fill-foreground" fontSize="0.16">Kamera</text>
         </g>
         {plan.microphoneId === "shure-mxa920" && <g {...dragHandlers("microphone", "Shure MXA920")} data-object="microphone" data-x={plan.microphone.x} data-y={plan.microphone.y}><rect x={plan.microphone.x - 0.29} y={plan.microphone.y - 0.29} width="0.58" height="0.58" rx="0.05" className="fill-card stroke-primary" strokeWidth="0.06" /><text x={plan.microphone.x} y={plan.microphone.y + 0.06} textAnchor="middle" className="fill-primary" fontSize="0.14" fontWeight="700">MXA</text></g>}
         {plan.speakerId === "yamaha-vxc4" && plan.speakers.map((speaker, index) => <g key={`speaker-${index}`} {...dragHandlers(index, `Yamaha VXC4 ${index + 1}`)} data-object={`speaker-${index}`} data-x={speaker.x} data-y={speaker.y}><circle cx={speaker.x} cy={speaker.y} r="0.17" className="fill-card stroke-primary" strokeWidth="0.05" /><circle cx={speaker.x} cy={speaker.y} r="0.06" className="fill-primary" /></g>)}

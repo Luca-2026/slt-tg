@@ -7,6 +7,7 @@ import { assessSeats, chairRotationY, generateSeats, tableDimensions } from "./p
 import { Button } from "@/components/ui/button";
 import { roomOutline, roomRayEnd, roomContains, interiorPoint } from "./room-geometry";
 import { cameraPreview, displayMount, dragLook } from "./camera-preview";
+import { deskDevices, displayPosition, moveDisplay } from "./device-layout";
 import { DisplayScreen } from "./DisplayScreen";
 import { cameraCoverageRays, cameraCoverageTriangles, microphoneCoverageTriangles, LISTENING_HEIGHT, type CoverageTriangle } from "./coverage-geometry";
 import { roomWalls } from "./wall-geometry";
@@ -46,12 +47,14 @@ type PointerCaptureTarget = { setPointerCapture: (id: number) => void; releasePo
 function Draggable({ point, height = 0, plan, readOnly, label, onMove, onDragging, children }: DraggableProps) {
   const [dragging, setDragging] = useState(false);
   const position: [number, number, number] = [point.x - plan.width / 2, height, point.y - plan.length / 2];
+  const dragPlane = useMemo(() => new THREE.Plane(new THREE.Vector3(0,1,0),-height),[height]);
+  const offset=useRef(new THREE.Vector3());
 
   function move(event: ThreeEvent<PointerEvent>) {
     if (!dragging || readOnly) return;
     event.stopPropagation();
-    if (event.ray.intersectPlane(groundPlane, intersection)) {
-      onMove({ x: intersection.x + plan.width / 2, y: intersection.z + plan.length / 2 });
+    if (event.ray.intersectPlane(dragPlane, intersection)) {
+      onMove({ x: intersection.x + plan.width / 2 - offset.current.x, y: intersection.z + plan.length / 2 - offset.current.z });
     }
   }
 
@@ -61,6 +64,7 @@ function Draggable({ point, height = 0, plan, readOnly, label, onMove, onDraggin
       onPointerDown={(event) => {
         if (readOnly || event.button !== 0) return;
         event.stopPropagation();
+        if(event.ray.intersectPlane(dragPlane,intersection)) offset.current.set(intersection.x-position[0],0,intersection.z-position[2]);
         (event.target as unknown as PointerCaptureTarget).setPointerCapture(event.pointerId);
         setDragging(true);
         onDragging(true);
@@ -287,10 +291,10 @@ function SceneContent({ plan, readOnly, onChange, view, onReady, coverage }: Sce
       </Environment>
       <Floor plan={plan} />
       {roomWalls(plan).map((wall,i)=><mesh key={i} position={wall.position} rotation-y={wall.rotation} receiveShadow userData={{label:"Raumwand",height:plan.height}}><boxGeometry args={wall.size}/><meshStandardMaterial color={tokenColor("card")} roughness={.92} transparent={view==="overview"} opacity={view==="overview" ? .25 : 1} depthWrite={view!=="overview"}/></mesh>)}
-      <group position={[plan.camera.x - plan.width / 2, display.centerHeight, -plan.length / 2 + 0.09]}>
+      <Draggable point={displayPosition(plan)} height={display.centerHeight} plan={plan} readOnly={objectReadOnly} label="Display" onDragging={setDragging} onMove={point=>onChange(moveDisplay(plan,point))}>
         <mesh castShadow><boxGeometry args={[plan.displaySize * 0.022, display.height, 0.07]} /><meshStandardMaterial color={tokenColor("foreground")} metalness={0.25} roughness={0.3} /></mesh>
         <DisplayScreen width={plan.displaySize * 0.022} height={display.height} background={tokenColor("card")} />
-      </group>
+      </Draggable>
       <Draggable onDragging={setDragging} point={plan.table} plan={plan} readOnly={objectReadOnly} label="Tisch" onMove={(table) => onChange({ ...plan, table })}>
         {plan.tableShape === "oval" ? (
           <mesh position-y={0.73} scale={[dimensions.width / 2, 0.09, dimensions.length / 2]} castShadow>
@@ -302,6 +306,10 @@ function SceneContent({ plan, readOnly, onChange, view, onReady, coverage }: Sce
             <meshStandardMaterial color={tokenColor("muted-foreground")} roughness={0.5} />
           </RoundedBox>
         )}
+        {deskDevices(plan).map(device=><group key={device.id} position={[device.point.x-plan.table.x,.82,device.point.y-plan.table.y]} userData={{label:device.label}}>
+          <RoundedBox args={[device.width,.025,device.depth]} radius={.01}><meshStandardMaterial color={tokenColor("foreground")} roughness={.6}/></RoundedBox>
+          {device.id==="touch-panel" ? <mesh position={[0,.025,0]} rotation-x={-Math.PI/2}><planeGeometry args={[device.width*.88,device.depth*.8]}/><meshBasicMaterial color={tokenColor("primary")}/></mesh> : [0,1,2].map(i=><mesh key={i} position={[(i-1)*.075,.015,0]} rotation-x={-Math.PI/2}><planeGeometry args={[.045,.06]}/><meshBasicMaterial color={tokenColor("muted")}/></mesh>)}
+        </group>)}
         <mesh position-y={0.36} castShadow><cylinderGeometry args={[0.18, 0.26, 0.7, 16]} /><meshStandardMaterial color={tokenColor("foreground")} metalness={0.55} roughness={0.38} /></mesh>
       </Draggable>
       {seats.map((seat, index) => (

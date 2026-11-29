@@ -6,7 +6,7 @@ function geometryOnly(input: RoomPlan): RoomPlan {
   return { name:p.name, width:p.width, length:p.length, height:p.height, seatCount:p.seatCount,
     tableShape:p.tableShape, table:p.table, camera:p.camera, microphone:p.microphone, speakers:p.speakers,
     cameraId:p.cameraId, microphoneId:p.microphoneId, speakerId:p.speakerId, cameraHeight:p.cameraHeight,
-    displaySize:p.displaySize, ...(p.outline ? {outline:p.outline} : {}) };
+    displaySize:p.displaySize, ...(p.display?{display:{...p.display}}:{}), ...(p.touchPanel!==undefined?{touchPanel:p.touchPanel}:{}), ...(p.tableConnection!==undefined?{tableConnection:p.tableConnection}:{}), ...(p.outline ? {outline:p.outline} : {}) };
 }
 
 export const LOCAL_TEST_PLAN_KEY = "slt-av-room-planner-local-test-v1";
