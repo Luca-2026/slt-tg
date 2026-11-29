@@ -1,5 +1,10 @@
 # Roadmap: SEO-Metadaten & Regionalseiten (08.11.2026)
 
+## Drei ausgewählte Sicherheitsbefunde (29.11.2026)
+- [x] Schutz gegen bekannt kompromittierte Passwörter in Lovable Cloud aktiviert; Werkzeug bestätigte erfolgreiche Konfiguration, ausgewählten Befund als behoben markiert.
+- [ ] Unbeschränkte direkte Bewerbungs-Inserts absichern: bestehendes öffentliches Formular schreibt ohne Anmeldung direkt; Umstellung auf geprüfte serverseitige Annahme wartet auf ausdrückliche Freigabe einschließlich erforderlicher Funktionsbereitstellung, damit Bewerbungen nicht gesperrt werden.
+- [ ] Nicht nutzergebundene direkte CV-Uploads absichern: bestehende anonyme Uploads sind Teil desselben Ablaufs; Umstellung gemeinsam mit Bewerbungsannahme wartet auf dieselbe Freigabe. Keine Dateien geöffnet, keine Uploads/Versandtests, keine weiteren Befunde geändert oder ignoriert.
+
 ## Abschließende Gegenprüfung (29.11.2026)
 - [x] Eindeutige Radiogruppen, unabhängige Auswahl per Label/Tastatur und Fehlerfokus geprüft.
 - [x] Rückrufwunsch im bestehenden Freitextvertrag erhalten, Telefon bedingt verpflichtend; Kontakt-Leerzeichen und Annahme mit Mocks geprüft.
