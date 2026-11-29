@@ -1,6 +1,7 @@
 # Roadmap: SEO-Metadaten & Regionalseiten (08.11.2026)
 
 ## Konferenzraumplaner (29.11.2026)
+- [x] Vorschau ohne PHP testbar: ausdrückliche lokale Testplanung nach vollständigem Kontakt, echte Browserspeicherung ohne Kontaktdaten/Grundrissbilder und lokale JSON/DXF/Druckausgabe. 18 gezielte Tests und Chromium auf 927×841 bestanden; kein Server-Save/Versand, KI/PHP-PDF/LaTeX nicht simuliert.
 - [x] Dateieinstieg: Vektor-/Raster-PDF und echte binäre DWG lokal bzw. isoliert selbsthostbar dekodieren; Seiten, mehrere Räume, L-Konturen, Maßstab, korrigierbare Vorschau und editierbare Höhe.
 - [x] Polygongeometrie konsistent in AV-Szene, 2D, Serverprofis-Persistenz, Varianten, Berichten und DXF verwenden; Kontaktbarriere und vorhandene Kamera-/Advisor-Funktionen erhalten.
 - [x] Echte binäre DWG-/Vektor-/Scan-PDF-Fixtures, Desktop-/Touch-Import bis PHP-Persistenz/Varianten/vier Exporte; 178 Vitest-Tests, vier PHP-Abnahmen und echtes dreiseitiges LaTeX-PDF bestanden. Nachweis docs/serverprofis/room-import-abnahme.md.
