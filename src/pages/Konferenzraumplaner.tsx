@@ -23,6 +23,7 @@ import type { FloorPlanCalibration, PlannerCapabilities, PlannerContact, Planner
 
 type ExportFormat = "json" | "dxf" | "pdf" | "tex" | "print";
 export default function Konferenzraumplaner() {
+  const [coverage,setCoverage] = useState({camera:true,microphone:true});
   const [plan,setPlan] = useState<RoomPlan>(()=>structuredClone(DEFAULT_PLAN));
   const [importPreview,setImportPreview] = useState<RoomPlan|null>(null);
   const [variants,setVariants] = useState<PlannerVariant[]>([]);
@@ -81,11 +82,11 @@ export default function Konferenzraumplaner() {
   return <Layout>
     <SEOHead title="Interaktiver Konferenzraumplaner | SLT Technology Group" description="Konferenzraum online vorplanen: 3D-Raum, maßstäblicher 2D-Grundriss, Sitzplatzprüfung, Geräteketten und Exporte mit Herstellerdaten."/>
     <div className="planner-page"><div className="planner-screen">
-      <section className="border-b bg-background py-4"><div className="section-container"><Breadcrumbs items={[{label:"Konferenzraumplaner"}]}/><div className="mt-3 flex flex-wrap items-center justify-between gap-4"><div><h1 className="text-xl leading-snug sm:text-2xl">Konferenzraumplaner mit 3D, Grundriss und Sitzplatzprüfung</h1><p className="mt-2 text-sm text-muted-foreground">SLT AV · Raumplanung und Systemtechnik</p></div><Button asChild size="sm"><a href="#export-title">Planung exportieren</a></Button></div></div></section>
+      <section className="border-b bg-background py-4"><div className="section-container"><Breadcrumbs items={[{label:"Konferenzraumplaner"}]}/><div className="mt-3 flex flex-wrap items-center justify-between gap-4"><div><h1 className="text-xl leading-snug sm:text-2xl">Konferenzraumplaner</h1><p className="mt-2 text-sm text-muted-foreground">SLT AV · Raumplanung und Systemtechnik</p></div><Button asChild size="sm"><a href="#export-title">Planung exportieren</a></Button></div></div></section>
       <div id="arbeitsbereich" className="section-container grid grid-cols-[minmax(0,1fr)] scroll-mt-28 gap-6 py-5">
         <PlanFileImport plan={plan} csrf={csrf} dwgEnabled={capabilities?.dwgEnabled??false} onPreview={setImportPreview} onConfirm={setPlan}/>
-        <div className="planner-workspace"><PlannerControls plan={plan} readOnly={false} onChange={setPlan}/><RoomScene3D plan={scenePlan} readOnly={Boolean(importPreview)} onChange={setPlan}/></div>
-        <Plan2D plan={scenePlan} readOnly={Boolean(importPreview)} onChange={setPlan} background={background}/>
+        <div className="planner-workspace"><PlannerControls plan={plan} readOnly={false} onChange={setPlan}/><RoomScene3D coverage={coverage} onCoverageChange={setCoverage} plan={scenePlan} readOnly={Boolean(importPreview)} onChange={setPlan}/></div>
+        <Plan2D coverage={coverage} plan={scenePlan} readOnly={Boolean(importPreview)} onChange={setPlan} background={background}/>
         <FloorPlanImport plan={plan} onPlanChange={setPlan} onCalibration={setBackground}/>
         <AssessmentPanel plan={scenePlan}/>
         <HardwareAdvisor plan={plan} session={session} variants={variants} onChange={setPlan} freePlanning requestOpenAdvice={preview || capabilities?.aiEnabled ? (next)=>requestOpenPlannerAdvice(next,capabilities?.aiEnabled?csrf:null) : undefined}/>

@@ -1,6 +1,7 @@
 import { budgetTotal, generateSeats, tableDimensions } from "./planner-engine";
 import type { PlannerContact, PlannerVariant, RoomPlan } from "./planner-types";
 
+import { isFrontSpeaker } from "./device-catalog";
 import { roomOutline } from "./room-geometry";
 
 function dxfPair(code: number, value: string | number): string {
@@ -39,8 +40,8 @@ export function createDxf(plan: RoomPlan): string {
   if (plan.microphoneId === "shure-mxa920") {
     entities += dxfCircle("MIKROFON", plan.microphone, 0.3) + dxfText("BESCHRIFTUNG", { x: plan.microphone.x + 0.35, y: plan.microphone.y }, "MXA920");
   }
-  if (plan.speakerId === "yamaha-vxc4") {
-    plan.speakers.forEach((speaker) => { entities += dxfCircle("LAUTSPRECHER", speaker, 0.12); });
+  if ((plan.speakerId === "yamaha-vxc4" || isFrontSpeaker(plan.speakerId))) {
+    plan.speakers.forEach((speaker) => { entities += dxfCircle("LAUTSPRECHER", speaker, 0.12) + dxfText("BESCHRIFTUNG", {x:speaker.x+0.15,y:speaker.y}, plan.speakerId); });
   }
   return dxfPair(0, "SECTION") + dxfPair(2, "ENTITIES") + entities + dxfPair(0, "ENDSEC") + dxfPair(0, "EOF");
 }

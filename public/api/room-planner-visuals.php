@@ -77,10 +77,12 @@ function room_planner_tex_visuals(array $plan): string
     $tex .= '\\draw[SLTBlue,thick] ' . implode(' -- ',array_map(static fn(array $p): string => '(' . $n($p['x']) . ',' . $n($p['y']) . ')',room_planner_outline($plan))) . " -- cycle;\n";
     $tex .= '\\draw[SLTOrange] (' . $n($plan['camera']['x']) . ',' . $n($plan['camera']['y']) . ') -- (' . $n($left['x']) . ',' . $n($left['y']) . ');' . "\n";
     $tex .= '\\draw[SLTOrange] (' . $n($plan['camera']['x']) . ',' . $n($plan['camera']['y']) . ') -- (' . $n($right['x']) . ',' . $n($right['y']) . ');' . "\n";
+    $tex .= '\begin{scope}\clip ' . implode(' -- ',array_map(static fn(array $p): string => '(' . $n($p['x']) . ',' . $n($p['y']) . ')',room_planner_outline($plan))) . " -- cycle;\n";
     if ($plan['microphoneId'] === 'shure-mxa920') {
         $half = 9.14 / 2;
         $tex .= '\\draw[SLTBlue,dashed] (' . $n($plan['microphone']['x'] - $half) . ',' . $n($plan['microphone']['y'] - $half) . ') rectangle (' . $n($plan['microphone']['x'] + $half) . ',' . $n($plan['microphone']['y'] + $half) . ");\n";
     }
+    $tex .= "\end{scope}\n";
     if ($plan['tableShape'] === 'oval') {
         $tex .= '\\draw[fill=gray!55] (' . $n($plan['table']['x']) . ',' . $n($plan['table']['y']) . ') ellipse ({' . $n($table['width'] / 2) . '} and {' . $n($table['length'] / 2) . "});\n";
     } else {
@@ -94,7 +96,7 @@ function room_planner_tex_visuals(array $plan): string
     if ($plan['microphoneId'] === 'shure-mxa920') {
         $tex .= '\\draw[SLTBlue,fill=white] (' . $n($plan['microphone']['x'] - 0.25) . ',' . $n($plan['microphone']['y'] - 0.25) . ') rectangle (' . $n($plan['microphone']['x'] + 0.25) . ',' . $n($plan['microphone']['y'] + 0.25) . ");\n";
     }
-    if ($plan['speakerId'] === 'yamaha-vxc4') {
+    if (in_array($plan['speakerId'], ['yamaha-vxc4', 'front-column', 'front-point'], true)) {
         foreach ($plan['speakers'] as $speaker) $tex .= '\\draw[SLTBlue,fill=white] (' . $n($speaker['x']) . ',' . $n($speaker['y']) . ") circle (1mm);\n";
     }
     $tex .= "\\end{tikzpicture}\n\\textbf{Maßstäblicher Grundriss}\\end{center}\n";
@@ -116,6 +118,11 @@ function room_planner_tex_visuals(array $plan): string
     foreach (room_planner_visual_seats($plan) as $seat) { $point = $p($seat, 0.45); $tex .= '\\fill[SLTBlue] (' . room_planner_visual_number($point['x']) . ',' . room_planner_visual_number($point['y']) . ") circle (0.6mm);\n"; }
     $camera = $p($plan['camera'], $plan['cameraHeight']);
     $tex .= '\\draw[fill=black] (' . room_planner_visual_number($camera['x'] - 1.5) . ',' . room_planner_visual_number($camera['y'] - 0.8) . ') rectangle (' . room_planner_visual_number($camera['x'] + 1.5) . ',' . room_planner_visual_number($camera['y'] + 0.8) . ");\n";
+    if (in_array($plan['speakerId'], ['front-column', 'front-point'], true)) foreach ($plan['speakers'] as $speaker) {
+        $point = $p($speaker, min($plan['height'] - .5, $plan['cameraHeight'] + .7));
+        $h = $plan['speakerId'] === 'front-column' ? 8 : 3;
+        $tex .= '\draw[fill=black] (' . room_planner_visual_number($point['x']-1) . ',' . room_planner_visual_number($point['y']-$h) . ') rectangle (' . room_planner_visual_number($point['x']+1) . ',' . room_planner_visual_number($point['y']+$h) . ");\n";
+    }
     $tex .= "\\end{tikzpicture}\n\\textbf{Räumliche Modellansicht}\\end{center}\n";
     return $tex;
 }
@@ -161,10 +168,15 @@ function room_planner_pdf_visual_stream(array $plan): string
         $end = $map(room_planner_polygon_ray($plan, $degrees * M_PI / 180));
         $stream .= room_planner_visual_number($camera['x']) . ' ' . room_planner_visual_number($camera['y']) . ' m ' . room_planner_visual_number($end['x']) . ' ' . room_planner_visual_number($end['y']) . " l S\n";
     }
+    $stream .= "q\n" . room_planner_pdf_visual_polygon(array_map($map,array_merge($outline,[$outline[0]])));
+    // Rebuild the closed room path as a clipping boundary, without painting it.
+    $clipPath = room_planner_pdf_visual_polygon(array_map($map,array_merge($outline,[$outline[0]])));
+    $stream .= substr($clipPath,0,-2) . "W n\n";
     if ($plan['microphoneId'] === 'shure-mxa920') {
         $bottomLeft = $map(['x' => $plan['microphone']['x'] - 4.57, 'y' => $plan['microphone']['y'] - 4.57]);
         $stream .= "0 0.314 0.49 RG [4 3] 0 d\n" . room_planner_visual_number($bottomLeft['x']) . ' ' . room_planner_visual_number($bottomLeft['y']) . ' ' . room_planner_visual_number(9.14 * $scale) . ' ' . room_planner_visual_number(9.14 * $scale) . " re S\n[] 0 d\n";
     }
+    $stream .= "Q\n";
     $table = room_planner_visual_table($plan); $center = $map($plan['table']);
     $stream .= "0.42 0.45 0.48 rg 0.1 0.14 0.18 RG\n";
     if ($plan['tableShape'] === 'oval') $stream .= room_planner_pdf_visual_ellipse($center['x'], $center['y'], $table['width'] * $scale / 2, $table['length'] * $scale / 2, true);
@@ -177,7 +189,7 @@ function room_planner_pdf_visual_stream(array $plan): string
     }
     $stream .= "0.1 0.14 0.18 rg\n" . room_planner_visual_number($camera['x'] - 5) . ' ' . room_planner_visual_number($camera['y'] - 2) . " 10 4 re f\n";
     if ($plan['microphoneId'] === 'shure-mxa920') { $mic = $map($plan['microphone']); $stream .= "1 1 1 rg 0 0.314 0.49 RG\n" . room_planner_visual_number($mic['x'] - 4) . ' ' . room_planner_visual_number($mic['y'] - 4) . " 8 8 re B\n"; }
-    if ($plan['speakerId'] === 'yamaha-vxc4') foreach ($plan['speakers'] as $speaker) { $point = $map($speaker); $stream .= "1 1 1 rg 0 0.314 0.49 RG\n" . room_planner_pdf_visual_ellipse($point['x'], $point['y'], 3, 3) ; }
+    if (in_array($plan['speakerId'], ['yamaha-vxc4', 'front-column', 'front-point'], true)) foreach ($plan['speakers'] as $speaker) { $point = $map($speaker); $stream .= "1 1 1 rg 0 0.314 0.49 RG\n" . room_planner_pdf_visual_ellipse($point['x'], $point['y'], 3, 3) ; }
 
     $stream .= "0 0 0 rg\n" . room_planner_pdf_visual_text('Raeumliche Modellansicht / schematische Perspektive', 42, 420, 11);
     $project = room_planner_visual_projection($plan);
@@ -199,6 +211,11 @@ function room_planner_pdf_visual_stream(array $plan): string
     $camera3d = $p($plan['camera'], $plan['cameraHeight']);
     $stream .= "0.1 0.14 0.18 rg\n" . room_planner_visual_number($camera3d['x'] - 5) . ' ' . room_planner_visual_number($camera3d['y'] - 3) . " 10 6 re f\n";
     $stream .= "0 0 0 rg\n" . room_planner_pdf_visual_text('Kamera', $camera3d['x'] + 8, $camera3d['y'] + 2, 7);
+    if (in_array($plan['speakerId'], ['front-column', 'front-point'], true)) foreach ($plan['speakers'] as $speaker) {
+        $point = $p($speaker, min($plan['height'] - .5, $plan['cameraHeight'] + .7));
+        $h = $plan['speakerId'] === 'front-column' ? 16 : 6;
+        $stream .= room_planner_visual_number($point['x']-2) . ' ' . room_planner_visual_number($point['y']-$h/2) . ' 4 ' . $h . " re f\n";
+    }
     $stream .= room_planner_pdf_visual_text('Nur parametrisches Modell. Keine importierte Hintergrunddatei enthalten.', 42, 100, 8);
     $stream .= room_planner_pdf_visual_text('Geometrische Arbeitsgrundlage; Vor-Ort-, Audio- und CAD-Fachpruefung bleiben erforderlich.', 42, 84, 8);
     return $stream;

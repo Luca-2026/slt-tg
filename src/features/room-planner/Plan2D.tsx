@@ -1,20 +1,22 @@
 import { useId, useRef, useState } from "react";
-import { getCamera, MXA920, VXC4 } from "./device-catalog";
+import { getCamera, MXA920, VXC4, isFrontSpeaker } from "./device-catalog";
 import { assessSeats, clampPoint, tableDimensions } from "./planner-engine";
 import type { FloorPlanCalibration, Point, RoomPlan } from "./planner-types";
 
+import { cameraCoverageTriangles, microphoneCoverageTriangles, coverageSvgPath } from "./coverage-geometry";
 import { roomOutline, polygonPoints } from "./room-geometry";
 
 type Props = {
   plan: RoomPlan;
   readOnly: boolean;
   onChange: (plan: RoomPlan) => void;
+  coverage?: {camera:boolean;microphone:boolean};
   background?: FloorPlanCalibration | null;
 };
 
 type DragObject = "table" | "camera" | "microphone" | number;
 
-export function Plan2D({ plan, readOnly, onChange, background }: Props) {
+export function Plan2D({ plan, readOnly, onChange, background, coverage }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const activeRef = useRef<DragObject | null>(null);
   const [active, setActive] = useState<DragObject | null>(null);
@@ -66,10 +68,8 @@ export function Plan2D({ plan, readOnly, onChange, background }: Props) {
     };
   }
 
-  const rayLength = Math.hypot(plan.width, plan.length) * 1.4;
-  const leftAngle = -camera.horizontalFov / 2 * Math.PI / 180;
-  const rightAngle = camera.horizontalFov / 2 * Math.PI / 180;
-  const coveragePath = `M ${plan.camera.x} ${plan.camera.y} L ${plan.camera.x + Math.sin(leftAngle) * rayLength} ${plan.camera.y + Math.cos(leftAngle) * rayLength} L ${plan.camera.x + Math.sin(rightAngle) * rayLength} ${plan.camera.y + Math.cos(rightAngle) * rayLength} Z`;
+  const coveragePath = coverageSvgPath(cameraCoverageTriangles(plan));
+  const microphonePath = coverageSvgPath(microphoneCoverageTriangles(plan));
 
   return (
     <section className="min-w-0 border-t pt-6" aria-labelledby="plan-2d-title">
@@ -91,8 +91,8 @@ export function Plan2D({ plan, readOnly, onChange, background }: Props) {
         {background && <image href={background.dataUrl} width={plan.width} height={plan.length} preserveAspectRatio="none" opacity="0.28" aria-label={`Kalibrierter Grundriss: ${background.label}`} />}
         <polygon points={polygonPoints(roomOutline(plan))} fill={`url(#${clipId}-grid)`} className="stroke-primary" strokeWidth="0.06" />
         <g clipPath={`url(#${clipId})`}>
-          <path d={coveragePath} className="fill-accent/15 stroke-accent" strokeWidth="0.025" strokeDasharray="0.12 0.08" />
-          {plan.microphoneId === "shure-mxa920" && <rect x={plan.microphone.x - MXA920.standardAreaSide / 2} y={plan.microphone.y - MXA920.standardAreaSide / 2} width={MXA920.standardAreaSide} height={MXA920.standardAreaSide} className="fill-primary/5 stroke-primary/50" strokeWidth="0.035" strokeDasharray="0.16 0.1" />}
+          {coverage?.camera !== false && <path d={coveragePath} className="fill-accent/15 stroke-accent" strokeWidth="0.025" strokeDasharray="0.12 0.08" />}
+          {coverage?.microphone !== false && plan.microphoneId === "shure-mxa920" && <path d={microphonePath} className="fill-primary/5 stroke-primary/50" strokeWidth="0.035" strokeDasharray="0.16 0.1" />}
           {plan.speakerId === "yamaha-vxc4" && plan.speakers.map((speaker, index) => {
             const radius = Math.max(0, plan.height - 1.15) * Math.tan(VXC4.nominalCoverage / 2 * Math.PI / 180);
             return <circle key={`coverage-${index}`} cx={speaker.x} cy={speaker.y} r={radius} className="fill-secondary/10 stroke-secondary" strokeWidth="0.035" />;
@@ -115,13 +115,14 @@ export function Plan2D({ plan, readOnly, onChange, background }: Props) {
         </g>
         {plan.microphoneId === "shure-mxa920" && <g {...dragHandlers("microphone", "Shure MXA920")} data-object="microphone" data-x={plan.microphone.x} data-y={plan.microphone.y}><rect x={plan.microphone.x - 0.29} y={plan.microphone.y - 0.29} width="0.58" height="0.58" rx="0.05" className="fill-card stroke-primary" strokeWidth="0.06" /><text x={plan.microphone.x} y={plan.microphone.y + 0.06} textAnchor="middle" className="fill-primary" fontSize="0.14" fontWeight="700">MXA</text></g>}
         {plan.speakerId === "yamaha-vxc4" && plan.speakers.map((speaker, index) => <g key={`speaker-${index}`} {...dragHandlers(index, `Yamaha VXC4 ${index + 1}`)} data-object={`speaker-${index}`} data-x={speaker.x} data-y={speaker.y}><circle cx={speaker.x} cy={speaker.y} r="0.17" className="fill-card stroke-primary" strokeWidth="0.05" /><circle cx={speaker.x} cy={speaker.y} r="0.06" className="fill-primary" /></g>)}
+        {isFrontSpeaker(plan.speakerId) && plan.speakers.map((speaker, index) => <g key={`front-${index}`} {...dragHandlers(index, `Frontlautsprecher ${index + 1}`)} data-object={`speaker-${index}`} data-x={speaker.x} data-y={speaker.y}><rect x={speaker.x - 0.09} y={speaker.y - 0.1} width="0.18" height="0.2" className="fill-foreground stroke-primary" strokeWidth="0.035" /><text x={speaker.x} y={speaker.y + 0.34} textAnchor="middle" fontSize="0.13" className="fill-foreground">{plan.speakerId === "front-column" ? "Zeile" : "Wand"}</text></g>)}
         <line x1="0" y1={plan.length + 0.35} x2={plan.width} y2={plan.length + 0.35} className="stroke-muted-foreground" strokeWidth="0.025" />
         <text x={plan.width / 2} y={plan.length + 0.58} textAnchor="middle" className="fill-muted-foreground" fontSize="0.2">Breite {plan.width.toFixed(2).replace(".", ",")} m</text>
         <text x="-0.3" y={plan.length / 2} textAnchor="middle" className="fill-muted-foreground" fontSize="0.2" transform={`rotate(-90 -0.3 ${plan.length / 2})`}>Länge {plan.length.toFixed(2).replace(".", ",")} m</text>
       </svg>
       <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
-        <span><i className="mr-2 inline-block h-3 w-3 bg-accent align-middle" />Orange: Sichtkegel / Prüfplatz</span>
-        <span><i className="mr-2 inline-block h-3 w-3 bg-primary align-middle" />Blau: MXA920-Standardfläche / im Modell</span>
+        <span><i className="mr-2 inline-block h-3 w-3 bg-accent align-middle" />Orange: Kamerasicht auf Sitzhöhe / Prüfplatz</span>
+        <span><i className="mr-2 inline-block h-3 w-3 bg-primary align-middle" />Blau: MXA920-Standardfläche (keine Akustiksimulation)</span>
         <span><i className="mr-2 inline-block h-3 w-3 bg-secondary align-middle" />Hellblau: VXC4 nominelle Projektion</span>
       </div>
     </section>

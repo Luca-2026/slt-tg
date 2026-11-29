@@ -32,3 +32,4 @@
 - Regional navigation derives hub and same-city links from the existing route catalogue inside main, not the global footer, to make every regional route reachable without changing editorial data.
 - Bundle licensed Montserrat normal/italic variable fonts locally so preview and static exports never request Google font servers.
 - Project attachments share aggregate size validation at selection/submission; reject over-budget additions atomically and abort on read errors, retaining state to prevent partial sends. Contact acceptance requires explicit success.
+- Derive planner coverage from shared metre geometry at listening height, clip to actual room walls, and treat generic front speaker categories as unverified audio; this avoids false coverage and keeps exports usable.

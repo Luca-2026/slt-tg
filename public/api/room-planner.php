@@ -136,7 +136,7 @@ function room_planner_plan(mixed $input): array
     if (!in_array($plan['tableShape'], ['rectangle', 'oval'], true)) throw new InvalidArgumentException('Tischform ungültig');
     if (!in_array($plan['cameraId'], ['yealink-a40', 'logitech-rally-bar-mini', 'aver-cam520-pro3'], true)) throw new InvalidArgumentException('Kamera ungültig');
     if (!in_array($plan['microphoneId'], ['integrated', 'shure-mxa920', 'open'], true)) throw new InvalidArgumentException('Mikrofon ungültig');
-    if (!in_array($plan['speakerId'], ['integrated', 'yamaha-vxc4', 'open'], true)) throw new InvalidArgumentException('Lautsprecher ungültig');
+    if (!in_array($plan['speakerId'], ['integrated', 'yamaha-vxc4', 'front-column', 'front-point', 'open'], true)) throw new InvalidArgumentException('Lautsprecher ungültig');
     if (!in_array($plan['displaySize'], [75.0, 86.0, 98.0], true)) throw new InvalidArgumentException('Displaygröße ungültig');
     $plan['displaySize'] = (int) $plan['displaySize'];
     if ($plan['cameraHeight'] > $plan['height']) throw new InvalidArgumentException('Kamerahöhe über Raumhöhe');
@@ -195,7 +195,7 @@ function room_planner_ai_candidates(array $plan): array
             foreach ($seats as $seat) {
                 $dx = $seat['x'] - $plan['camera']['x']; $dy = $seat['y'] - $plan['camera']['y'];
                 $distance = hypot($dx, $dy);
-                if ($dy > 0 && abs(atan2($dx, $dy) * 180 / M_PI) <= $fov[0] / 2 && abs(atan2($plan['cameraHeight'] - 1.15, $distance) * 180 / M_PI) <= $fov[1] / 2 && room_planner_sight($plan,$plan['camera'],$seat)) $camera++;
+                if ($dy > 0 && abs(atan2($dx, $dy) * 180 / M_PI) <= $fov[0] / 2 && abs(atan2($plan['cameraHeight'] - 1.15, $dy) * 180 / M_PI) <= $fov[1] / 2 && room_planner_sight($plan,$plan['camera'],$seat)) $camera++;
                 foreach ([[-.25,-.25],[.25,-.25],[.25,.25],[-.25,.25]] as [$ox,$oy]) if (!room_planner_contains(room_planner_outline($plan),['x'=>$seat['x']+$ox,'y'=>$seat['y']+$oy])) { $outside++; break; }
                 $mic = abs($seat['x'] - $plan['microphone']['x']) <= 9.14 / 2 && abs($seat['y'] - $plan['microphone']['y']) <= 9.14 / 2;
                 $speaker = false; $radius = max(0, $plan['height'] - 1.15) * tan(65 * M_PI / 180);

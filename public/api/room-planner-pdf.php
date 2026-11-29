@@ -31,6 +31,8 @@ function room_planner_bom(array $plan): array
     if ($plan['speakerId'] === 'yamaha-vxc4') {
         $lines[] = ['Yamaha VXC4 (Planansatz)', count($plan['speakers']), 180, 420];
         $lines[] = ['Verstärkung und Lautsprecher-Verkabelung', 1, 900, 3200];
+    } elseif (in_array($plan['speakerId'], ['front-column', 'front-point'], true)) {
+        $lines[] = [$plan['speakerId'] === 'front-column' ? 'Zeilenlautsprecher Front (Modell/Preis offen)' : 'Wandlautsprecher Front (Modell/Preis offen)', count($plan['speakers']), 0, 0];
     } elseif ($plan['speakerId'] === 'open') {
         $lines[] = ['Wiedergabe und Verstärkung (noch nicht ausgelegt)', 1, 0, 0];
     }

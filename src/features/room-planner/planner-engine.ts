@@ -1,4 +1,4 @@
-import { CAMERAS, DISPLAY_BUDGETS, MXA920, VXC4, getCamera } from "./device-catalog";
+import { CAMERAS, DISPLAY_BUDGETS, MXA920, VXC4, getCamera, FRONT_SPEAKERS, isFrontSpeaker } from "./device-catalog";
 import type { MicrophoneId, PlannerVariant, Point, RoomPlan, SpeakerId } from "./planner-types";
 import { roomContains, interiorPoint, roomOutline, polygonArea, roomSight } from "./room-geometry";
 
@@ -118,7 +118,7 @@ export function assessSeats(plan: RoomPlan): SeatAssessment[] {
   const camera = getCamera(plan.cameraId);
   return generateSeats(plan).map((seat) => {
     const optical = angularDistanceToAxis(seat.position, plan.camera);
-    const vertical = Math.abs(Math.atan2(plan.cameraHeight - 1.15, optical.distance) * 180 / Math.PI);
+    const vertical = Math.abs(Math.atan2(plan.cameraHeight - 1.15, seat.position.y - plan.camera.y) * 180 / Math.PI);
     const inCamera = optical.forward && optical.horizontal <= camera.horizontalFov / 2 && vertical <= camera.verticalFov / 2 && roomSight(plan,plan.camera,seat.position);
 
     let inMicrophone: boolean | null = null;
@@ -174,6 +174,8 @@ export function buildBom(plan: RoomPlan): BomLine[] {
   if (plan.speakerId === "yamaha-vxc4") {
     lines.push({ key: "speakers", label: "Yamaha VXC4 – Stückzahl nur als Planansatz", quantity: plan.speakers.length, unit: "Stück", low: VXC4.planningBudget[0], high: VXC4.planningBudget[1], basis: "Planwert, Endstufe/100-V-System nicht enthalten" });
     lines.push({ key: "amplification", label: "Verstärkung und Lautsprecher-Verkabelung", quantity: 1, unit: "Los", low: 900, high: 3200, basis: "Planwert, akustische Auslegung offen" });
+  } else if (isFrontSpeaker(plan.speakerId)) {
+    lines.push({ key: "speakers-front", label: FRONT_SPEAKERS[plan.speakerId].label, quantity: plan.speakers.length, unit: "Stück", low: 0, high: 0, basis: "Modell, Richtwirkung, Verstärkung und Preis offen – nicht als kostenlos interpretieren" });
   } else if (plan.speakerId === "open") {
     lines.push({ key: "speaker-open", label: "Wiedergabe und Verstärkung", quantity: 1, unit: "Los", low: 0, high: 0, basis: "Noch nicht ausgelegt – nicht als kostenlos interpretieren" });
   }
@@ -191,7 +193,7 @@ export function deviceChains(plan: RoomPlan): { title: string; chain: string[] }
     ? [`${camera.manufacturer} ${camera.model}`, "Appliance- oder USB/BYOM-Betrieb", `Display ${plan.displaySize} Zoll`]
     : [`${camera.manufacturer} ${camera.model}`, "USB 3.1 / HDMI", "Raum-PC und UC-Plattform", `Display ${plan.displaySize} Zoll`];
   const microphone = plan.microphoneId === "shure-mxa920"
-    ? ["Shure MXA920", "DSP mit AEC / Automix", "UC-Audioeingang", plan.speakerId === "yamaha-vxc4" ? "Verstärker → Yamaha VXC4" : "Lautsprecher-Wiedergabe prüfen"]
+    ? ["Shure MXA920", "DSP mit AEC / Automix", "UC-Audioeingang", plan.speakerId === "yamaha-vxc4" ? "Verstärker → Yamaha VXC4" : isFrontSpeaker(plan.speakerId) ? FRONT_SPEAKERS[plan.speakerId].label + " → Verstärkung prüfen" : "Lautsprecher-Wiedergabe prüfen"]
     : camera.integratedAudio && plan.microphoneId === "integrated"
       ? [`${camera.model} Mikrofonarray`, "Interne Audioverarbeitung", "UC-Plattform", plan.speakerId === "integrated" ? "Integrierte Lautsprecher" : "Externe Wiedergabe prüfen"]
       : ["Mikrofon- und Lautsprecherkette offen", "DSP/AEC und Plattform fachlich auslegen"];
@@ -223,7 +225,9 @@ export function microphoneOptions(plan: RoomPlan): { id: MicrophoneId; label: st
 export function speakerOptions(plan: RoomPlan): { id: SpeakerId; label: string }[] {
   return [
     ...(getCamera(plan.cameraId).integratedAudio ? [{ id: "integrated" as const, label: "Integrierte Lautsprecher" }] : []),
-    { id: "yamaha-vxc4", label: "Yamaha VXC4" },
+    { id: "yamaha-vxc4", label: "Yamaha VXC4 · Decke" },
+    { id: "front-column", label: FRONT_SPEAKERS["front-column"].label },
+    { id: "front-point", label: FRONT_SPEAKERS["front-point"].label },
     { id: "open", label: "Offen / andere Lösung" },
   ];
 }

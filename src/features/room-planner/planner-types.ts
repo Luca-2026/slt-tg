@@ -2,7 +2,7 @@ export type Point = { x: number; y: number };
 
 export type CameraId = "yealink-a40" | "logitech-rally-bar-mini" | "aver-cam520-pro3";
 export type MicrophoneId = "integrated" | "shure-mxa920" | "open";
-export type SpeakerId = "integrated" | "yamaha-vxc4" | "open";
+export type SpeakerId = "integrated" | "yamaha-vxc4" | "front-column" | "front-point" | "open";
 export type TableShape = "rectangle" | "oval";
 
 export type RoomPlan = {

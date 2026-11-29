@@ -2,11 +2,13 @@ import { Canvas, type ThreeEvent, useFrame, useThree } from "@react-three/fiber"
 import { ContactShadows, Environment, Lightformer, OrbitControls, RoundedBox } from "@react-three/drei";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { getCamera, MXA920 } from "./device-catalog";
+import { getCamera, MXA920, FRONT_SPEAKERS, isFrontSpeaker } from "./device-catalog";
 import { assessSeats, chairRotationY, generateSeats, tableDimensions } from "./planner-engine";
 import { Button } from "@/components/ui/button";
 import { roomOutline, roomRayEnd, roomContains, interiorPoint } from "./room-geometry";
 import { cameraPreview, displayMount, dragLook } from "./camera-preview";
+import { DisplayScreen } from "./DisplayScreen";
+import { cameraCoverageRays, cameraCoverageTriangles, microphoneCoverageTriangles, LISTENING_HEIGHT, type CoverageTriangle } from "./coverage-geometry";
 import { roomWalls } from "./wall-geometry";
 import { RotateCcw, Video, Users, Box } from "lucide-react";
 import type { Point, RoomPlan } from "./planner-types";
@@ -15,6 +17,8 @@ type SceneProps = {
   plan: RoomPlan;
   readOnly: boolean;
   onChange: (plan: RoomPlan) => void;
+  coverage?: { camera: boolean; microphone: boolean };
+  onCoverageChange?: (value: { camera: boolean; microphone: boolean }) => void;
 };
 
 type DraggableProps = {
@@ -129,36 +133,50 @@ function Chair({ x, z, angle, review }: { x: number; z: number; angle: number; r
   );
 }
 
-function CameraCoverage({ plan }: { plan: RoomPlan }) {
-  const device = getCamera(plan.cameraId);
+function CoverageSurface({ plan, triangles, token, height = LISTENING_HEIGHT, opacity = 0.12 }: { plan: RoomPlan; triangles: CoverageTriangle[]; token: string; height?: number; opacity?: number }) {
   const geometry = useMemo(() => {
-    const origin = new THREE.Vector3(plan.camera.x - plan.width / 2, plan.cameraHeight, plan.camera.y - plan.length / 2);
-    const points: THREE.Vector3[] = [];
-    [-device.horizontalFov / 2, device.horizontalFov / 2].forEach((angle) => {
-      const radians = angle * Math.PI / 180;
-      const dx = Math.sin(radians);
-      const dz = Math.cos(radians);
-      const xLimit = dx >= 0 ? plan.width / 2 - origin.x : -plan.width / 2 - origin.x;
-      const zLimit = dz >= 0 ? plan.length / 2 - origin.z : -plan.length / 2 - origin.z;
-      const distance = Math.max(0, Math.min(Math.abs(dx) > 0.0001 ? xLimit / dx : Infinity, Math.abs(dz) > 0.0001 ? zLimit / dz : Infinity));
-      const hit=roomRayEnd(plan,radians);
-      const end = new THREE.Vector3(hit.x-plan.width/2, 0.05, hit.y-plan.length/2);
-      points.push(origin, end);
-    });
-    return new THREE.BufferGeometry().setFromPoints(points);
-  }, [plan, device]);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(triangles.flatMap(t => t.flatMap(p => [p.x - plan.width / 2, height, p.y - plan.length / 2])), 3));
+    return g;
+  }, [triangles, plan.width, plan.length, height]);
   useEffect(() => () => geometry.dispose(), [geometry]);
-  return <lineSegments geometry={geometry}><lineBasicMaterial color={tokenColor("accent")} transparent opacity={0.8} /></lineSegments>;
+  return <mesh geometry={geometry} raycast={() => undefined}><meshBasicMaterial color={tokenColor(token)} side={THREE.DoubleSide} transparent opacity={opacity} depthWrite={false} /></mesh>;
 }
 
+function CameraCoverage({ plan }: { plan: RoomPlan }) {
+  const triangles = useMemo(() => cameraCoverageTriangles(plan), [plan]);
+  const geometries = useMemo(() => {
+    const rays = cameraCoverageRays(plan);
+    const tangent = Math.tan(getCamera(plan.cameraId).verticalFov * Math.PI / 360);
+    const origin = new THREE.Vector3(plan.camera.x - plan.width / 2, plan.cameraHeight, plan.camera.y - plan.length / 2);
+    const vertex = (p: Point, top: boolean) => new THREE.Vector3(p.x - plan.width / 2, Math.max(0.03, Math.min(plan.height, plan.cameraHeight + (top ? 1 : -1) * (p.y - plan.camera.y) * tangent)), p.y - plan.length / 2);
+    const surface: number[] = [], edges: THREE.Vector3[] = [];
+    for (let i = 1; i < rays.length; i++) {
+      const a = rays[i - 1], b = rays[i];
+      for (const top of [true, false]) {
+        const va = vertex(a, top), vb = vertex(b, top);
+        surface.push(...origin.toArray(), ...va.toArray(), ...vb.toArray());
+        edges.push(va, vb);
+      }
+    }
+    for (const p of [rays[0], rays[rays.length - 1]]) if (p) {
+      const top = vertex(p, true), bottom = vertex(p, false);
+      edges.push(origin, top, origin, bottom, top, bottom);
+      surface.push(...origin.toArray(), ...top.toArray(), ...bottom.toArray());
+    }
+    const area = new THREE.BufferGeometry(); area.setAttribute("position", new THREE.Float32BufferAttribute(surface, 3));
+    return {area, edges: new THREE.BufferGeometry().setFromPoints(edges)};
+  }, [plan]);
+  useEffect(() => () => { geometries.area.dispose(); geometries.edges.dispose(); }, [geometries]);
+  return <group>
+    <mesh geometry={geometries.area} raycast={() => undefined}><meshBasicMaterial color={tokenColor("accent")} side={THREE.DoubleSide} transparent opacity={0.035} depthWrite={false} /></mesh>
+    <lineSegments geometry={geometries.edges} raycast={() => undefined}><lineBasicMaterial color={tokenColor("accent")} transparent opacity={0.55} /></lineSegments>
+    <CoverageSurface plan={plan} triangles={triangles} token="accent" opacity={0.13} />
+  </group>;
+}
 function MicrophoneCoverage({ plan }: { plan: RoomPlan }) {
-  if (plan.microphoneId !== "shure-mxa920") return null;
-  return (
-    <mesh position={[plan.microphone.x - plan.width / 2, plan.height - 0.08, plan.microphone.y - plan.length / 2]} rotation-x={-Math.PI / 2}>
-      <planeGeometry args={[MXA920.standardAreaSide, MXA920.standardAreaSide]} />
-      <meshBasicMaterial color={tokenColor("primary")} transparent opacity={0.09} side={THREE.DoubleSide} depthWrite={false} />
-    </mesh>
-  );
+  const triangles = useMemo(() => microphoneCoverageTriangles(plan), [plan]);
+  return <CoverageSurface plan={plan} triangles={triangles} token="primary" height={LISTENING_HEIGHT + 0.015} opacity={0.13} />;
 }
 
 function CameraRig({ plan, view }: { plan: RoomPlan; view: "overview" | "camera" | "participant" }) {
@@ -250,7 +268,7 @@ function ReadySignal({ onReady }: { onReady: () => void }) {
   return null;
 }
 
-function SceneContent({ plan, readOnly, onChange, view, onReady }: SceneProps & { view: "overview" | "camera" | "participant"; onReady: () => void }) {
+function SceneContent({ plan, readOnly, onChange, view, onReady, coverage }: SceneProps & { view: "overview" | "camera" | "participant"; onReady: () => void }) {
   const [dragging, setDragging] = useState(false);
   const dimensions = tableDimensions(plan);
   const seats = generateSeats(plan);
@@ -269,10 +287,10 @@ function SceneContent({ plan, readOnly, onChange, view, onReady }: SceneProps & 
       </Environment>
       <Floor plan={plan} />
       {roomWalls(plan).map((wall,i)=><mesh key={i} position={wall.position} rotation-y={wall.rotation} receiveShadow userData={{label:"Raumwand",height:plan.height}}><boxGeometry args={wall.size}/><meshStandardMaterial color={tokenColor("card")} roughness={.92} transparent={view==="overview"} opacity={view==="overview" ? .25 : 1} depthWrite={view!=="overview"}/></mesh>)}
-      <mesh position={[plan.camera.x - plan.width / 2, display.centerHeight, -plan.length / 2 + 0.09]} castShadow>
-        <boxGeometry args={[plan.displaySize * 0.022, display.height, 0.07]} />
-        <meshStandardMaterial color={tokenColor("foreground")} metalness={0.25} roughness={0.3} />
-      </mesh>
+      <group position={[plan.camera.x - plan.width / 2, display.centerHeight, -plan.length / 2 + 0.09]}>
+        <mesh castShadow><boxGeometry args={[plan.displaySize * 0.022, display.height, 0.07]} /><meshStandardMaterial color={tokenColor("foreground")} metalness={0.25} roughness={0.3} /></mesh>
+        <DisplayScreen width={plan.displaySize * 0.022} height={display.height} background={tokenColor("card")} />
+      </group>
       <Draggable onDragging={setDragging} point={plan.table} plan={plan} readOnly={objectReadOnly} label="Tisch" onMove={(table) => onChange({ ...plan, table })}>
         {plan.tableShape === "oval" ? (
           <mesh position-y={0.73} scale={[dimensions.width / 2, 0.09, dimensions.length / 2]} castShadow>
@@ -306,8 +324,15 @@ function SceneContent({ plan, readOnly, onChange, view, onReady }: SceneProps & 
           <mesh rotation-x={Math.PI / 2}><cylinderGeometry args={[0.16, 0.13, 0.1, 24]} /><meshStandardMaterial color={tokenColor("card")} roughness={0.7} /></mesh>
         </Draggable>
       ))}
-      {view === "overview" && <CameraCoverage plan={plan} />}
-      {view === "overview" && <MicrophoneCoverage plan={plan} />}
+      {isFrontSpeaker(plan.speakerId) && plan.speakers.map((speaker, index) => {
+        const type = FRONT_SPEAKERS[plan.speakerId as keyof typeof FRONT_SPEAKERS];
+        return <Draggable key={`front-${index}`} onDragging={setDragging} point={speaker} height={Math.min(display.centerHeight, plan.height - type.height / 2 - 0.05)} plan={plan} readOnly={objectReadOnly} label={`Frontlautsprecher ${index + 1}`} onMove={point => onChange({...plan, speakers: plan.speakers.map((p,i) => i === index ? point : p)})}>
+          <RoundedBox args={[type.width, type.height, 0.12]} radius={0.015} castShadow><meshStandardMaterial color={tokenColor("planner-upholstery")} roughness={0.8} /></RoundedBox>
+          {[0, 1, 2, 3].map(i => <mesh key={i} position={[0, (i - 1.5) * type.height / 5, 0.065]} rotation-x={Math.PI / 2}><cylinderGeometry args={[type.width * 0.31, type.width * 0.31, 0.006, 16]} /><meshStandardMaterial color={tokenColor("foreground")} /></mesh>)}
+        </Draggable>;
+      })}
+      {view === "overview" && coverage?.camera !== false && <CameraCoverage plan={plan} />}
+      {view === "overview" && coverage?.microphone !== false && <MicrophoneCoverage plan={plan} />}
       <ContactShadows position-y={0.015} opacity={0.26} scale={Math.max(plan.width, plan.length) * 1.4} blur={2.6} far={5} />
       {view === "overview" && <OrbitControls enabled={!dragging} makeDefault enableDamping dampingFactor={0.08} maxPolarAngle={Math.PI / 2.05} minDistance={3} maxDistance={35} />}
     </>
@@ -329,6 +354,11 @@ export function RoomScene3D(props: SceneProps) {
           ))}
           <Button type="button" variant="ghost" size="icon" className="h-8 w-8 rounded-sm" title="Ansicht zurücksetzen" aria-label="Ansicht zurücksetzen" onClick={() => setReset((value) => value + 1)}><RotateCcw className="h-4 w-4" /></Button>
         </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b bg-background px-4 py-2 text-xs" aria-label="Abdeckungen">
+        <span className="font-semibold">Abdeckung</span>
+        {([['camera', 'Kamera H/V'], ['microphone', 'Mikrofon']] as const).map(([key,label]) => <label key={key} className="inline-flex items-center gap-2"><input type="checkbox" className="accent-primary" checked={props.coverage?.[key] !== false} onChange={event => props.onCoverageChange?.({...props.coverage ?? {camera:true,microphone:true}, [key]:event.target.checked})} />{label}</label>)}
+        <span className="text-muted-foreground">{props.plan.microphoneId === "shure-mxa920" ? "MXA920 · 9,14 × 9,14 m Standardfläche" : "Mikrofonreichweite nicht modelliert"}</span>
       </div>
       <div className="planner-viewport relative grid w-full items-center" data-scene-ready={ready ? "true" : undefined} data-camera-view={view}>
         {!ready && <div className="absolute inset-0 z-10 grid place-items-center bg-muted text-sm text-muted-foreground">Raumansicht wird geladen …</div>}

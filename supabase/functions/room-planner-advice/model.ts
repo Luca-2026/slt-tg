@@ -26,7 +26,7 @@ export function evaluateCandidates(plan: Geometry) {
   return catalogue.flatMap((device) => (device.integrated ? ["compact", "ceiling"] : ["ceiling"]).map((mode) => {
     const cameraCovered = seats.filter((seat) => {
       const dx = seat.x - plan.camera.x, dy = seat.y - plan.camera.y;
-      return dy > 0 && Math.abs(Math.atan2(dx, dy) * 180 / Math.PI) <= device.h / 2 && Math.abs(Math.atan2(plan.cameraHeight - 1.15, Math.hypot(dx, dy)) * 180 / Math.PI) <= device.v / 2 && roomSight(plan,plan.camera,seat);
+      return dy > 0 && Math.abs(Math.atan2(dx, dy) * 180 / Math.PI) <= device.h / 2 && Math.abs(Math.atan2(plan.cameraHeight - 1.15, dy) * 180 / Math.PI) <= device.v / 2 && roomSight(plan,plan.camera,seat);
     }).length;
     const radius = Math.max(0, plan.height - 1.15) * Math.tan(65 * Math.PI / 180);
     const audioGeometricCovered = mode === "ceiling" ? seats.filter((seat) => Math.abs(seat.x - plan.microphone.x) <= 9.14 / 2 && Math.abs(seat.y - plan.microphone.y) <= 9.14 / 2 && plan.speakers.some((speaker) => Math.hypot(seat.x - speaker.x, seat.y - speaker.y) <= radius)).length : null;

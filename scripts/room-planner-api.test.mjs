@@ -173,6 +173,21 @@ for (const extension of ["json", "sqlite"]) {
     assert.ok(polygonTex.payload.toString().includes(" -- cycle;"));
     const polygonPdf=await request(server.url,{action:"report",id,editToken,format:"pdf"},auth);
     assert.equal(polygonPdf.payload.subarray(0,5).toString(),"%PDF-");
+    for (const speakerId of ["front-column", "front-point"]) {
+      const frontPlan={...polygonPlan,speakerId,speakers:[{x:1,y:.3},{x:3,y:.3}]};
+      await request(server.url,{action:"save",id,editToken,plan:frontPlan,variants:[{name:"Front",plan:frontPlan}]},auth);
+      const frontJson=await request(server.url,{action:"report",id,editToken,format:"json"},auth);
+      assert.equal(frontJson.payload.plan.speakerId,speakerId);
+      assert.equal(frontJson.payload.variants[0].plan.speakerId,speakerId);
+      const frontDxf=await request(server.url,{action:"report",id,editToken,format:"dxf"},auth);
+      assert.equal((frontDxf.payload.toString().match(/8\nLAUTSPRECHER\n/g)||[]).length,2);
+      assert.ok(frontDxf.payload.toString().includes(speakerId));
+      const frontTex=await request(server.url,{action:"report",id,editToken,format:"tex"},auth);
+      assert.ok(frontTex.payload.toString().includes(speakerId === "front-column" ? "Zeilenlautsprecher Front" : "Wandlautsprecher Front"));
+      const frontPdf=await request(server.url,{action:"report",id,editToken,format:"pdf"},auth);
+      assert.equal(frontPdf.payload.subarray(0,5).toString(),"%PDF-");
+    }
+    await request(server.url,{action:"save",id,editToken,plan:polygonPlan,variants:[]},auth);
     await stopServer(server.child);
     server = await startServer(port, storage, sessions, configPath);
     const secondSession = await request(server.url, { action: "session" });

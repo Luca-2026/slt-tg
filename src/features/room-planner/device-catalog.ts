@@ -85,3 +85,12 @@ export const DISPLAY_BUDGETS: Record<75 | 86 | 98, [number, number]> = {
 export function getCamera(id: CameraId): CameraDevice {
   return CAMERAS.find((camera) => camera.id === id) ?? CAMERAS[0];
 }
+
+/** Generic mounting categories: no invented device, price or certified directivity. */
+export const FRONT_SPEAKERS = {
+  "front-column": { label: "Zeilenlautsprecher · Front", height: 0.9, width: 0.1 },
+  "front-point": { label: "Wandlautsprecher · Front", height: 0.32, width: 0.2 },
+} as const;
+export function isFrontSpeaker(id: string): id is keyof typeof FRONT_SPEAKERS {
+  return id === "front-column" || id === "front-point";
+}

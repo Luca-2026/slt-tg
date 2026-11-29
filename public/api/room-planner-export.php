@@ -20,6 +20,6 @@ function room_planner_dxf(array $plan): string
     foreach (room_planner_visual_seats($plan) as $seat) $entities .= $circle('STUEHLE', $seat, 0.24) . $text(['x' => $seat['x'] - 0.1, 'y' => $seat['y']], $seat['label']);
     $entities .= $circle('KAMERA', $plan['camera'], 0.12) . $text(['x' => $plan['camera']['x'] + 0.15, 'y' => $plan['camera']['y']], $plan['cameraId']);
     if ($plan['microphoneId'] === 'shure-mxa920') $entities .= $circle('MIKROFON', $plan['microphone'], 0.3) . $text(['x' => $plan['microphone']['x'] + 0.35, 'y' => $plan['microphone']['y']], 'MXA920');
-    if ($plan['speakerId'] === 'yamaha-vxc4') foreach ($plan['speakers'] as $speaker) $entities .= $circle('LAUTSPRECHER', $speaker, 0.12);
+    if (in_array($plan['speakerId'], ['yamaha-vxc4', 'front-column', 'front-point'], true)) foreach ($plan['speakers'] as $speaker) $entities .= $circle('LAUTSPRECHER', $speaker, 0.12) . $text(['x'=>$speaker['x']+.15,'y'=>$speaker['y']],$plan['speakerId']);
     return $pair(0, 'SECTION') . $pair(2, 'ENTITIES') . $entities . $pair(0, 'ENDSEC') . $pair(0, 'EOF');
 }

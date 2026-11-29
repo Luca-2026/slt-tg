@@ -1,4 +1,4 @@
-import { CAMERAS } from "./device-catalog";
+import { CAMERAS, isFrontSpeaker } from "./device-catalog";
 import { clampPoint, microphoneOptions, normalizeForCamera, speakerOptions } from "./planner-engine";
 import type { CameraId, MicrophoneId, RoomPlan, SpeakerId } from "./planner-types";
 
@@ -18,7 +18,7 @@ export function PlannerControls({ plan, readOnly, onChange }: Props) {
   function updateSpeakers(quantity: number) {
     const speakers = Array.from({ length: quantity }, (_, index) => plan.speakers[index] ?? {
       x: plan.width * ((index % 2) === 0 ? 0.3 : 0.7),
-      y: plan.length * (0.3 + Math.floor(index / 2) * 0.4),
+      y: isFrontSpeaker(plan.speakerId) ? 0.3 : plan.length * (0.3 + Math.floor(index / 2) * 0.4),
     });
     onChange({ ...plan, speakers });
   }
@@ -39,10 +39,10 @@ export function PlannerControls({ plan, readOnly, onChange }: Props) {
         <label className="grid gap-2 text-sm font-semibold">Kamera / Videobar<select value={plan.cameraId} onChange={(event) => onChange(normalizeForCamera(plan, event.target.value as CameraId))} className="rounded-md border bg-background px-3 py-2 font-normal">{CAMERAS.map((camera) => <option key={camera.id} value={camera.id}>{camera.manufacturer} {camera.model} · {camera.horizontalFov}° H / {camera.verticalFov}° V</option>)}</select></label>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="grid gap-2 text-sm font-semibold">Mikrofonierung<select value={plan.microphoneId} onChange={(event) => onChange({ ...plan, microphoneId: event.target.value as MicrophoneId })} className="rounded-md border bg-background px-3 py-2 font-normal">{microphoneOptions(plan).map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}</select></label>
-          <label className="grid gap-2 text-sm font-semibold">Wiedergabe<select value={plan.speakerId} onChange={(event) => onChange({ ...plan, speakerId: event.target.value as SpeakerId })} className="rounded-md border bg-background px-3 py-2 font-normal">{speakerOptions(plan).map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}</select></label>
+          <label className="grid gap-2 text-sm font-semibold">Wiedergabe<select value={plan.speakerId} onChange={(event) => onChange({ ...plan, speakerId: event.target.value as SpeakerId, speakers: isFrontSpeaker(event.target.value) ? [clampPoint({x: plan.camera.x - plan.displaySize * 0.011 - 0.25, y: 0.3}, plan), clampPoint({x: plan.camera.x + plan.displaySize * 0.011 + 0.25, y: 0.3}, plan)] : plan.speakers })} className="rounded-md border bg-background px-3 py-2 font-normal">{speakerOptions(plan).map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}</select></label>
         </div>
         <label className="grid gap-2 text-sm font-semibold">Kameramontagehöhe<span className="flex items-center gap-1 rounded-md border bg-background px-3"><input aria-label="Kameramontagehöhe in Metern" type="number" min="0.8" max={plan.height} step="0.05" value={plan.cameraHeight} onChange={(event) => onChange({ ...plan, cameraHeight: Number(event.target.value) })} className="w-full bg-transparent py-2 font-normal" /><span>m</span></span></label>
-        {plan.speakerId === "yamaha-vxc4" && <label className="grid gap-2 text-sm font-semibold">VXC4-Planansatz (nicht akustisch ausgelegt)<input aria-label="Anzahl Yamaha VXC4" type="number" min="1" max="4" value={plan.speakers.length} onChange={(event) => updateSpeakers(Math.max(1, Math.min(4, Number(event.target.value))))} className="rounded-md border bg-background px-3 py-2 font-normal" /></label>}
+        {(plan.speakerId === "yamaha-vxc4" || isFrontSpeaker(plan.speakerId)) && <label className="grid gap-2 text-sm font-semibold">Lautsprecheranzahl (Planansatz)<input aria-label="Anzahl Lautsprecher" type="number" min="1" max="4" value={plan.speakers.length} onChange={(event) => updateSpeakers(Math.max(1, Math.min(4, Number(event.target.value))))} className="rounded-md border bg-background px-3 py-2 font-normal" /></label>}
       </fieldset>
     </section>
   );

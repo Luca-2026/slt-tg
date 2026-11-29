@@ -141,7 +141,7 @@
 
   .planner-viewport {
     container-type: size;
-    height: 510px;
+    height: 550px;
     min-height: 320px;
     overflow: hidden;
   }
@@ -168,7 +168,7 @@
     }
     .planner-workspace > .planner-controls {
       border-right: 1px solid hsl(var(--border));
-      max-height: 612px;
+      max-height: 695px;
       overflow-y: auto;
     }
   }
