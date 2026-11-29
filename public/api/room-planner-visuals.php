@@ -55,7 +55,7 @@ function room_planner_visual_number(float $value): string
 
 function room_planner_visual_projection(array $plan): callable
 {
-    $scale = min(200 / $plan['width'], 130 / $plan['length'], 70 / $plan['height']);
+    $scale = min(160 / ($plan['width'] + $plan['length'] * 0.55), 130 / $plan['length'], 70 / $plan['height']);
     return static fn(array $point, float $z = 0): array => [
         'x' => $point['x'] * $scale + $point['y'] * $scale * 0.55,
         'y' => $point['y'] * $scale * 0.38 + $z * $scale,

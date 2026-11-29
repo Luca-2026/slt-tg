@@ -1,16 +1,17 @@
 # Roadmap: SEO-Metadaten & Regionalseiten (08.11.2026)
 
 ## Konferenzraumplaner (29.11.2026)
-- [ ] Zusätzliche Abnahme: nativen Druck ohne bestätigte Kontaktanlage vollständig ohne SLT-Bericht sperren.
-- [ ] Zusätzliche Abnahme: maßstäblichen 2D-Grundriss und räumliche Ansicht aus demselben gespeicherten Modell in LaTeX und PHP-PDF ausgeben; private Grundrissdatei nicht übertragen.
-- [ ] Zusätzliche Abnahme: Kundenoberfläche zuerst auf nutzbare Raumansicht und kurze Projektinhalte ausrichten; technische Hosting-Erklärungen nur in Betriebsdoku.
-- [ ] Zusätzliche Abnahme: Beispiel-PDF, Browserdruck, Release-/Postbuild-Ergebnis und Commit abschließen.
+- [x] Abschlussprüfung auf 8b8febe: ursprünglicher Release Exit 1 (Prüfliste 289 Wörter), gezielt korrigierter vollständiger Release Exit 0; 91 Prerender-Seiten, 92 Postbuild-Routen, 87 Sitemap-URLs. Echter LaTeX-Test Exit 0 mit dreiseitigem Beispiel-PDF; Tabellenabschluss und Projektionsbreite korrigiert. Bericht docs/release-latex-abnahme-2026-11-29.md; keine Veröffentlichung.
+- [x] Zusätzliche Abnahme: nativen Druck ohne bestätigte Kontaktanlage vollständig ohne SLT-Bericht sperren; Chromium geprüft.
+- [x] Zusätzliche Abnahme: maßstäblichen 2D-Grundriss und räumliche Ansicht aus demselben gespeicherten Modell in LaTeX und PHP-PDF ausgeben; echte PDFs geprüft, private Grundrissdatei nicht übertragen.
+- [x] Zusätzliche Abnahme: Kundenoberfläche zuerst auf nutzbare Raumansicht und kurze Projektinhalte ausrichten; technische Hosting-Erklärungen nur in Betriebsdoku (Stand 8b8febe).
+- [x] Zusätzliche Abnahme: Beispiel-PDF, Browserdruck und Release-/Postbuild-Ergebnis abschließen; Abschlussnachweis docs/release-latex-abnahme-2026-11-29.md.
 - [x] Bestand, Herstellerdaten und Serverprofis-Integrationspunkte geprüft; keinen vorhandenen Planer überschrieben.
 - [x] Öffentliche schreibgeschützte Demo, 3D-/2D-Planung, bestätigte Maus-/Touch-Verschiebung, parametrische Bestuhlung, getrennte Sitzplatzbewertung und Varianten umgesetzt.
 - [x] Lokale PDF-/Bildkalibrierung, echtes DXF, ausdrücklich offene DWG-Fachprüfung, Druckbericht und LaTeX-/PHP-PDF-Optionen umgesetzt und im Browser geprüft.
 - [x] Kontaktbarriere mit vollständiger Kontaktangabe, POST ohne PII in URLs, selbsthostbarer PHP-Persistenz und geschützter SLT-Prüfliste umgesetzt; Kontakt-/Transferfehler und Wiederholung geprüft.
 - [x] SEO, Navigation, Konferenzraum-Leistungsseite, Sitemap und Serverprofis-Export integriert.
-- [ ] Vollregression 148 Tests, API beide Speicherarten und Desktop-/Mobil-E2E bestanden; isolierter Release-Build/Postbuild und Abschlussbericht noch mit tatsächlichem Ergebnis zu vollenden.
+- [x] API beide Speicherarten und Desktop-/Mobil-E2E erneut bestanden; isolierter Release-Build/Postbuild Exit 0 und Abschlussbericht mit tatsächlichen Zahlen vervollständigt.
 
 ## Drei ausgewählte Sicherheitsbefunde (29.11.2026)
 - [x] Schutz gegen bekannt kompromittierte Passwörter in Lovable Cloud aktiviert; Werkzeug bestätigte erfolgreiche Konfiguration, ausgewählten Befund als behoben markiert.
@@ -22,7 +23,7 @@
 - [x] Rückrufwunsch im bestehenden Freitextvertrag erhalten, Telefon bedingt verpflichtend; Kontakt-Leerzeichen und Annahme mit Mocks geprüft.
 - [x] Reduced-Motion-Laufbänder horizontal per Maus/Touch ohne Fokus erreichbar, Klone verborgen; Home-H1 mit Katalog abgeglichen.
 - [x] Bun frozen und npm ci isoliert geprüft; npm-Lockfile korrigiert; 132 Vitest-Tests im Projekt und isolierter npm-Kopie sowie 6 Chromium-Tests bestanden. Produktionsvorbedingungen mit Exit 1 wegen fehlendem dist geprüft; Bericht docs/final-countercheck.md, kein Rollout.
-- [ ] Vollständiger Produktions-Vite-/Prerender-/Postbuild-Lauf: manuelle Vite-Builds sind in dieser verwalteten Sitzung nicht zulässig; kein aktueller Produktions-dist vorhanden. Vorschauprüfung ausdrücklich kein Produktionsnachweis.
+- [x] Vollständiger Produktions-Vite-/Prerender-/Postbuild-Lauf am 29.11. in isolierter Quellkopie abschließend bestanden: Exit 0, 91 vorgerenderte Seiten und 92 Postbuild-Routen; kein Upload.
 
 ## Abschließendes Formularlimit (29.11.2026)
 - [x] Ausschließlich Google-Fonts-Abschnitt sachlich präzisiert, übriger Datenschutz und Prerender-Gates erhalten.

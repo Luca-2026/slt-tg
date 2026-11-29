@@ -7,7 +7,7 @@ Die Dateien in diesem Verzeichnis werden von Vite unverändert nach `dist/api/` 
 - PHP 8.1 oder neuer, JSON und Session-Unterstützung.
 - Optional `pdo_sqlite`; ohne SQLite arbeitet dieselbe Ablage mit einer exklusiv gesperrten JSON-Datei und atomarem Ersetzen.
 - Schreibzugriff auf ein Verzeichnis **außerhalb des öffentlichen Webroot**.
-- Optional LaTeX: `pdflatex`, `proc_open` und die Template-Pakete einschließlich TikZ/PGF. Ohne ausdrückliche Aktivierung wird LaTeX nie ausgeführt.
+- Optional LaTeX: `pdflatex`, `proc_open` und die Template-Pakete einschließlich TikZ/PGF, booktabs, geometry, xcolor und tools sowie T1-Schriften (z. B. cm-super). Das TeX-Binärverzeichnis muss im Prozess-PATH liegen. Ohne ausdrückliche Aktivierung wird LaTeX nie ausgeführt.
 
 ## Konfiguration über die Hosting-Umgebung
 
@@ -32,6 +32,15 @@ SLT_PLANNER_PDFLATEX=/absoluter/pfad/zu/pdflatex
 ```
 
 Der Prozess wird ohne Shell, mit `-no-shell-escape`, Zeitlimit, privatem temporärem Verzeichnis und anschließender Bereinigung gestartet. Sämtliche Nutzertexte werden für LaTeX escaped. Schlägt die Ausführung fehl oder ist sie nicht freigeschaltet, erzeugt PHP ein eigenes PDF ohne externen Dienst; `X-Report-Engine` zeigt `latex` oder `php-fallback`.
+
+Echter lokaler Abnahmetest mit installiertem Compiler und ausschließlich synthetischen Kontaktdaten:
+
+```sh
+PHP_BINARY=/pfad/zu/php SLT_PLANNER_PDFLATEX=/pfad/zu/pdflatex \
+  node --test --test-concurrency=1 scripts/room-planner-latex.test.mjs
+```
+
+Der Test kompiliert den vom gespeicherten Modell erzeugten Bericht und verlangt anschließend `X-Report-Engine: latex` bei der API-PDF-Ausgabe; ein stiller PHP-Fallback besteht diesen Test nicht. Optional speichert `SLT_LATEX_TEST_OUTPUT` Beispiel-PDF, TeX-Quelle und Prüfprotokolle in einem lokalen Testverzeichnis.
 
 ## Sicherheit und Datenverhalten
 
