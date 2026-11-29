@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+/** Decimal aggregate form budget, not a provider delivery guarantee. */
+export const PROJECT_ATTACHMENT_LIMIT_BYTES = 25_000_000;
+export const attachmentTotalBytes = (files: ReadonlyArray<{ size: number }>) => files.reduce((total, file) => total + file.size, 0);
+export const attachmentsWithinFormLimit = (files: ReadonlyArray<{ size: number }>) => attachmentTotalBytes(files) <= PROJECT_ATTACHMENT_LIMIT_BYTES;
+
 export const projectContactSchema = z.object({
   company: z.string().trim().min(1, "Bitte geben Sie Ihre Firma an."),
   contactName: z.string().trim().min(1, "Bitte geben Sie einen Ansprechpartner an."),

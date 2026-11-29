@@ -30,4 +30,4 @@
 - Marquee copies are aria-hidden and removed from tab order; original links remain keyboard-accessible with motion stopped on focus to prevent duplicated or moving navigation.
 - Regional navigation derives hub and same-city links from the existing route catalogue inside main, not the global footer, to make every regional route reachable without changing editorial data.
 - Bundle licensed Montserrat normal/italic variable fonts locally so preview and static exports never request Google font servers.
-- Attachment read errors abort the complete project request and retain state; contact acceptance requires explicit success, so incomplete requests cannot appear sent.
+- Project attachments share aggregate size validation at selection/submission; reject over-budget additions atomically and abort on read errors, retaining state to prevent partial sends. Contact acceptance requires explicit success.

@@ -25,7 +25,7 @@ import {
   File
 } from "lucide-react";
 
-import { projectFieldSteps, projectResponseAccepted, validateProjectRequest, type ProjectValidationErrors, type ProjectValidationField } from "@/lib/project-request-validation";
+import { attachmentTotalBytes, attachmentsWithinFormLimit, projectFieldSteps, projectResponseAccepted, validateProjectRequest, type ProjectValidationErrors, type ProjectValidationField } from "@/lib/project-request-validation";
 
 const steps = [
   { id: 1, name: "Kontaktdaten", icon: User },
@@ -74,6 +74,7 @@ const Projektanfrage = () => {
   const [submitError, setSubmitError] = useState("");
   const submittingRef = useRef(false);
   const [files, setFiles] = useState<File[]>([]);
+  const [fileError, setFileError] = useState("");
   const [formData, setFormData] = useState({
     // Step 1: Kontaktdaten
     company: "",
@@ -160,23 +161,20 @@ const Projektanfrage = () => {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
       const newFiles = Array.from(e.target.files);
-      const validFiles = newFiles.filter((file) => {
-        if (file.size > 50 * 1024 * 1024) {
-          toast({
-            title: "Datei zu groß",
-            description: `${file.name} überschreitet 50 MB.`,
-            variant: "destructive",
-          });
-          return false;
-        }
-        return true;
-      });
-      setFiles((prev) => [...prev, ...validFiles]);
+      if (!attachmentsWithinFormLimit([...files, ...newFiles])) {
+        setFileError("Die neu ausgewählten Dateien wurden nicht hinzugefügt: Das Formularlimit beträgt 25 MB insgesamt (25.000.000 Bytes). Ihre bisherige Auswahl bleibt erhalten. Entfernen Sie Dateien oder wählen Sie kleinere Unterlagen aus.");
+      } else {
+        setFiles((prev) => [...prev, ...newFiles]);
+        setFileError("");
+      }
+      e.target.value = "";
     }
   };
 
   const removeFile = (index: number) => {
     setFiles((prev) => prev.filter((_, i) => i !== index));
+    setFileError("");
+    setSubmitError("");
   };
 
   const nextStep = () => {
@@ -213,6 +211,11 @@ const Projektanfrage = () => {
 
   const handleSubmit = async () => {
     if (submittingRef.current || !validate()) return;
+    if (!attachmentsWithinFormLimit(files)) {
+      setFileError("Das Formularlimit beträgt 25 MB insgesamt (25.000.000 Bytes). Entfernen Sie Dateien, bevor Sie die Anfrage senden. Es wurde nichts gesendet.");
+      setCurrentStep(4);
+      return;
+    }
     submittingRef.current = true;
     setIsSubmitting(true);
     setSubmitError("");
@@ -620,6 +623,8 @@ const Projektanfrage = () => {
                       multiple
                       accept=".pdf,.dwg,.dxf,.jpg,.jpeg,.png,.doc,.docx"
                       onChange={handleFileChange}
+                      aria-describedby="attachment-limit attachment-error"
+                      aria-invalid={Boolean(fileError)}
                       className="hidden"
                     />
                     <label
@@ -630,11 +635,14 @@ const Projektanfrage = () => {
                       <p className="text-sm font-medium text-foreground mb-1">
                         Dateien hierher ziehen oder klicken
                       </p>
-                      <p className="text-xs text-muted-foreground">
-                        PDF, DWG, DXF, JPG, PNG, DOC – max. 50 MB pro Datei
+                      <p id="attachment-limit" className="text-xs text-muted-foreground">
+                        PDF, DWG, DXF, JPG, PNG, DOC – Formularlimit: 25 MB insgesamt (25.000.000 Bytes).
                       </p>
                     </label>
                   </div>
+
+                  <p className="text-sm text-muted-foreground">Ausgewählt: {(attachmentTotalBytes(files) / 1_000_000).toFixed(2)} MB von 25 MB. Größere Unterlagen können nach der Anfrage abgestimmt werden.</p>
+                  <p id="attachment-error" role={fileError ? "alert" : undefined} className="text-sm text-destructive">{fileError}</p>
 
                   {files.length > 0 && (
                     <div className="space-y-2">
@@ -650,7 +658,7 @@ const Projektanfrage = () => {
                               <div>
                                 <p className="text-sm font-medium">{file.name}</p>
                                 <p className="text-xs text-muted-foreground">
-                                  {(file.size / 1024 / 1024).toFixed(2)} MB
+                                  {(file.size / 1_000_000).toFixed(2)} MB
                                 </p>
                               </div>
                             </div>

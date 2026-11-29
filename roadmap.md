@@ -1,5 +1,10 @@
 # Roadmap: SEO-Metadaten & Regionalseiten (08.11.2026)
 
+## Abschließendes Formularlimit (29.11.2026)
+- [x] Ausschließlich Google-Fonts-Abschnitt sachlich präzisiert, übriger Datenschutz und Prerender-Gates erhalten.
+- [x] Gemeinsames Formularlimit 25.000.000 Bytes beim Hinzufügen und vor Versand geprüft; Auswahl/Eingaben erhalten, Ausschluss klar gemeldet.
+- [x] 125 Tests bestanden; zwei echte Vorschau-Snapshots mit Postbuild-Regeln und JS/no-JS-Abgleich geprüft; mobile Chromium-Interaktion ausschließlich mit Mock-Transport. Bericht: docs/final-form-limit-round.md. Kein Produktionsbuild oder Rollout.
+
 ## Zweite Korrekturrunde (29.11.2026, nur Quellcode)
 - [x] Bereits entfernte CV-Lesepolicy exakt als nicht ausgeführten SQL-Entwurf in docs/pending-migrations sichern; historische Migration, Upload/Insert und Service-Role-Code unverändert; Datenschutz-/Zustellaudit dokumentiert.
 - [ ] SQL-Entwurf als registrierte Folgemigration übernehmen: blockiert durch plattformseitig schreibgeschütztes Migrationsverzeichnis; verfügbare Migrationsfunktion führt live aus und ist hier ausdrücklich untersagt.

@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Projektanfrage from "@/pages/Projektanfrage";
+import { attachmentsWithinFormLimit, PROJECT_ATTACHMENT_LIMIT_BYTES } from "@/lib/project-request-validation";
 
 const mocks = vi.hoisted(() => ({ invoke: vi.fn(), toast: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { functions: { invoke: mocks.invoke } } }));
@@ -37,6 +38,75 @@ function finish() {
   fireEvent.click(screen.getByLabelText("Konferenzraum")); submitStep();
   submitStep(); submitStep();
 }
+
+function uploadStep() {
+  setup(); contact(); submitStep();
+  fireEvent.click(screen.getByLabelText("Konferenzraum")); submitStep(); submitStep();
+  const input = document.getElementById("fileUpload");
+  if (!input) throw new Error("Missing upload control");
+  return input;
+}
+function sizedFile(name: string, size: number) {
+  const file = new File(["mock attachment"], name, { type: "application/pdf" });
+  Object.defineProperty(file, "size", { configurable: true, value: size });
+  return file;
+}
+
+describe("25 MB decimal aggregate form budget", () => {
+  it("uses exactly 25,000,000 bytes and accepts the combined boundary, not one byte over", () => {
+    expect(PROJECT_ATTACHMENT_LIMIT_BYTES).toBe(25_000_000);
+    expect(attachmentsWithinFormLimit([{ size: 12_000_000 }, { size: 13_000_000 }])).toBe(true);
+    expect(attachmentsWithinFormLimit([{ size: 12_000_000 }, { size: 13_000_001 }])).toBe(false);
+  });
+  it("accepts multiple files at the boundary, rejects the whole new batch and permits correction by removal", () => {
+    const input = uploadStep();
+    fireEvent.change(input, { target: { files: [sizedFile("a.pdf", 12_000_000), sizedFile("b.pdf", 13_000_000)] } });
+    expect(screen.getByRole("button", { name: "a.pdf entfernen" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "b.pdf entfernen" })).toBeEnabled();
+    fireEvent.change(input, { target: { files: [sizedFile("c.pdf", 1), sizedFile("d.pdf", 2)] } });
+    expect(screen.queryByRole("button", { name: "c.pdf entfernen" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "d.pdf entfernen" })).toBeNull();
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "b.pdf entfernen" }));
+    fireEvent.change(input, { target: { files: [sizedFile("c.pdf", 13_000_000)] } });
+    expect(screen.getByRole("button", { name: "c.pdf entfernen" })).toBeEnabled();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(mocks.invoke).not.toHaveBeenCalled();
+  });
+  it("excludes a single oversized file without discarding accepted files", () => {
+    const input = uploadStep();
+    fireEvent.change(input, { target: { files: [sizedFile("accepted.pdf", 1)] } });
+    fireEvent.change(input, { target: { files: [sizedFile("oversized.pdf", 25_000_001)] } });
+    expect(screen.getByRole("button", { name: "accepted.pdf entfernen" })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "oversized.pdf entfernen" })).toBeNull();
+  });
+  it("rechecks the total before reading or sending even if previously accepted file sizes change", () => {
+    const input = uploadStep(); const file = sizedFile("changed.pdf", 25_000_000);
+    fireEvent.change(input, { target: { files: [file] } });
+    Object.defineProperty(file, "size", { value: 25_000_001 });
+    submitStep(); fireEvent.click(document.getElementById("dsgvo") as HTMLElement); submitStep();
+    expect(mocks.invoke).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "changed.pdf entfernen" })).toBeEnabled();
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+  });
+  it("keeps every attachment and contact value after mocked transport failure, then retries the complete selection", async () => {
+    mocks.invoke.mockResolvedValueOnce({ data: null, error: new Error("mock transport") });
+    const input = uploadStep();
+    fireEvent.change(input, { target: { files: [sizedFile("first.pdf", 12_000_000), sizedFile("second.pdf", 13_000_000)] } });
+    submitStep(); fireEvent.click(document.getElementById("dsgvo") as HTMLElement); submitStep();
+    await waitFor(() => expect(mocks.toast).toHaveBeenCalledWith(expect.objectContaining({ variant: "destructive" })));
+    fireEvent.click(screen.getByRole("button", { name: "Zurück" }));
+    expect(screen.getByRole("button", { name: "first.pdf entfernen" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "second.pdf entfernen" })).toBeEnabled();
+    for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole("button", { name: "Zurück" }));
+    expect(screen.getByLabelText("Firma *")).toHaveValue(" Test GmbH ");
+    for (let i = 0; i < 4; i++) submitStep();
+    submitStep();
+    await waitFor(() => expect(document.querySelector("form")).toBeNull());
+    expect(mocks.invoke).toHaveBeenCalledTimes(2);
+    for (const call of mocks.invoke.mock.calls) expect(call[1].body.attachments.map((a: { filename: string }) => a.filename)).toEqual(["first.pdf", "second.pdf"]);
+  });
+});
 
 describe("Project request interaction with exclusively mocked delivery", () => {
   it("blocks the Weiter click and focuses the first invalid input", () => {
