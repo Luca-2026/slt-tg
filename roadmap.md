@@ -14,7 +14,7 @@
 
 ## Zweite Korrekturrunde (29.11.2026, nur Quellcode)
 - [x] Bereits entfernte CV-Lesepolicy exakt als nicht ausgeführten SQL-Entwurf in docs/pending-migrations sichern; historische Migration, Upload/Insert und Service-Role-Code unverändert; Datenschutz-/Zustellaudit dokumentiert.
-- [ ] SQL-Entwurf als registrierte Folgemigration übernehmen: blockiert durch plattformseitig schreibgeschütztes Migrationsverzeichnis; verfügbare Migrationsfunktion führt live aus und ist hier ausdrücklich untersagt.
+- [x] SQL-Entwurf mit befristeter Einzelfreigabe vom 29.11. registriert: drizzle/migrations/0000_remove_legacy_cv_read_policy.sql, Kennung 0000_remove_legacy_cv_read_policy; ausschließlich DROP POLICY IF EXISTS ausgeführt, Historienprüfung ohne Befund, Policy vorher/nachher abwesend. Entwurf bleibt als Nachweis erhalten; Bericht docs/cv-policy-migration-registration.md.
 - [x] Katalogbasierte Navigation für alle 36 Regionalrouten; Chromium-Snapshot-Linkgraph ab Startseite 36/36 erreichbar, keine neuen/selbstbezogenen Ziele; Redaktion/Sitemap unverändert. Pfadketten in docs/regional-reachability.tsv.
 - [x] Montserrat normal/kursiv lokal mit OFL-Lizenz bereitgestellt; null Google-Font-Anfragen, mobile Darstellung/Kursiv in Chromium geprüft; widersprüchlichen CDN-Tatsachensatz an lokale Auslieferung angepasst.
 - [x] Kontakt nur bei success:true erfolgreich; fünf Dateilesefehlerfälle ohne Teilversand mit erhaltenen Dateien/Werten geprüft; dokumentierte 40-MB-Mailgrenze und Folgeempfehlung ohne neues Zahlenlimit.
