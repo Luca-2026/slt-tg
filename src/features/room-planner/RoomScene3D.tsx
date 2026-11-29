@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { getCamera, MXA920 } from "./device-catalog";
 import { assessSeats, chairRotationY, generateSeats, tableDimensions } from "./planner-engine";
 import { Button } from "@/components/ui/button";
-import { cameraPreview } from "./camera-preview";
+import { cameraPreview, displayMount, dragLook } from "./camera-preview";
 import { RotateCcw, Video, Users, Box } from "lucide-react";
 import type { Point, RoomPlan } from "./planner-types";
 
@@ -158,7 +158,10 @@ function MicrophoneCoverage({ plan }: { plan: RoomPlan }) {
 }
 
 function CameraRig({ plan, view }: { plan: RoomPlan; view: "overview" | "camera" | "participant" }) {
-  const { camera, size } = useThree();
+  const { camera, size, gl } = useThree();
+  const { width, length, cameraHeight, cameraId } = plan;
+  const cameraX = plan.camera.x;
+  const cameraY = plan.camera.y;
   useEffect(() => {
     const perspective = camera as THREE.PerspectiveCamera;
     if (view === "camera") {
@@ -175,9 +178,51 @@ function CameraRig({ plan, view }: { plan: RoomPlan; view: "overview" | "camera"
       perspective.lookAt(0, 0, 0);
       perspective.fov = 43;
     }
+    perspective.updateProjectionMatrix();
+  }, [camera, width, length, cameraHeight, cameraId, cameraX, cameraY, view]);
+
+  useEffect(() => {
+    const perspective = camera as THREE.PerspectiveCamera;
     perspective.aspect = size.width / Math.max(1, size.height);
     perspective.updateProjectionMatrix();
-  }, [camera, plan, view, size.width, size.height]);
+  }, [camera, size.width, size.height]);
+
+  useEffect(() => {
+    if (view === "overview") return;
+    const canvas = gl.domElement;
+    let pointer: { id: number; x: number; y: number } | null = null;
+    const euler = new THREE.Euler(0, 0, 0, "YXZ");
+    const down = (event: PointerEvent) => {
+      if (event.button !== 0 || pointer) return;
+      pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      canvas.setPointerCapture(event.pointerId);
+    };
+    const move = (event: PointerEvent) => {
+      if (!pointer || pointer.id !== event.pointerId) return;
+      euler.setFromQuaternion(camera.quaternion, "YXZ");
+      const next = dragLook(euler.y, euler.x, event.clientX - pointer.x, event.clientY - pointer.y);
+      euler.set(next.pitch, next.yaw, 0, "YXZ");
+      camera.quaternion.setFromEuler(euler);
+      pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    };
+    const up = (event: PointerEvent) => {
+      if (pointer?.id !== event.pointerId) return;
+      pointer = null;
+      if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+    };
+    canvas.addEventListener("pointerdown", down);
+    canvas.addEventListener("pointermove", move);
+    canvas.addEventListener("pointerup", up);
+    canvas.addEventListener("pointercancel", up);
+    canvas.addEventListener("lostpointercapture", up);
+    return () => {
+      canvas.removeEventListener("pointerdown", down);
+      canvas.removeEventListener("pointermove", move);
+      canvas.removeEventListener("pointerup", up);
+      canvas.removeEventListener("pointercancel", up);
+      canvas.removeEventListener("lostpointercapture", up);
+    };
+  }, [camera, gl, view]);
   return null;
 }
 
@@ -195,6 +240,8 @@ function SceneContent({ plan, readOnly, onChange, view, onReady }: SceneProps & 
   const dimensions = tableDimensions(plan);
   const seats = generateSeats(plan);
   const assessments = assessSeats(plan);
+  const display = displayMount(plan);
+  const objectReadOnly = readOnly || view !== "overview";
   return (
     <>
       <CameraRig plan={plan} view={view} />
@@ -214,11 +261,11 @@ function SceneContent({ plan, readOnly, onChange, view, onReady }: SceneProps & 
         <boxGeometry args={[0.12, plan.height, plan.length]} />
         <meshStandardMaterial color={tokenColor("secondary")} roughness={0.9} />
       </mesh>
-      <mesh position={[0, 1.65, -plan.length / 2 + 0.09]} castShadow>
-        <boxGeometry args={[plan.displaySize * 0.022, plan.displaySize * 0.0125, 0.07]} />
+      <mesh position={[plan.camera.x - plan.width / 2, display.centerHeight, -plan.length / 2 + 0.09]} castShadow>
+        <boxGeometry args={[plan.displaySize * 0.022, display.height, 0.07]} />
         <meshStandardMaterial color={tokenColor("foreground")} metalness={0.25} roughness={0.3} />
       </mesh>
-      <Draggable onDragging={setDragging} point={plan.table} plan={plan} readOnly={readOnly} label="Tisch" onMove={(table) => onChange({ ...plan, table })}>
+      <Draggable onDragging={setDragging} point={plan.table} plan={plan} readOnly={objectReadOnly} label="Tisch" onMove={(table) => onChange({ ...plan, table })}>
         {plan.tableShape === "oval" ? (
           <mesh position-y={0.73} scale={[dimensions.width / 2, 0.09, dimensions.length / 2]} castShadow>
             <sphereGeometry args={[1, 48, 16]} />
@@ -234,17 +281,17 @@ function SceneContent({ plan, readOnly, onChange, view, onReady }: SceneProps & 
       {seats.map((seat, index) => (
         <Chair key={seat.id} x={seat.position.x - plan.width / 2} z={seat.position.y - plan.length / 2} angle={seat.angle} review={assessments[index].result === "pruefen"} />
       ))}
-      {view !== "camera" && <Draggable onDragging={setDragging} point={plan.camera} height={plan.cameraHeight} plan={plan} readOnly={readOnly} label="Kamera" onMove={(camera) => onChange({ ...plan, camera })}>
+      {view !== "camera" && <Draggable onDragging={setDragging} point={plan.camera} height={plan.cameraHeight} plan={plan} readOnly={objectReadOnly} label="Kamera" onMove={(camera) => onChange({ ...plan, camera })}>
         <RoundedBox args={[0.62, 0.13, 0.15]} radius={0.04} castShadow><meshStandardMaterial color={tokenColor("foreground")} metalness={0.35} roughness={0.35} /></RoundedBox>
         <mesh position-z={0.09} rotation-x={Math.PI / 2}><cylinderGeometry args={[0.045, 0.045, 0.035, 20]} /><meshStandardMaterial color={tokenColor("accent")} metalness={0.3} /></mesh>
       </Draggable>}
       {plan.microphoneId === "shure-mxa920" && (
-        <Draggable onDragging={setDragging} point={plan.microphone} height={plan.height - 0.12} plan={plan} readOnly={readOnly} label="Deckenmikrofon" onMove={(microphone) => onChange({ ...plan, microphone })}>
+        <Draggable onDragging={setDragging} point={plan.microphone} height={plan.height - 0.12} plan={plan} readOnly={objectReadOnly} label="Deckenmikrofon" onMove={(microphone) => onChange({ ...plan, microphone })}>
           <RoundedBox args={[0.58, 0.06, 0.58]} radius={0.04} castShadow><meshStandardMaterial color={tokenColor("card")} roughness={0.65} /></RoundedBox>
         </Draggable>
       )}
       {plan.speakerId === "yamaha-vxc4" && plan.speakers.map((speaker, index) => (
-        <Draggable key={index} onDragging={setDragging} point={speaker} height={plan.height - 0.1} plan={plan} readOnly={readOnly} label={`Lautsprecher ${index + 1}`} onMove={(point) => {
+        <Draggable key={index} onDragging={setDragging} point={speaker} height={plan.height - 0.1} plan={plan} readOnly={objectReadOnly} label={`Lautsprecher ${index + 1}`} onMove={(point) => {
           const speakers = plan.speakers.map((item, itemIndex) => itemIndex === index ? point : item);
           onChange({ ...plan, speakers });
         }}>
@@ -272,12 +319,12 @@ export function RoomScene3D(props: SceneProps) {
           {([["overview", "Übersicht", Box], ["camera", "Gerätekamera", Video], ["participant", "Teilnehmer", Users]] as const).map(([id, label, Icon]) => (
             <Button key={id} type="button" variant="ghost" size="sm" aria-pressed={view === id} onClick={() => setView(id)} className="h-8 rounded-sm text-xs aria-pressed:bg-primary aria-pressed:text-primary-foreground"><Icon className="h-3.5 w-3.5" />{label}</Button>
           ))}
-          <Button type="button" variant="ghost" size="icon" className="h-8 w-8 rounded-sm" title="Ansicht zurücksetzen" aria-label="Ansicht zurücksetzen" onClick={() => { setView("overview"); setReset((value) => value + 1); }}><RotateCcw className="h-4 w-4" /></Button>
+          <Button type="button" variant="ghost" size="icon" className="h-8 w-8 rounded-sm" title="Ansicht zurücksetzen" aria-label="Ansicht zurücksetzen" onClick={() => setReset((value) => value + 1)}><RotateCcw className="h-4 w-4" /></Button>
         </div>
       </div>
       <div className="planner-viewport relative grid w-full items-center" data-scene-ready={ready ? "true" : undefined} data-camera-view={view}>
         {!ready && <div className="absolute inset-0 z-10 grid place-items-center bg-muted text-sm text-muted-foreground">Raumansicht wird geladen …</div>}
-        <div className={view === "camera" ? "relative max-h-full w-full" : "absolute inset-0"} style={view === "camera" ? { aspectRatio: cameraPreview(props.plan).aspect } : undefined}>
+        <div className={view === "camera" ? "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" : "absolute inset-0"} style={view === "camera" ? { aspectRatio: cameraPreview(props.plan).aspect, width: `min(100cqw, ${cameraPreview(props.plan).aspect * 100}cqh)` } : undefined}>
           <Canvas shadows dpr={[1, 1.5]} camera={{ position: [8, 8, 9], fov: 43, near: 0.05, far: 150 }} gl={{ antialias: true, powerPreference: "high-performance" }}>
             <SceneContent key={reset} {...props} view={view} onReady={() => setReady(true)} />
           </Canvas>

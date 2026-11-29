@@ -1,6 +1,7 @@
 # Roadmap: SEO-Metadaten & Regionalseiten (08.11.2026)
 
 ## Konferenzraumplaner (29.11.2026)
+- [x] Kamera unter Display ohne Überlagerung positioniert; Geräte-/Teilnehmeransicht per Maus und Touch steuerbar, ohne Nachlauf und mit stabiler Größe. 32 gezielte Tests und vier Chromium-Maus/Touch-Prüfungen bestanden; Zurücksetzen erhält gewählte Perspektive. Keine Veröffentlichung.
 - [x] Serverprofis-Quellintegration vervollständigt: private JSON-Konfiguration, vorhandener gemeinsamer KI-Schlüssel unverändert, echte Speicherbereitschaftsprüfung und besitzgeprüfte PHP-Exporte für JSON/DXF/TeX/PDF. 167 Vitest-Tests und drei PHP-Abnahmen bestanden; echte lokale Browser-Kontaktanlage, Speicherung und vier Downloads bestätigt. Anleitung public/api/README.md, Nachweis docs/serverprofis/integration-abnahme.md.
 - [ ] Serverprofis-Konfiguration und Freigabetest vor Ort: Betreiber hinterlegt privaten Speicherpfad, vorhandenen gemeinsamen Schlüssel und Cloud-Funktionsadresse selbst; Hostingzugang liegt hier nicht vor. Kein Upload und keine Veröffentlichung ausgeführt.
 - [ ] Design nach NiQUiS-Referenz als ruhige SLT-Arbeitsoberfläche straffen; Gerätekamera ohne Eigenverdeckung und mit konsistentem Sichtmodell prüfen.

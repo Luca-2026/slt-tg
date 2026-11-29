@@ -140,6 +140,7 @@
   }
 
   .planner-viewport {
+    container-type: size;
     height: 510px;
     min-height: 320px;
     overflow: hidden;
