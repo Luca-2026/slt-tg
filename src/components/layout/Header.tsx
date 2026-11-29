@@ -15,6 +15,7 @@ const isGroup = (entry: NavEntry): entry is NavGroup => "items" in entry;
 const solutionsItems: NavLinkItem[] = solutionsNav;
 
 const serviceItems: NavLinkItem[] = [
+  { name: "Konferenzraumplaner", href: "/konferenzraumplaner" },
   { name: "Managed Services & Wartung", href: "/managed-services" },
   { name: "Technologien", href: "/technologien" },
   { name: "Finanzierung", href: "/finanzierung" },

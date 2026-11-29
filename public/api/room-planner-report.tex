@@ -1,0 +1,56 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=18mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{xcolor}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+\definecolor{SLTBlue}{HTML}{00507D}
+\definecolor{SLTOrange}{HTML}{FF8E02}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\begin{document}
+{\color{SLTOrange}\small\bfseries SLT TECHNOLOGY GROUP -- AV-FACHPLANUNG}\par
+{\color{SLTBlue}\Huge\bfseries Konferenzraum-Vorplanung}\par
+{\large @@TITLE@@}\par
+\textcolor{SLTOrange}{\rule{\textwidth}{1.2pt}}
+\textbf{Technische Arbeitsgrundlage -- kein Angebot -- keine verbindliche Auslegung}
+
+\section*{Projekt und Raum}
+\begin{tabular}{>{\bfseries}p{38mm}p{110mm}}
+Firma & @@COMPANY@@ \\
+Ansprechpartner & @@CONTACT@@ \\
+E-Mail & @@EMAIL@@ \\
+Standort & @@LOCATION@@ \\
+Raummaße & @@WIDTH@@ m $\times$ @@LENGTH@@ m $\times$ @@HEIGHT@@ m \\
+Sitzplätze & @@SEATS@@ \\
+Kamera & @@CAMERA@@ \\
+\end{tabular}
+
+\section*{Stückliste und unverbindliche Netto-Planwerte}
+\begin{longtable}{p{73mm}r>{\raggedright}p{29mm}>{\raggedright}p{29mm}}
+\toprule
+\textbf{Position} & \textbf{Menge} & \textbf{Netto von} & \textbf{Netto bis} \\
+\midrule
+@@BOMROWS@@
+\bottomrule
+\end{longtable}
+\textbf{Summe der Planungsannahmen netto: @@BUDGETLOW@@ EUR bis @@BUDGETHIGH@@ EUR.}
+
+Alle Beträge sind technische Demo- und Planwerte netto, keine aktuellen Herstellerpreise und kein SLT-Angebot. Nullwerte bei offenen Positionen bedeuten nicht kostenlos. Vor einer externen Verwendung ist jede Spanne kaufmännisch freizugeben.
+
+\section*{Modellgrenzen}
+Kamerasicht, MXA920-Standardfläche und VXC4-Nominalwinkel werden getrennt betrachtet. Eine Position innerhalb dieser geometrischen Bereiche ist keine Zusage für Bildqualität, Sprachverständlichkeit, Schallpegel oder Plattformkompatibilität. Kamerawerte gelten beim AVer CAM520 Pro3 im Weitwinkel; motorische Bewegung und Autoframing sind nicht eingerechnet.
+
+\section*{Offene Fach- und Prüfpunkte}
+\begin{itemize}
+@@CHECKS@@
+\end{itemize}
+
+\section*{Datei- und Berichtsgrenzen}
+Der lokal kalibrierte Grundriss wird nicht an den Server übertragen und ist nicht Bestandteil dieses Berichts. DXF enthält das parametrisierte Modell. DWG wird nicht erzeugt und erfordert eine gesonderte CAD-Fachprüfung.
+
+{\color{SLTBlue}\rule{\textwidth}{0.5pt}}
+\small SLT Technology Group -- Konferenzraum-Vorplanung. Dieses Dokument ersetzt keine Vor-Ort-Prüfung, Fachplanung oder kaufmännische Freigabe.
+\end{document}

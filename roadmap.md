@@ -1,5 +1,13 @@
 # Roadmap: SEO-Metadaten & Regionalseiten (08.11.2026)
 
+## Konferenzraumplaner (29.11.2026)
+- [ ] Bestand, Herstellerdaten und Serverprofis-Integrationspunkte prüfen; keinen vorhandenen Planer überschreiben.
+- [ ] Öffentliche schreibgeschützte Demo, hochwertige 3D-/2D-Planung, Touch-Verschiebung, parametrische Bestuhlung, Sitzplatzbewertung und Varianten umsetzen.
+- [ ] Lokale PDF-/Bildkalibrierung, echtes DXF, ausdrücklich offene DWG-Fachprüfung, Druckbericht und LaTeX-/PHP-PDF-Optionen umsetzen.
+- [ ] Kontaktbarriere mit vollständiger Kontaktangabe, POST ohne PII in URLs, selbsthostbarer PHP-Persistenz und geschützter SLT-Prüfliste umsetzen.
+- [ ] SEO, Navigation, Konferenzraum-Leistungsseite, Sitemap und Serverprofis-Export integrieren.
+- [ ] Regressions-, API-, Desktop-/Mobil-, Kontaktbarrieren- und Exporttests ausführen; Produktionsgrenzen und offene kaufmännische/technische Prüfungen benennen.
+
 ## Drei ausgewählte Sicherheitsbefunde (29.11.2026)
 - [x] Schutz gegen bekannt kompromittierte Passwörter in Lovable Cloud aktiviert; Werkzeug bestätigte erfolgreiche Konfiguration, ausgewählten Befund als behoben markiert.
 - [ ] Unbeschränkte direkte Bewerbungs-Inserts absichern: bestehendes öffentliches Formular schreibt ohne Anmeldung direkt; Umstellung auf geprüfte serverseitige Annahme wartet auf ausdrückliche Freigabe einschließlich erforderlicher Funktionsbereitstellung, damit Bewerbungen nicht gesperrt werden.

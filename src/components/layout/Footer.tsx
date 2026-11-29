@@ -5,6 +5,7 @@ import sltLogo from "@/assets/slt-logo.png";
 const footerLinks = {
   leistungen: [
     { name: "Lösungen im Überblick", href: "/loesungen" },
+    { name: "Konferenzraumplaner", href: "/konferenzraumplaner" },
     { name: "Managed Services & Wartung", href: "/managed-services" },
     { name: "Technologien", href: "/technologien" },
     { name: "Finanzierung", href: "/finanzierung" },

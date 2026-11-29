@@ -20,13 +20,13 @@ describe("Static SEO export rules", () => {
     expect(ALL_ROUTES.filter(route => route.path === "/ratgeber/raumbuchungssystem-konferenzraeume")).toHaveLength(1);
   });
   it("retains all canonical routes without duplicates", () => {
-    expect(ALL_ROUTES.length).toBe(89);
-    expect(new Set(ALL_ROUTES.map(route => route.path)).size).toBe(89);
+    expect(ALL_ROUTES.length).toBe(91);
+    expect(new Set(ALL_ROUTES.map(route => route.path)).size).toBe(91);
   });
   it("indexes all 35 regional pages and excludes only the three legal pages from the sitemap", () => {
     expect(ALL_ROUTES.filter(route => route.noindex && route.routeType === "localseo")).toHaveLength(0);
     expect(ALL_ROUTES.filter(route => route.routeType === "localseo")).toHaveLength(36);
-    expect(ALL_ROUTES.filter(route => !route.noindex)).toHaveLength(86);
+    expect(ALL_ROUTES.filter(route => !route.noindex)).toHaveLength(87);
   });
   it("does not use a generic modification date on undated main pages", () => {
     expect(ALL_ROUTES.find(route => route.path === "/technologien")?.lastmod).toBeUndefined();

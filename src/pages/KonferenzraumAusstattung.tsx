@@ -280,6 +280,7 @@ const KonferenzraumAusstattung = () => {
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
+              { to: "/konferenzraumplaner", label: "Konferenzraum interaktiv in 2D und 3D vorplanen" },
               { to: "/videokonferenzanlage", label: "Videokonferenzanlage planen und installieren lassen" },
               { to: "/digital-signage", label: "Digital Signage für Unternehmen umsetzen lassen" },
             ].map((l) => (

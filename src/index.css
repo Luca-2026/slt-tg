@@ -309,3 +309,21 @@
     scroll-behavior: auto !important;
   }
 }
+
+.planner-page canvas {
+  touch-action: none;
+}
+
+@media print {
+  body:has(.planner-page) > div > header,
+  body:has(.planner-page) footer,
+  .planner-page .planner-screen {
+    display: none !important;
+  }
+  body:has(.planner-page) main {
+    padding: 0 !important;
+  }
+  .planner-page .planner-report-wrap {
+    display: block !important;
+  }
+}

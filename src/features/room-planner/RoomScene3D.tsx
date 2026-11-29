@@ -1,0 +1,280 @@
+import { Canvas, type ThreeEvent, useFrame, useThree } from "@react-three/fiber";
+import { ContactShadows, Environment, Lightformer, OrbitControls, RoundedBox } from "@react-three/drei";
+import { useEffect, useMemo, useRef, useState } from "react";
+import * as THREE from "three";
+import { getCamera, MXA920 } from "./device-catalog";
+import { assessSeats, generateSeats, tableDimensions } from "./planner-engine";
+import type { Point, RoomPlan } from "./planner-types";
+
+type SceneProps = {
+  plan: RoomPlan;
+  readOnly: boolean;
+  onChange: (plan: RoomPlan) => void;
+};
+
+type DraggableProps = {
+  point: Point;
+  height?: number;
+  plan: RoomPlan;
+  readOnly: boolean;
+  label: string;
+  onMove: (point: Point) => void;
+  onDragging: (dragging: boolean) => void;
+  children: React.ReactNode;
+};
+
+function tokenColor(token: string): string {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(`--${token}`).trim();
+  if (!value) return "hsl(0, 0%, 50%)";
+  const [hue, saturation, lightness] = value.split(/\s+/);
+  return `hsl(${hue}, ${saturation}, ${lightness})`;
+}
+
+const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+const intersection = new THREE.Vector3();
+type PointerCaptureTarget = { setPointerCapture: (id: number) => void; releasePointerCapture: (id: number) => void };
+
+function Draggable({ point, height = 0, plan, readOnly, label, onMove, onDragging, children }: DraggableProps) {
+  const [dragging, setDragging] = useState(false);
+  const position: [number, number, number] = [point.x - plan.width / 2, height, point.y - plan.length / 2];
+
+  function move(event: ThreeEvent<PointerEvent>) {
+    if (!dragging || readOnly) return;
+    event.stopPropagation();
+    if (event.ray.intersectPlane(groundPlane, intersection)) {
+      onMove({ x: intersection.x + plan.width / 2, y: intersection.z + plan.length / 2 });
+    }
+  }
+
+  return (
+    <group
+      position={position}
+      onPointerDown={(event) => {
+        if (readOnly || event.button !== 0) return;
+        event.stopPropagation();
+        (event.target as unknown as PointerCaptureTarget).setPointerCapture(event.pointerId);
+        setDragging(true);
+        onDragging(true);
+      }}
+      onPointerMove={move}
+      onPointerUp={(event) => {
+        if (!dragging) return;
+        event.stopPropagation();
+        (event.target as unknown as PointerCaptureTarget).releasePointerCapture(event.pointerId);
+        setDragging(false);
+        onDragging(false);
+      }}
+      onPointerCancel={() => { setDragging(false); onDragging(false); }}
+      userData={{ label }}
+    >
+      {children}
+    </group>
+  );
+}
+
+function Floor({ plan }: { plan: RoomPlan }) {
+  const texture = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = 256;
+    const context = canvas.getContext("2d");
+    if (!context) return null;
+    context.fillStyle = tokenColor("muted");
+    context.fillRect(0, 0, 256, 256);
+    context.strokeStyle = tokenColor("border");
+    context.lineWidth = 2;
+    for (let index = 0; index <= 256; index += 32) {
+      context.beginPath(); context.moveTo(index, 0); context.lineTo(index, 256); context.stroke();
+      context.beginPath(); context.moveTo(0, index); context.lineTo(256, index); context.stroke();
+    }
+    const map = new THREE.CanvasTexture(canvas);
+    map.wrapS = map.wrapT = THREE.RepeatWrapping;
+    map.repeat.set(plan.width / 2, plan.length / 2);
+    map.colorSpace = THREE.SRGBColorSpace;
+    return map;
+  }, [plan.width, plan.length]);
+
+  useEffect(() => () => texture?.dispose(), [texture]);
+  return (
+    <mesh rotation-x={-Math.PI / 2} receiveShadow>
+      <planeGeometry args={[plan.width, plan.length]} />
+      <meshStandardMaterial map={texture} color={tokenColor("card")} roughness={0.88} metalness={0.02} />
+    </mesh>
+  );
+}
+
+function Chair({ x, z, angle, review }: { x: number; z: number; angle: number; review: boolean }) {
+  const color = tokenColor(review ? "accent" : "primary");
+  return (
+    <group position={[x, 0, z]} rotation-y={angle * Math.PI / 180}>
+      <RoundedBox args={[0.48, 0.09, 0.48]} radius={0.06} position-y={0.46} castShadow>
+        <meshStandardMaterial color={color} roughness={0.64} />
+      </RoundedBox>
+      <RoundedBox args={[0.48, 0.54, 0.08]} radius={0.04} position={[0, 0.75, 0.2]} castShadow>
+        <meshStandardMaterial color={color} roughness={0.68} />
+      </RoundedBox>
+      {[[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]].map(([legX, legZ], index) => (
+        <mesh key={index} position={[legX, 0.23, legZ]} castShadow>
+          <cylinderGeometry args={[0.025, 0.025, 0.44, 8]} />
+          <meshStandardMaterial color={tokenColor("foreground")} metalness={0.5} roughness={0.4} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function CameraCoverage({ plan }: { plan: RoomPlan }) {
+  const device = getCamera(plan.cameraId);
+  const geometry = useMemo(() => {
+    const origin = new THREE.Vector3(plan.camera.x - plan.width / 2, plan.cameraHeight, plan.camera.y - plan.length / 2);
+    const points: THREE.Vector3[] = [];
+    [-device.horizontalFov / 2, device.horizontalFov / 2].forEach((angle) => {
+      const radians = angle * Math.PI / 180;
+      const dx = Math.sin(radians);
+      const dz = Math.cos(radians);
+      const xLimit = dx >= 0 ? plan.width / 2 - origin.x : -plan.width / 2 - origin.x;
+      const zLimit = dz >= 0 ? plan.length / 2 - origin.z : -plan.length / 2 - origin.z;
+      const distance = Math.max(0, Math.min(Math.abs(dx) > 0.0001 ? xLimit / dx : Infinity, Math.abs(dz) > 0.0001 ? zLimit / dz : Infinity));
+      const end = new THREE.Vector3(origin.x + dx * distance, 0.05, origin.z + dz * distance);
+      points.push(origin, end);
+    });
+    return new THREE.BufferGeometry().setFromPoints(points);
+  }, [plan, device]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return <lineSegments geometry={geometry}><lineBasicMaterial color={tokenColor("accent")} transparent opacity={0.8} /></lineSegments>;
+}
+
+function MicrophoneCoverage({ plan }: { plan: RoomPlan }) {
+  if (plan.microphoneId !== "shure-mxa920") return null;
+  return (
+    <mesh position={[plan.microphone.x - plan.width / 2, plan.height - 0.08, plan.microphone.y - plan.length / 2]} rotation-x={-Math.PI / 2}>
+      <planeGeometry args={[MXA920.standardAreaSide, MXA920.standardAreaSide]} />
+      <meshBasicMaterial color={tokenColor("primary")} transparent opacity={0.09} side={THREE.DoubleSide} depthWrite={false} />
+    </mesh>
+  );
+}
+
+function CameraRig({ plan, view }: { plan: RoomPlan; view: "overview" | "camera" | "participant" }) {
+  const { camera, size } = useThree();
+  useEffect(() => {
+    const perspective = camera as THREE.PerspectiveCamera;
+    if (view === "camera") {
+      perspective.position.set(plan.camera.x - plan.width / 2, plan.cameraHeight, plan.camera.y - plan.length / 2);
+      perspective.lookAt(plan.table.x - plan.width / 2, 1, plan.table.y - plan.length / 2);
+      perspective.fov = getCamera(plan.cameraId).verticalFov;
+    } else if (view === "participant") {
+      perspective.position.set(0, 1.25, plan.length / 2 - 1.1);
+      perspective.lookAt(0, 1.25, -plan.length / 2);
+      perspective.fov = 58;
+    } else {
+      perspective.position.set(plan.width * 0.9, Math.max(plan.width, plan.length) * 0.95, plan.length * 0.95);
+      perspective.lookAt(0, 0, 0);
+      perspective.fov = 43;
+    }
+    perspective.aspect = size.width / Math.max(1, size.height);
+    perspective.updateProjectionMatrix();
+  }, [camera, plan, view, size.width, size.height]);
+  return null;
+}
+
+function ReadySignal({ onReady }: { onReady: () => void }) {
+  const frames = useRef(0);
+  useFrame(() => {
+    frames.current += 1;
+    if (frames.current === 2) onReady();
+  });
+  return null;
+}
+
+function SceneContent({ plan, readOnly, onChange, view, onReady }: SceneProps & { view: "overview" | "camera" | "participant"; onReady: () => void }) {
+  const [dragging, setDragging] = useState(false);
+  const dimensions = tableDimensions(plan);
+  const seats = generateSeats(plan);
+  const assessments = assessSeats(plan);
+  return (
+    <>
+      <CameraRig plan={plan} view={view} />
+      <ReadySignal onReady={onReady} />
+      <ambientLight intensity={0.65} />
+      <directionalLight position={[3, 9, 4]} intensity={1.6} castShadow shadow-mapSize={[1024, 1024]} />
+      <Environment resolution={128}>
+        <Lightformer intensity={1.8} position={[0, 5, 0]} scale={[10, 10, 1]} />
+        <Lightformer intensity={0.8} position={[-5, 2, -1]} rotation-y={Math.PI / 2} scale={[12, 2, 1]} />
+      </Environment>
+      <Floor plan={plan} />
+      <mesh position={[0, plan.height / 2, -plan.length / 2]} receiveShadow>
+        <boxGeometry args={[plan.width, plan.height, 0.12]} />
+        <meshStandardMaterial color={tokenColor("card")} roughness={0.92} />
+      </mesh>
+      <mesh position={[-plan.width / 2, plan.height / 2, 0]} receiveShadow>
+        <boxGeometry args={[0.12, plan.height, plan.length]} />
+        <meshStandardMaterial color={tokenColor("secondary")} roughness={0.9} />
+      </mesh>
+      <mesh position={[0, 1.65, -plan.length / 2 + 0.09]} castShadow>
+        <boxGeometry args={[plan.displaySize * 0.022, plan.displaySize * 0.0125, 0.07]} />
+        <meshStandardMaterial color={tokenColor("foreground")} metalness={0.25} roughness={0.3} />
+      </mesh>
+      <Draggable onDragging={setDragging} point={plan.table} plan={plan} readOnly={readOnly} label="Tisch" onMove={(table) => onChange({ ...plan, table })}>
+        {plan.tableShape === "oval" ? (
+          <mesh position-y={0.73} scale={[dimensions.width / 2, 0.09, dimensions.length / 2]} castShadow>
+            <sphereGeometry args={[1, 48, 16]} />
+            <meshStandardMaterial color={tokenColor("muted-foreground")} roughness={0.5} />
+          </mesh>
+        ) : (
+          <RoundedBox args={[dimensions.width, 0.12, dimensions.length]} radius={0.08} position-y={0.73} castShadow>
+            <meshStandardMaterial color={tokenColor("muted-foreground")} roughness={0.5} />
+          </RoundedBox>
+        )}
+        <mesh position-y={0.36} castShadow><cylinderGeometry args={[0.18, 0.26, 0.7, 16]} /><meshStandardMaterial color={tokenColor("foreground")} metalness={0.55} roughness={0.38} /></mesh>
+      </Draggable>
+      {seats.map((seat, index) => (
+        <Chair key={seat.id} x={seat.position.x - plan.width / 2} z={seat.position.y - plan.length / 2} angle={seat.angle} review={assessments[index].result === "pruefen"} />
+      ))}
+      <Draggable onDragging={setDragging} point={plan.camera} height={plan.cameraHeight} plan={plan} readOnly={readOnly} label="Kamera" onMove={(camera) => onChange({ ...plan, camera })}>
+        <RoundedBox args={[0.62, 0.13, 0.15]} radius={0.04} castShadow><meshStandardMaterial color={tokenColor("foreground")} metalness={0.35} roughness={0.35} /></RoundedBox>
+        <mesh position-z={0.09} rotation-x={Math.PI / 2}><cylinderGeometry args={[0.045, 0.045, 0.035, 20]} /><meshStandardMaterial color={tokenColor("accent")} metalness={0.3} /></mesh>
+      </Draggable>
+      {plan.microphoneId === "shure-mxa920" && (
+        <Draggable onDragging={setDragging} point={plan.microphone} height={plan.height - 0.12} plan={plan} readOnly={readOnly} label="Deckenmikrofon" onMove={(microphone) => onChange({ ...plan, microphone })}>
+          <RoundedBox args={[0.58, 0.06, 0.58]} radius={0.04} castShadow><meshStandardMaterial color={tokenColor("card")} roughness={0.65} /></RoundedBox>
+        </Draggable>
+      )}
+      {plan.speakerId === "yamaha-vxc4" && plan.speakers.map((speaker, index) => (
+        <Draggable key={index} onDragging={setDragging} point={speaker} height={plan.height - 0.1} plan={plan} readOnly={readOnly} label={`Lautsprecher ${index + 1}`} onMove={(point) => {
+          const speakers = plan.speakers.map((item, itemIndex) => itemIndex === index ? point : item);
+          onChange({ ...plan, speakers });
+        }}>
+          <mesh rotation-x={Math.PI / 2}><cylinderGeometry args={[0.16, 0.13, 0.1, 24]} /><meshStandardMaterial color={tokenColor("card")} roughness={0.7} /></mesh>
+        </Draggable>
+      ))}
+      <CameraCoverage plan={plan} />
+      <MicrophoneCoverage plan={plan} />
+      <ContactShadows position-y={0.015} opacity={0.26} scale={Math.max(plan.width, plan.length) * 1.4} blur={2.6} far={5} />
+      <OrbitControls key={view} enabled={view === "overview" && !dragging} makeDefault enableDamping dampingFactor={0.08} maxPolarAngle={Math.PI / 2.05} minDistance={3} maxDistance={35} />
+    </>
+  );
+}
+
+export function RoomScene3D(props: SceneProps) {
+  const [view, setView] = useState<"overview" | "camera" | "participant">("overview");
+  const [ready, setReady] = useState(false);
+  return (
+    <section className="overflow-hidden rounded-xl border border-primary/15 bg-hero text-hero-foreground shadow-card" aria-label="Interaktive 3D-Raumszene">
+      <div className="flex flex-col gap-3 border-b border-hero-foreground/15 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Maßstab 1:1 · Meter</p><h2 className="text-lg">Perspektivische Raumvorschau</h2></div>
+        <div className="flex flex-wrap gap-1" aria-label="Kameravorschau">
+          {([["overview", "Übersicht"], ["camera", "Gerätekamera"], ["participant", "Teilnehmer"]] as const).map(([id, label]) => (
+            <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)} className="rounded-md border border-hero-foreground/20 px-3 py-2 text-xs font-semibold aria-pressed:bg-accent aria-pressed:text-accent-foreground">{label}</button>
+          ))}
+        </div>
+      </div>
+      <div className="relative aspect-[4/3] min-h-[320px] w-full sm:aspect-video" data-scene-ready={ready ? "true" : undefined}>
+        {!ready && <div className="absolute inset-0 z-10 grid place-items-center bg-hero text-sm text-hero-foreground/70">3D-Raummodell wird lokal aufgebaut …</div>}
+        <Canvas shadows dpr={[1, 1.5]} camera={{ position: [8, 8, 9], fov: 43, near: 0.05, far: 150 }} gl={{ antialias: true, powerPreference: "high-performance" }}>
+          <SceneContent {...props} view={view} onReady={() => setReady(true)} />
+        </Canvas>
+      </div>
+      <p className="px-4 py-3 text-xs leading-relaxed text-hero-foreground/75">Übersicht drehen und zoomen; Tisch, Kamera, MXA920 und VXC4 nach Freischaltung direkt ziehen. Die Gerätekamera bildet den vertikalen Öffnungswinkel ab; die exakte horizontale Sitzplatzprüfung erfolgt im 2D-Modell.</p>
+    </section>
+  );
+}
