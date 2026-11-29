@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Allow reading CVs" ON storage.objects;
