@@ -1,4 +1,6 @@
 import type { PlannerCapabilities, PlannerContact, PlannerSession, PlannerVariant, RoomPlan } from "./planner-types";
+import { recommendationModelKey, validateAiAdvice } from "./planner-recommendations";
+import { z } from "zod";
 
 const API_URL = "/api/room-planner.php";
 
@@ -42,6 +44,16 @@ export async function createPlannerSession(contact: PlannerContact, plan: RoomPl
 
 export async function savePlannerSession(session: PlannerSession, plan: RoomPlan, variants: PlannerVariant[]): Promise<void> {
   await post({ action: "save", id: session.id, editToken: session.editToken, plan, variants }, session.csrf);
+}
+
+export async function requestPlannerAdvice(session: PlannerSession, plan: RoomPlan) {
+  const body = await post({ action: "recommend", id: session.id, editToken: session.editToken }, session.csrf);
+  const point = z.object({ x: z.number().finite(), y: z.number().finite() });
+  const raw = z.record(z.unknown()).parse(body.analyzedPlan);
+  const parsePoint = (input: unknown) => { const p = point.parse(input); return { x: z.number().parse(p.x), y: z.number().parse(p.y) }; };
+  const analyzed: RoomPlan = { name: z.string().parse(raw.name), width: z.number().parse(raw.width), length: z.number().parse(raw.length), height: z.number().parse(raw.height), seatCount: z.number().parse(raw.seatCount), tableShape: z.enum(["rectangle", "oval"]).parse(raw.tableShape), table: parsePoint(raw.table), camera: parsePoint(raw.camera), microphone: parsePoint(raw.microphone), speakers: z.array(z.unknown()).parse(raw.speakers).map(parsePoint), cameraId: z.enum(["yealink-a40", "logitech-rally-bar-mini", "aver-cam520-pro3"]).parse(raw.cameraId), microphoneId: z.enum(["integrated", "shure-mxa920", "open"]).parse(raw.microphoneId), speakerId: z.enum(["integrated", "yamaha-vxc4", "open"]).parse(raw.speakerId), cameraHeight: z.number().parse(raw.cameraHeight), displaySize: z.union([z.literal(75), z.literal(86), z.literal(98)]).parse(raw.displaySize) };
+  if (recommendationModelKey(analyzed) !== recommendationModelKey(plan)) throw new Error("Der gespeicherte Raumstand wurde inzwischen geändert. Bitte die KI-Prüfung erneut starten.");
+  return validateAiAdvice(body.advice, plan);
 }
 
 export async function downloadPlannerReport(session: PlannerSession, format: "pdf" | "tex"): Promise<Blob> {

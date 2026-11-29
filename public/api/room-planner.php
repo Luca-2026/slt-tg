@@ -62,6 +62,7 @@ function room_planner_capabilities(bool $persistence): array
         'persistence' => $persistence,
         'pdfEngine' => room_planner_latex_enabled() ? 'latex' : 'php',
         'reviewEnabled' => is_string(getenv('SLT_PLANNER_REVIEW_TOKEN')) && strlen(getenv('SLT_PLANNER_REVIEW_TOKEN')) >= 24,
+        'aiEnabled' => room_planner_ai_configured(),
     ];
 }
 
@@ -161,6 +162,74 @@ function room_planner_public_record(array $record): array
     return $record;
 }
 
+/** Operator-only destination; never accept a URL, key or model from a browser request. */
+function room_planner_ai_configured(): bool
+{
+    $url = getenv('SLT_PLANNER_AI_URL'); $key = getenv('SLT_PLANNER_AI_PROXY_SECRET');
+    if (!function_exists('curl_init') || !is_string($url) || !is_string($key) || strlen($key) < 32) return false;
+    $parts = parse_url($url);
+    if (!is_array($parts) || isset($parts['user']) || isset($parts['pass']) || isset($parts['query']) || isset($parts['fragment'])) return false;
+    $scheme = $parts['scheme'] ?? ''; $host = $parts['host'] ?? '';
+    return $host !== '' && (($scheme === 'https') || ($scheme === 'http' && in_array($host, ['127.0.0.1', 'localhost', '[::1]'], true))) && str_ends_with($parts['path'] ?? '', '/room-planner-advice');
+}
+
+function room_planner_ai_candidates(array $plan): array
+{
+    $seats = room_planner_visual_seats($plan);
+    $farthest = max(array_map(static fn(array $seat): float => hypot($seat['x'] - $plan['camera']['x'], $seat['y'] - $plan['camera']['y']), $seats));
+    $display = $farthest > 7 ? 98 : ($farthest > 4 ? 86 : 75);
+    $result = [];
+    foreach (['yealink-a40' => [110, 54], 'logitech-rally-bar-mini' => [113, 80.7], 'aver-cam520-pro3' => [72.8, 44.1]] as $id => $fov) {
+        foreach ($id === 'aver-cam520-pro3' ? ['ceiling'] : ['compact', 'ceiling'] as $mode) {
+            $camera = 0; $audio = 0; $outside = 0;
+            foreach ($seats as $seat) {
+                $dx = $seat['x'] - $plan['camera']['x']; $dy = $seat['y'] - $plan['camera']['y'];
+                $distance = hypot($dx, $dy);
+                if ($dy > 0 && abs(atan2($dx, $dy) * 180 / M_PI) <= $fov[0] / 2 && abs(atan2($plan['cameraHeight'] - 1.15, $distance) * 180 / M_PI) <= $fov[1] / 2) $camera++;
+                if ($seat['x'] - 0.25 < 0 || $seat['y'] - 0.25 < 0 || $seat['x'] + 0.25 > $plan['width'] || $seat['y'] + 0.25 > $plan['length']) $outside++;
+                $mic = abs($seat['x'] - $plan['microphone']['x']) <= 9.14 / 2 && abs($seat['y'] - $plan['microphone']['y']) <= 9.14 / 2;
+                $speaker = false; $radius = max(0, $plan['height'] - 1.15) * tan(65 * M_PI / 180);
+                foreach ($plan['speakers'] as $point) if (hypot($seat['x'] - $point['x'], $seat['y'] - $point['y']) <= $radius) $speaker = true;
+                if ($mic && $speaker) $audio++;
+            }
+            $result[] = ['id' => $id . ':' . $mode, 'cameraId' => $id, 'audio' => $mode === 'ceiling' ? 'Shure MXA920 -> DSP/AEC -> UC; amplifier -> Yamaha VXC4' : 'integrated; audio reach unknown', 'speakerCount' => count($plan['speakers']), 'displayInchPlanningAssumption' => $display, 'cameraFovH' => $fov[0], 'cameraFovV' => $fov[1], 'cameraCovered' => $camera, 'audioGeometricCovered' => $mode === 'ceiling' ? $audio : null, 'seatsOutsideRoom' => $outside];
+        }
+    }
+    return $result;
+}
+
+function room_planner_ai_advice(array $plan): array
+{
+    if (!room_planner_ai_configured()) throw new RuntimeException('AI not configured');
+    $geometry = $plan; unset($geometry['name']);
+    $payload = json_encode(['geometry' => $geometry], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+    $stamp = (string) time(); $nonce = bin2hex(random_bytes(16));
+    $signature = hash_hmac('sha256', $stamp . '.' . $nonce . '.' . $payload, (string) getenv('SLT_PLANNER_AI_PROXY_SECRET'));
+    $curl = curl_init((string) getenv('SLT_PLANNER_AI_URL'));
+    if ($curl === false) throw new RuntimeException('AI transport');
+    $response = '';
+    try {
+        curl_setopt_array($curl, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $payload, CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json', 'X-Planner-Timestamp: ' . $stamp, 'X-Planner-Nonce: ' . $nonce, 'X-Planner-Signature: ' . $signature], CURLOPT_FOLLOWLOCATION => false, CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_TIMEOUT => 60, CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2, CURLOPT_WRITEFUNCTION => static function ($handle, string $chunk) use (&$response): int {
+            if (strlen($response) + strlen($chunk) > 65536) return 0;
+            $response .= $chunk; return strlen($chunk);
+        }]);
+        $success = curl_exec($curl);
+        $status = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+        if ($success === false || $status !== 200) throw new RuntimeException('AI upstream unavailable');
+    } finally { curl_close($curl); }
+    $body = json_decode($response, true, 32, JSON_THROW_ON_ERROR);
+    if (($body['success'] ?? null) !== true) throw new RuntimeException('AI not accepted');
+    $advice = $body['advice'] ?? null;
+    if (!is_array($advice) || count($advice) !== 4 || !is_string($advice['candidateId'] ?? null) || !in_array($advice['candidateId'], array_column(room_planner_ai_candidates($plan), 'id'), true)) throw new RuntimeException('AI unknown candidate');
+    if (!is_string($advice['summary'] ?? null) || trim($advice['summary']) === '' || room_planner_length($advice['summary']) > 1600) throw new RuntimeException('AI summary');
+    foreach (['reasons' => 6, 'checks' => 8] as $field => $maximum) {
+        $items = $advice[$field] ?? null;
+        if (!is_array($items) || !array_is_list($items) || count($items) < 1 || count($items) > $maximum) throw new RuntimeException('AI list');
+        foreach ($items as $text) if (!is_string($text) || trim($text) === '' || room_planner_length($text) > 600) throw new RuntimeException('AI text');
+    }
+    return $advice;
+}
+
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') room_planner_error('Nur POST mit JSON wird akzeptiert.', 405);
 if (isset($_SERVER['CONTENT_LENGTH']) && (int) $_SERVER['CONTENT_LENGTH'] > 200000) room_planner_error('Die Planungsdaten sind zu groß.', 413);
 $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
@@ -211,6 +280,21 @@ if ($action === 'save') {
     $verified = $store->owned($record['id'], $record['editToken']);
     if (!$verified) room_planner_error('Der Speicher konnte den neuen Datensatz nicht bestätigen. Die Planung bleibt gesperrt.', 500);
     room_planner_response(['success' => true, 'id' => $record['id'], 'editToken' => $record['editToken'], 'capabilities' => room_planner_capabilities(true)], 201);
+}
+
+if ($action === 'recommend') {
+    $record = $store->owned(room_planner_string($input, 'id', 64), room_planner_string($input, 'editToken', 128));
+    if (!$record) room_planner_error('KI-Prüfung verweigert: bestätigte Planung oder Bearbeitungsnachweis fehlt.', 403);
+    if (!room_planner_ai_configured()) room_planner_error('Die Cloud-KI-Verbindung ist noch nicht konfiguriert. Die geometrische Vorauswahl bleibt verfügbar.', 503);
+    if (time() - (int) ($_SESSION['planner_ai_last'] ?? 0) < 20) room_planner_error('Bitte kurz warten, bevor Sie eine weitere KI-Prüfung starten.', 429);
+    $_SESSION['planner_ai_last'] = time();
+    try {
+        $plan = room_planner_plan($record['plan']);
+        $advice = room_planner_ai_advice($plan);
+        room_planner_response(['success' => true, 'advice' => $advice, 'analyzedPlan' => $plan]);
+    } catch (Throwable) {
+        room_planner_error('Die Cloud-KI konnte keine gültige Bewertung liefern. Es wurde kein KI-Vorschlag übernommen; Ihre Planung bleibt erhalten.', 502);
+    }
 }
 
 if ($action === 'report') {

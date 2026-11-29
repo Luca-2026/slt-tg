@@ -20,6 +20,10 @@ export const DEFAULT_PLAN: RoomPlan = {
 };
 
 export type Seat = { id: string; label: string; position: Point; angle: number };
+// SVG uses clockwise screen angles; Three.js Y rotations use the opposite handedness.
+export function chairRotationY(seat: Pick<Seat, "angle">): number {
+  return -seat.angle * Math.PI / 180;
+}
 export type SeatAssessment = {
   seat: Seat;
   camera: boolean;

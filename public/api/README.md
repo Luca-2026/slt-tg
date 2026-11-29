@@ -50,10 +50,24 @@ Der Test kompiliert den vom gespeicherten Modell erzeugten Bericht und verlangt 
 - Sitzungs-CSRF ist für Speicherung, Bericht und Prüfliste erforderlich. Das Session-Cookie ist HttpOnly und SameSite=Lax.
 - Die Prüfliste verlangt zusätzlich `Authorization: Bearer …`; der Schlüssel wird nicht im Browser dauerhaft gespeichert.
 - Lokal importierte Grundrisse werden nicht hochgeladen und nicht gespeichert.
-- Es werden keine E-Mails versendet und keine Cloud-Dienste benötigt.
+- Es werden keine E-Mails versendet. Planung und Berichte bleiben selbsthostbar; die optionale KI nutzt auf Nutzerwunsch Lovable Cloud.
 - Aufbewahrung, Löschung, Backups, TLS, Berechtigungen und Datenschutzfreigabe sind vor Produktivbetrieb durch den Betreiber festzulegen.
 
-## Formate
+## Lovable Cloud für KI-Empfehlungen
+
+Die geometrische Katalog-Vorauswahl läuft ohne KI-Verbindung. Die ausdrücklich gewählte Lovable-Cloud-KI verwendet die serverseitige SDK-Funktion mit GPT-6.1 Terra. Der Planungsspeicher, die Kontaktanlage, Prüfliste und Berichte bleiben auf Serverprofis; es wird keine Cloud-Datenbank für Kundendaten angelegt.
+
+Die bereitgestellte Funktion `room-planner-advice` verlangt einen HMAC-Nachweis des PHP-Planungsservers. Im sicheren Secret-Dialog `SLT_PLANNER_AI_PROXY_SECRET` erzeugen und denselben Wert in der Serverprofis-Hosting-Umgebung setzen. Der Schlüssel darf niemals ins Frontend oder Repository. Zusätzlich dort `SLT_PLANNER_AI_URL` auf die vollständige HTTPS-Funktionsadresse der Cloud-Integration setzen; die konkrete Adresse gehört in die geschützte Betriebskonfiguration, nicht in Kundenhinweise. Der Cloud-Modellschlüssel bleibt ausschließlich in Lovable Cloud.
+
+Voraussetzungen: PHP-cURL, gültige TLS-Zertifikatsprüfung, ausgehendes HTTPS zur Cloud und mindestens 60 Sekunden erlaubte PHP-Laufzeit. HTTP ist ausschließlich für Loopback-Abnahmemocks zugelassen. Keine URL-Zugangsdaten oder Redirects. Ohne passenden gemeinsamen Schlüssel bleibt KI deaktiviert und die geometrische Vorauswahl nutzbar.
+
+KI nur mit bestätigter Kontaktanlage, CSRF und Bearbeitungsnachweis. Vor der Bewertung wird der aktuelle Plan gespeichert und daraus serverseitig das Modell gelesen. Übermittelt werden ausschließlich Maße, Bestuhlung und Gerätepositionen; keine Kontakte, Raum-/Firmen-/Dateinamen, IDs, Bearbeitungsschlüssel oder importierten PDF-/Bilddateien. Die Cloud validiert das Modell erneut und berechnet die Katalogprüfung unabhängig. Die KI erkennt keine Wände/Türen aus Bildern, sondern bewertet das kalibrierte parametrische Modell. Nur feste Katalogkandidaten sind zulässig. Budget und Stückliste bleiben deterministisch, nie KI-generiert.
+
+HMAC umfasst Zeitstempel, zufällige Nonce und den exakten Anfragetext. Zeitfenster 60 Sekunden; Nonce-Wiederholungen werden zusätzlich pro Cloud-Instanz abgewehrt (kein instanzübergreifender Replay-Speicher). TLS und Schutz des Hosting-Schlüssels sind verpflichtend. PHP begrenzt auf eine KI-Anfrage je Sitzung in 20 Sekunden; Antwortlimit 64 KiB, Transportlimit 60 Sekunden. Keine automatische Wiederholung unklarer Modellfehler; keine stille Geräteübernahme. Änderungen am Raum machen die sichtbare KI-Antwort ungültig. Hosting-Verbindung und echter KI-End-to-End-Lauf sind erst nach Secret-Konfiguration freigegeben.
+
+Vorauswahl-Heuristiken: externe Audiokette ab mehr als acht Plätzen oder vier Metern Kameradistanz bevorzugt, Display-Planansatz 75/86/98 Zoll nach maximaler Sitzdistanz (4/7 m). Dies sind keine Herstellergrenzen oder Akustik-/Lesbarkeitsnachweise. Bildwinkel und separate geometrische Audioflächen bleiben im bestehenden Katalog. KI-Ergebnisse sind unverbindliche Vorplanung, keine Ausführungsfreigabe.
+
+## Austauschformate
 
 - **DXF:** echte R12-artige ENTITIES mit Linien, Kreisen und Texten aus dem Raummodell.
 - **DWG:** nicht implementiert; ausdrücklich nur Fachprüfung/Konvertierung außerhalb des Planers.

@@ -103,6 +103,7 @@ export function Plan2D({ plan, readOnly, onChange, background }: Props) {
         {assessments.map((assessment) => (
           <g key={assessment.seat.id} transform={`translate(${assessment.seat.position.x} ${assessment.seat.position.y}) rotate(${assessment.seat.angle})`} aria-label={`${assessment.seat.label}: ${assessment.result === "im-modell" ? "im geometrischen Modell abgedeckt" : "Fachprüfung erforderlich"}`}>
             <rect x="-0.25" y="-0.25" width="0.5" height="0.5" rx="0.08" className={assessment.result === "im-modell" ? "fill-primary" : "fill-accent"} />
+            <rect x="-0.27" y="0.18" width="0.54" height="0.1" rx="0.035" className="fill-foreground" />
             <text x="0" y="0.06" textAnchor="middle" className="fill-primary-foreground" fontSize="0.14" fontWeight="700" transform={`rotate(${-assessment.seat.angle})`}>{assessment.seat.label}</text>
           </g>
         ))}

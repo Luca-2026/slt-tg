@@ -40,6 +40,7 @@ export type PlannerCapabilities = {
   persistence: boolean;
   pdfEngine: "latex" | "php" | "none";
   reviewEnabled: boolean;
+  aiEnabled?: boolean;
 };
 
 export type PlannerSession = {

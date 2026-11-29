@@ -124,6 +124,14 @@
 }
 
 @layer components {
+  /* Exact CI blue, scoped to the planner without recoloring unrelated pages. */
+  .planner-page {
+    --primary: 201.6 100% 24.5098039216%;
+    --secondary-foreground: var(--primary);
+    --ring: var(--primary);
+    --hero: var(--primary);
+  }
+
   .section-container {
     @apply container mx-auto px-4 sm:px-6 lg:px-8;
   }

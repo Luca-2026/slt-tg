@@ -4,6 +4,7 @@ import { Layout } from "@/components/layout/Layout";
 import { SEOHead } from "@/components/SEOHead";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { AssessmentPanel } from "@/features/room-planner/AssessmentPanel";
+import { HardwareAdvisor } from "@/features/room-planner/HardwareAdvisor";
 import { BomAndVariants } from "@/features/room-planner/BomAndVariants";
 import { ContactGate } from "@/features/room-planner/ContactGate";
 import { FloorPlanImport } from "@/features/room-planner/FloorPlanImport";
@@ -88,6 +89,7 @@ export default function Konferenzraumplaner() {
             <RoomScene3D plan={plan} readOnly={readOnly} onChange={updatePlan} />
             <div className="grid items-start gap-6 xl:grid-cols-[1.25fr_0.75fr]"><Plan2D plan={plan} readOnly={readOnly} onChange={updatePlan} background={background} /><PlannerControls plan={plan} readOnly={readOnly} onChange={updatePlan} /></div>
             <AssessmentPanel plan={plan} />
+            <HardwareAdvisor plan={plan} session={session} variants={variants} onChange={updatePlan} />
           </div>
 
           <section className="section-container pb-8" aria-label="Status der Planung">

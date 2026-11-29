@@ -3,7 +3,8 @@ import { ContactShadows, Environment, Lightformer, OrbitControls, RoundedBox } f
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { getCamera, MXA920 } from "./device-catalog";
-import { assessSeats, generateSeats, tableDimensions } from "./planner-engine";
+import { assessSeats, chairRotationY, generateSeats, tableDimensions } from "./planner-engine";
+import { Button } from "@/components/ui/button";
 import type { Point, RoomPlan } from "./planner-types";
 
 type SceneProps = {
@@ -24,7 +25,7 @@ type DraggableProps = {
 };
 
 function tokenColor(token: string): string {
-  const value = getComputedStyle(document.documentElement).getPropertyValue(`--${token}`).trim();
+  const value = getComputedStyle(document.querySelector(".planner-page") ?? document.documentElement).getPropertyValue(`--${token}`).trim();
   if (!value) return "hsl(0, 0%, 50%)";
   const [hue, saturation, lightness] = value.split(/\s+/);
   return `hsl(${hue}, ${saturation}, ${lightness})`;
@@ -106,7 +107,7 @@ function Floor({ plan }: { plan: RoomPlan }) {
 function Chair({ x, z, angle, review }: { x: number; z: number; angle: number; review: boolean }) {
   const color = tokenColor(review ? "accent" : "primary");
   return (
-    <group position={[x, 0, z]} rotation-y={angle * Math.PI / 180}>
+    <group position={[x, 0, z]} rotation-y={chairRotationY({ angle })}>
       <RoundedBox args={[0.48, 0.09, 0.48]} radius={0.06} position-y={0.46} castShadow>
         <meshStandardMaterial color={color} roughness={0.64} />
       </RoundedBox>
@@ -259,12 +260,12 @@ export function RoomScene3D(props: SceneProps) {
   const [view, setView] = useState<"overview" | "camera" | "participant">("overview");
   const [ready, setReady] = useState(false);
   return (
-    <section className="overflow-hidden rounded-xl border border-primary/15 bg-hero text-hero-foreground shadow-card" aria-label="Interaktive 3D-Raumszene">
+    <section className="overflow-hidden rounded-lg border border-primary/15 bg-primary text-primary-foreground shadow-card" aria-label="Interaktive 3D-Raumszene">
       <div className="flex flex-col gap-3 border-b border-hero-foreground/15 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Maßstab 1:1 · Meter</p><h2 className="text-lg">Perspektivische Raumvorschau</h2></div>
         <div className="flex flex-wrap gap-1" aria-label="Kameravorschau">
           {([["overview", "Übersicht"], ["camera", "Gerätekamera"], ["participant", "Teilnehmer"]] as const).map(([id, label]) => (
-            <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)} className="rounded-md border border-hero-foreground/20 px-3 py-2 text-xs font-semibold aria-pressed:bg-accent aria-pressed:text-accent-foreground">{label}</button>
+            <Button key={id} type="button" variant="ghost" size="sm" aria-pressed={view === id} onClick={() => setView(id)} className="border border-primary-foreground/20 text-xs text-primary-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground">{label}</Button>
           ))}
         </div>
       </div>

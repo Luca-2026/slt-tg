@@ -1,6 +1,9 @@
 # Roadmap: SEO-Metadaten & Regionalseiten (08.11.2026)
 
 ## Konferenzraumplaner (29.11.2026)
+- [ ] Stuhlausrichtung in 3D und 2D korrigieren; Planer auf vorhandenes CI-Blau vereinheitlichen.
+- [ ] Modellbasierte Hardware-Vorprüfung und echte KI-Empfehlung via Lovable Cloud (aktuelle Nutzerwahl) mit selbsthostbarer Kontaktbarriere, Fehlerzuständen und überprüfbaren Katalogentscheidungen ergänzen.
+- [ ] Gezielte Regressionen und Desktop-/Mobilprüfung durchführen; KI-Hostingabhängigkeit dokumentieren und Änderungen sichern.
 - [x] Abschlussprüfung auf 8b8febe: ursprünglicher Release Exit 1 (Prüfliste 289 Wörter), gezielt korrigierter vollständiger Release Exit 0; 91 Prerender-Seiten, 92 Postbuild-Routen, 87 Sitemap-URLs. Echter LaTeX-Test Exit 0 mit dreiseitigem Beispiel-PDF; Tabellenabschluss und Projektionsbreite korrigiert. Bericht docs/release-latex-abnahme-2026-11-29.md; keine Veröffentlichung.
 - [x] Zusätzliche Abnahme: nativen Druck ohne bestätigte Kontaktanlage vollständig ohne SLT-Bericht sperren; Chromium geprüft.
 - [x] Zusätzliche Abnahme: maßstäblichen 2D-Grundriss und räumliche Ansicht aus demselben gespeicherten Modell in LaTeX und PHP-PDF ausgeben; echte PDFs geprüft, private Grundrissdatei nicht übertragen.
