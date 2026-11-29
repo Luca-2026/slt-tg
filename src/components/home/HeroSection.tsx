@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCountUp } from "@/hooks/useCountUp";
-import { TypewriterText } from "@/components/home/TypewriterText";
 import { useState, useEffect, useLayoutEffect, useCallback, useRef } from "react";
 
 const inspirationImages = [
@@ -186,9 +185,6 @@ function HeroHotspots() {
 export function HeroSection() {
   return (
     <section data-home-hero className="relative -mt-20 lg:-mt-24 sm:flex sm:items-center sm:min-h-[100svh] lg:min-h-screen overflow-hidden">
-      <h1 className="sr-only">
-        Konferenzraum-Ausstattung &amp; AV-Systemintegration in NRW – SLT Technology Group
-      </h1>
       <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-background to-accent/5 sm:bg-hero">
         <picture className="hidden sm:block w-full h-full">
           <source srcSet="/assets/hero-konferenzraum.webp" type="image/webp" />
@@ -205,23 +201,22 @@ export function HeroSection() {
             <span className="w-1.5 h-1.5 lg:w-2 lg:h-2 rounded-full bg-accent animate-[pulse_3s_ease-in-out_infinite]" />
             <span><span className="hidden sm:inline">Installation &amp; Integration von </span>AV- &amp; IT-Lösungen</span>
           </div>
-          <TypewriterText />
-          <p className="text-base text-muted-foreground sm:text-hero-foreground/80 lg:text-xl leading-relaxed sm:mb-8 lg:mb-10 sm:max-w-sm lg:max-w-xl animate-fade-in-up">
-            <span className="hidden sm:inline lg:whitespace-nowrap">Medientechnische Exzellenz trifft auf IT-Kompetenz:</span>
-            <br className="hidden lg:block" /><span className="hidden sm:inline"> Wir realisieren </span>
-            Konferenz- und Meetingräume{" "}
-            von der Planung bis zum <span className="sm:hidden">laufenden </span>Betrieb – alles aus einer Hand.
-            <span className="hidden sm:inline lg:hidden"> Als Ihr Systemhaus für Installation und Integration.</span><span className="hidden lg:inline"> Ihr Systemhaus in Krefeld &amp; Bonn.</span>
+          <h1 className="text-3xl sm:text-4xl xl:text-5xl font-bold tracking-normal leading-tight text-foreground sm:text-hero-foreground sm:mb-4">
+            Medientechnik für Konferenzräume und hybride Zusammenarbeit
+          </h1>
+          <p className="text-sm font-medium text-primary sm:text-accent sm:mb-4">your digital future.</p>
+          <p className="text-base text-muted-foreground sm:text-hero-foreground/80 lg:text-lg leading-relaxed sm:mb-8 lg:mb-8 sm:max-w-sm lg:max-w-xl">
+            Für IT, Einkauf und Projektverantwortliche: Wir planen und integrieren AV-Technik für Ihre Konferenzräume – abgestimmt auf Plattformen, vorhandene Infrastruktur und den laufenden Betrieb. Von Krefeld und Bonn aus begleiten wir Ihr Projekt.
           </p>
           <div className="flex gap-3 sm:mb-10 lg:mb-0 lg:gap-4 animate-fade-in-up">
             <Button asChild className="text-sm sm:text-base sm:h-11 sm:px-8 bg-accent/15 border border-accent/40 text-accent hover:bg-accent/25 hover:text-accent">
-              <Link to="/projektanfrage">Projekt anfragen<ArrowRight className="ml-1.5 h-4 w-4 sm:ml-2 sm:h-5 sm:w-5" /></Link>
+              <Link to="/projektanfrage">AV-Projekt planen<ArrowRight className="ml-1.5 h-4 w-4 sm:ml-2 sm:h-5 sm:w-5" /></Link>
             </Button>
             <Button asChild className="text-sm sm:text-base sm:h-11 sm:px-8 bg-accent/15 border border-accent/40 text-accent hover:bg-accent/25 hover:text-accent">
               <Link to="/projekte"><Play className="hidden sm:block mr-2 h-5 w-5" />Referenzen<span className="hidden lg:inline">&nbsp;ansehen</span><ArrowRight className="sm:hidden ml-1.5 h-4 w-4" /></Link>
             </Button>
           </div>
-          <p className="hidden sm:block -mt-6 mb-10 lg:mb-0 lg:mt-6 text-sm lg:text-base text-hero-foreground/80 animate-fade-in-up">
+          <p className="sm:-mt-6 sm:mb-10 lg:mb-0 lg:mt-6 text-sm lg:text-base text-muted-foreground sm:text-hero-foreground/80">
             Laufender Betrieb gesucht?{" "}
             <Link to="/managed-services" className="font-medium text-accent underline underline-offset-4 hover:text-accent/80">Managed Services für Konferenztechnik</Link>
           </p>

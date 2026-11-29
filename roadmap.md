@@ -1,5 +1,12 @@
 # Roadmap: SEO-Metadaten & Regionalseiten (08.11.2026)
 
+## Erste Korrekturrunde (29.11.2026, nur Lovable)
+- [x] Projektanfrage: schrittweise und abschließende Validierung, zugängliche Fehler, erhaltene Anhänge, Doppelversandschutz und ausschließlich abgefangene Versandtests; 27 gezielte Tests bestanden.
+- [x] Homepage: sichtbare einzelne H1, statischer untergeordneter Slogan, falscher globaler Preload entfernt; Desktop/390px/Reduced Motion/JS-Parität geprüft.
+- [x] Kunden-/Partnerlaufbänder: Klone aus Tastatur und Accessibility Tree genommen, 8/15 Originale und Animation mit Fokus-/Reduced-Motion-Stopp geprüft.
+- [x] Separate belegte Befunde in correction-round-report.md dokumentiert; 108 Tests und 3 Chromium-Regressionen bestanden, alle 89 Vorschau-Snapshots innerhalb 2 % JS/no-JS-Textabweichung; Vorschau geprüft. Kein Produktionsbuild/Deploy-Nachweis in dieser Runde.
+- Keine Veröffentlichung, DNS-/Domainänderungen, Migrationen, echten E-Mails oder Produktivdatensätze in dieser Runde.
+
 ## Post-Build & Serverprofis-Upload
 - [x] Geführte Fertigstellung planen: jeweils ein Arbeitspaket, konkrete Entwürfe und nur dazu nötige Rückfragen; keine Sammelfreigabe für unveränderliche Regionaltexte.
 - [x] Paket 1: /kontakt auf 353 und /projektanfrage auf 345 sichtbare Wörter erweitert; Vorschau-Snapshots mit/ohne JavaScript identisch, H1/Canonical/Hero geprüft, Desktop und 393px mobil geprüft, Anfrage-Navigation mit Eingaben ohne Versand getestet.

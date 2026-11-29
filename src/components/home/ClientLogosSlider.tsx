@@ -51,8 +51,8 @@ export function ClientLogosSlider() {
         <div className="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-muted/30 to-transparent z-10 pointer-events-none" />
         <div className="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-muted/30 to-transparent z-10 pointer-events-none" />
 
-        <div className="overflow-hidden">
-          <div className="flex animate-scroll-logos w-max">
+        <div className="overflow-hidden focus-within:overflow-x-auto group/marquee">
+          <div className="flex animate-scroll-logos motion-reduce:animate-none group-focus-within/marquee:animate-none w-max">
             {duplicatedClients.map((client, index) => (
               <a
                 key={`${client.name}-${index}`}
@@ -61,6 +61,8 @@ export function ClientLogosSlider() {
                 rel="noopener noreferrer"
                 className="flex-shrink-0 mx-6 lg:mx-10 flex items-center justify-center group"
                 aria-label={`${client.name} Website öffnen`}
+                aria-hidden={index >= clients.length ? true : undefined}
+                tabIndex={index >= clients.length ? -1 : undefined}
               >
                 <div className="w-32 h-16 lg:w-40 lg:h-20 flex items-center justify-center opacity-80 group-hover:opacity-100 transition-all duration-500">
                   <img

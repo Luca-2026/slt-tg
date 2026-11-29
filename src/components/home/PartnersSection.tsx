@@ -63,8 +63,8 @@ export function PartnersSection() {
         <div className="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-card to-transparent z-10 pointer-events-none" />
         <div className="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-card to-transparent z-10 pointer-events-none" />
 
-        <div className="overflow-hidden">
-          <div className="flex animate-scroll-logos-slow w-max">
+        <div className="overflow-hidden focus-within:overflow-x-auto group/marquee">
+          <div className="flex animate-scroll-logos-slow motion-reduce:animate-none group-focus-within/marquee:animate-none w-max">
             {duplicatedPartners.map((partner, index) => (
               <a
                 key={`${partner.name}-${index}`}
@@ -73,6 +73,8 @@ export function PartnersSection() {
                 rel="noopener noreferrer"
                 className="flex-shrink-0 mx-6 lg:mx-10 flex items-center justify-center group"
                 aria-label={`${partner.name} Website öffnen`}
+                aria-hidden={index >= partners.length ? true : undefined}
+                tabIndex={index >= partners.length ? -1 : undefined}
               >
                 <div className="w-28 h-14 lg:w-36 lg:h-16 flex items-center justify-center opacity-70 group-hover:opacity-100 transition-all duration-500">
                   <img

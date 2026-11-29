@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { SEOHead } from "@/components/SEOHead";
@@ -24,6 +24,8 @@ import {
   X,
   File
 } from "lucide-react";
+
+import { projectFieldSteps, projectResponseAccepted, validateProjectRequest, type ProjectValidationErrors, type ProjectValidationField } from "@/lib/project-request-validation";
 
 const steps = [
   { id: 1, name: "Kontaktdaten", icon: User },
@@ -67,6 +69,10 @@ const Projektanfrage = () => {
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [errors, setErrors] = useState<ProjectValidationErrors>({});
+  const [focusField, setFocusField] = useState<ProjectValidationField | null>(null);
+  const [submitError, setSubmitError] = useState("");
+  const submittingRef = useRef(false);
   const [files, setFiles] = useState<File[]>([]);
   const [formData, setFormData] = useState({
     // Step 1: Kontaktdaten
@@ -89,9 +95,37 @@ const Projektanfrage = () => {
     callback: false,
   });
 
+  useEffect(() => {
+    if (!focusField) return;
+    const input = document.getElementById(focusField === "roomType" ? "boardroom" : focusField);
+    input?.focus({ preventScroll: true });
+    input?.scrollIntoView({ block: "center", behavior: "instant" });
+    setFocusField(null);
+  }, [currentStep, focusField]);
+
+  const clearFieldError = (name: string) => {
+    setErrors((previous) => ({ ...previous, [name]: undefined }));
+    setSubmitError("");
+  };
+
+  const validate = (step?: number) => {
+    const nextErrors = validateProjectRequest(formData, step);
+    setErrors(nextErrors);
+    const first = (Object.keys(nextErrors) as ProjectValidationField[])[0];
+    if (!first) return true;
+    setCurrentStep(projectFieldSteps[first]);
+    setFocusField(first);
+    return false;
+  };
+
+  const fieldError = (field: ProjectValidationField) => errors[field] ? (
+    <p id={`${field}-error`} className="text-sm text-destructive" role="alert">{errors[field]}</p>
+  ) : null;
+
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
+    clearFieldError(e.target.name);
     setFormData((prev) => ({
       ...prev,
       [e.target.name]: e.target.value,
@@ -99,6 +133,7 @@ const Projektanfrage = () => {
   };
 
   const handleRadioChange = (name: string, value: string) => {
+    clearFieldError(name);
     setFormData((prev) => ({
       ...prev,
       [name]: value,
@@ -106,6 +141,7 @@ const Projektanfrage = () => {
   };
 
   const handleCheckboxChange = (name: string, checked: boolean) => {
+    clearFieldError(name);
     setFormData((prev) => ({
       ...prev,
       [name]: checked,
@@ -144,7 +180,7 @@ const Projektanfrage = () => {
   };
 
   const nextStep = () => {
-    if (currentStep < 5) {
+    if (currentStep < 5 && validate(currentStep)) {
       setCurrentStep((prev) => prev + 1);
     }
   };
@@ -169,27 +205,26 @@ const Projektanfrage = () => {
   };
 
   const handleSubmit = async () => {
+    if (submittingRef.current || !validate()) return;
+    submittingRef.current = true;
     setIsSubmitting(true);
+    setSubmitError("");
     
     try {
       // Convert files to base64 attachments
       const attachments = [];
       for (const file of files) {
-        try {
-          const base64 = await fileToBase64(file);
-          attachments.push({ filename: file.name, content: base64 });
-        } catch (e) {
-          console.error("Error converting file:", file.name, e);
-        }
+        const base64 = await fileToBase64(file);
+        attachments.push({ filename: file.name, content: base64 });
       }
 
       const { data, error } = await supabase.functions.invoke("send-contact-email", {
         body: {
           type: "project",
-          name: formData.contactName,
-          email: formData.email,
+          name: formData.contactName.trim(),
+          email: formData.email.trim(),
           phone: formData.phone,
-          company: formData.company,
+          company: formData.company.trim(),
           roomType: roomTypes.find(r => r.id === formData.roomType)?.label || formData.roomType,
           roomCount: formData.roomCount,
           timeline: formData.timeline,
@@ -203,6 +238,7 @@ const Projektanfrage = () => {
       });
 
       if (error) throw error;
+      if (!projectResponseAccepted(data)) throw new Error("Anfrage wurde nicht bestätigt.");
 
       setIsSubmitted(true);
       toast({
@@ -210,13 +246,14 @@ const Projektanfrage = () => {
         description: "Vielen Dank! Wir melden uns innerhalb von 24 Stunden bei Ihnen.",
       });
     } catch (error) {
-      console.error("Error sending project request:", error);
+      setSubmitError("Ihre Anfrage konnte nicht gesendet werden. Ihre Eingaben bleiben erhalten. Bitte versuchen Sie es erneut.");
       toast({
         title: "Fehler beim Senden",
         description: "Bitte versuchen Sie es später erneut oder kontaktieren Sie uns direkt per E-Mail.",
         variant: "destructive",
       });
     } finally {
+      submittingRef.current = false;
       setIsSubmitting(false);
     }
   };
@@ -337,7 +374,11 @@ const Projektanfrage = () => {
       {/* Form */}
       <section className="py-12 lg:py-16">
         <div className="section-container">
-          <div className="max-w-2xl mx-auto">
+          <form className="max-w-2xl mx-auto" noValidate onSubmit={(event) => {
+            event.preventDefault();
+            if (currentStep < 5) nextStep();
+            else void handleSubmit();
+          }}>
             {/* Step 1: Kontaktdaten */}
             {currentStep === 1 && (
               <Card className="animate-fade-in">
@@ -351,6 +392,8 @@ const Projektanfrage = () => {
                   <div className="space-y-2">
                     <Label htmlFor="company">Firma *</Label>
                     <Input
+                      aria-invalid={Boolean(errors.company)}
+                      aria-describedby={errors.company ? "company-error" : undefined}
                       id="company"
                       name="company"
                       placeholder="Ihre Firma"
@@ -358,10 +401,13 @@ const Projektanfrage = () => {
                       onChange={handleChange}
                       required
                     />
+                    {fieldError("company")}
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="contactName">Ansprechpartner *</Label>
                     <Input
+                      aria-invalid={Boolean(errors.contactName)}
+                      aria-describedby={errors.contactName ? "contactName-error" : undefined}
                       id="contactName"
                       name="contactName"
                       placeholder="Ihr Name"
@@ -369,11 +415,14 @@ const Projektanfrage = () => {
                       onChange={handleChange}
                       required
                     />
+                    {fieldError("contactName")}
                   </div>
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="email">E-Mail *</Label>
                       <Input
+                        aria-invalid={Boolean(errors.email)}
+                        aria-describedby={errors.email ? "email-error" : undefined}
                         id="email"
                         name="email"
                         type="email"
@@ -382,6 +431,7 @@ const Projektanfrage = () => {
                         onChange={handleChange}
                         required
                       />
+                      {fieldError("email")}
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="phone">Telefon</Label>
@@ -410,21 +460,26 @@ const Projektanfrage = () => {
                 </CardHeader>
                 <CardContent className="space-y-6">
                   <div className="space-y-3">
-                    <Label>Raumtyp *</Label>
+                    <Label id="roomType-label">Raumtyp *</Label>
                     <RadioGroup
+                      aria-labelledby="roomType-label"
+                      aria-required="true"
+                      aria-invalid={Boolean(errors.roomType)}
+                      aria-describedby={errors.roomType ? "roomType-error" : undefined}
                       value={formData.roomType}
                       onValueChange={(value) => handleRadioChange("roomType", value)}
                       className="grid sm:grid-cols-2 gap-3"
                     >
                       {roomTypes.map((type) => (
                         <div key={type.id} className="flex items-center space-x-2">
-                          <RadioGroupItem value={type.id} id={type.id} />
+                          <RadioGroupItem value={type.id} id={type.id} aria-invalid={Boolean(errors.roomType)} aria-describedby={errors.roomType ? "roomType-error" : undefined} />
                           <Label htmlFor={type.id} className="cursor-pointer font-normal">
                             {type.label}
                           </Label>
                         </div>
                       ))}
                     </RadioGroup>
+                    {fieldError("roomType")}
                   </div>
 
                   <div className="grid sm:grid-cols-2 gap-4">
@@ -443,7 +498,7 @@ const Projektanfrage = () => {
                       <Input
                         id="timeline"
                         name="timeline"
-                        placeholder="z.B. Q2 2024"
+                        placeholder="z. B. in den nächsten 3 Monaten"
                         value={formData.timeline}
                         onChange={handleChange}
                       />
@@ -591,6 +646,8 @@ const Projektanfrage = () => {
                             <Button
                               variant="ghost"
                               size="icon"
+                              type="button"
+                              aria-label={`${file.name} entfernen`}
                               onClick={() => removeFile(index)}
                             >
                               <X className="h-4 w-4" />
@@ -648,6 +705,9 @@ const Projektanfrage = () => {
                     <div className="flex items-start space-x-2">
                       <Checkbox
                         id="dsgvo"
+                        aria-required="true"
+                        aria-invalid={Boolean(errors.dsgvo)}
+                        aria-describedby={errors.dsgvo ? "dsgvo-error" : undefined}
                         checked={formData.dsgvo}
                         onCheckedChange={(checked) =>
                           handleCheckboxChange("dsgvo", checked as boolean)
@@ -662,6 +722,7 @@ const Projektanfrage = () => {
                       </Label>
                     </div>
 
+                    {fieldError("dsgvo")}
                     <div className="flex items-start space-x-2">
                       <Checkbox
                         id="callback"
@@ -679,10 +740,12 @@ const Projektanfrage = () => {
               </Card>
             )}
 
+            {submitError && <p role="alert" className="mt-6 text-sm text-destructive">{submitError}</p>}
             {/* Navigation */}
             <div className="flex justify-between mt-8">
               <Button
                 variant="outline"
+                type="button"
                 onClick={prevStep}
                 disabled={currentStep === 1}
               >
@@ -691,14 +754,14 @@ const Projektanfrage = () => {
               </Button>
 
               {currentStep < 5 ? (
-                <Button onClick={nextStep}>
+                <Button type="submit">
                   Weiter
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               ) : (
                 <Button
-                  onClick={handleSubmit}
-                  disabled={!formData.dsgvo || isSubmitting}
+                  type="submit"
+                  disabled={isSubmitting}
                   className="btn-glow"
                 >
                   {isSubmitting ? "Wird gesendet..." : "Anfrage absenden"}
@@ -706,7 +769,7 @@ const Projektanfrage = () => {
                 </Button>
               )}
             </div>
-          </div>
+          </form>
         </div>
       </section>
       <section className="pb-16 lg:pb-24">
