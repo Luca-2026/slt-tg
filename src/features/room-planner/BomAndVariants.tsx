@@ -15,14 +15,14 @@ export function BomAndVariants({ plan, variants, readOnly, onAddVariant, onLoadV
   const bom = buildBom(plan);
   const [low, high] = budgetTotal(plan);
   return (
-    <div className="grid gap-6">
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
       <section className="border-t py-6" aria-labelledby="chains-title">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Signalfluss</p><h2 id="chains-title" className="text-xl">Geräteketten</h2>
         <div className="mt-4 grid gap-4 lg:grid-cols-2">{deviceChains(plan).map((chain) => <div key={chain.title} className="border-l-2 border-primary/20 pl-4"><h3 className="text-sm">{chain.title}</h3><ol className="mt-3 flex flex-wrap items-center gap-2 text-xs">{chain.chain.map((step, index) => <li key={`${step}-${index}`} className="flex items-center gap-2"><span className="font-semibold">{step}</span>{index < chain.chain.length - 1 && <span aria-hidden="true" className="text-accent">→</span>}</li>)}</ol></div>)}</div>
       </section>
       <section className="border-t py-6" aria-labelledby="bom-title">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Netto · unverbindliche Annahmen</p><h2 id="bom-title" className="text-xl">Stückliste und Budgetrahmen</h2></div><div className="text-primary"><span className="block text-xs">Summe Planungsannahmen</span><strong className="text-lg">{formatEuro(low)} – {formatEuro(high)}</strong></div></div>
-        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">Alle Beträge sind technische Demo- und Planwerte netto, keine aktuellen Herstellerpreise und kein SLT-Angebot. Nullwerte bei offenen Positionen bedeuten „nicht ausgelegt“, nicht kostenlos. Vor einer externen Verwendung ist jede Spanne kaufmännisch freizugeben.</p>
+        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">Alle Beträge sind unverbindliche technische Planwerte netto, keine aktuellen Herstellerpreise und kein Angebot der SLT Technology Group. Nullwerte bei offenen Positionen bedeuten „nicht ausgelegt“, nicht kostenlos. Vor einer externen Verwendung ist jede Spanne kaufmännisch freizugeben.</p>
         <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[760px] border-collapse text-left text-xs"><thead><tr className="border-b"><th className="py-2">Position</th><th>Menge</th><th>Netto von</th><th>Netto bis</th><th>Basis / Grenze</th></tr></thead><tbody>{bom.map((line) => <tr key={line.key} className="border-b last:border-0"><th className="py-3 pr-3 font-semibold">{line.label}</th><td>{line.quantity} {line.unit}</td><td>{line.low ? formatEuro(line.low * line.quantity) : "Offen"}</td><td>{line.high ? formatEuro(line.high * line.quantity) : "Offen"}</td><td className="max-w-xs text-muted-foreground">{line.basis}</td></tr>)}</tbody></table></div>
       </section>
       <section className="border-t py-6" aria-labelledby="variants-title">

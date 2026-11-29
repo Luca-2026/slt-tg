@@ -1,6 +1,7 @@
 # Roadmap: SEO-Metadaten & Regionalseiten (08.11.2026)
 
 ## Konferenzraumplaner (29.11.2026)
+- [x] Freie Planung ohne Kontakt, Export-Kontaktdialog, anonyme echte KI und volle dynamische Wände umgesetzt; 186 Tests, zwei Cloud-Sicherheitstests und drei PHP-Abnahmen bestanden. Desktop-/Touch-Vorschau sowie echter lokaler PHP-Export mit Speicherfehler geprüft. Hosting-Freigabe weiterhin separat offen.
 - [x] Vorschau ohne PHP testbar: ausdrückliche lokale Testplanung nach vollständigem Kontakt, echte Browserspeicherung ohne Kontaktdaten/Grundrissbilder und lokale JSON/DXF/Druckausgabe. 18 gezielte Tests und Chromium auf 927×841 bestanden; kein Server-Save/Versand, KI/PHP-PDF/LaTeX nicht simuliert.
 - [x] Dateieinstieg: Vektor-/Raster-PDF und echte binäre DWG lokal bzw. isoliert selbsthostbar dekodieren; Seiten, mehrere Räume, L-Konturen, Maßstab, korrigierbare Vorschau und editierbare Höhe.
 - [x] Polygongeometrie konsistent in AV-Szene, 2D, Serverprofis-Persistenz, Varianten, Berichten und DXF verwenden; Kontaktbarriere und vorhandene Kamera-/Advisor-Funktionen erhalten.

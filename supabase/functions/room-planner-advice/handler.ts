@@ -37,16 +37,19 @@ const usedNonces = new Map<string, number>();
 export async function handleRequest(request: Request): Promise<Response> {
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (request.method !== "POST") return reply({ success: false, error: "Nur POST erlaubt." }, 405);
-  if (!Deno.env.get("SLT_PLANNER_AI_PROXY_SECRET")) return reply({ success: false, error: "Cloud-KI-Verbindung noch nicht konfiguriert." }, 503);
+  const origin=request.headers.get("Origin")??"";
+  const publicBrowser = origin === "https://www.slt-tg.de" || origin === "https://slt-tg.de" || origin === "http://localhost:8080" || origin === "https://id-preview--c3003494-fd4e-47f4-a518-7393a6adc600.lovable.app";
+  // Public geometry endpoint: origin narrows browser access, it is not an authentication claim.
+  if (!publicBrowser && !Deno.env.get("SLT_PLANNER_AI_PROXY_SECRET")) return reply({ success: false, error: "Cloud-KI-Verbindung noch nicht konfiguriert." }, 503);
   if (Number(request.headers.get("Content-Length") ?? 0) > 12000) return reply({ success: false, error: "Raummodell zu groß." }, 413);
   const raw = await request.text();
   if (new TextEncoder().encode(raw).length > 12000) return reply({ success: false, error: "Raummodell zu groß." }, 413);
-  if (!await signedRequest(raw, request)) return reply({ success: false, error: "Gültiger Planungsserver-Nachweis erforderlich." }, 403);
+  if (!publicBrowser && !await signedRequest(raw, request)) return reply({ success: false, error: "Gültiger Planungsserver-Nachweis erforderlich." }, 403);
   const now = Date.now();
   for (const [nonce, at] of usedNonces) if (now - at > 120000) usedNonces.delete(nonce);
   const nonce = request.headers.get("X-Planner-Nonce") ?? "";
-  if (usedNonces.has(nonce) || usedNonces.size > 1000) return reply({ success: false, error: "Wiederholte Anfrage verweigert." }, 409);
-  usedNonces.set(nonce, now);
+  if (!publicBrowser && (usedNonces.has(nonce) || usedNonces.size > 1000)) return reply({ success: false, error: "Wiederholte Anfrage verweigert." }, 409);
+  if(!publicBrowser) usedNonces.set(nonce, now);
   try {
     const parsed = z.object({ geometry: geometrySchema }).strict().safeParse(JSON.parse(raw));
     if (!parsed.success) return reply({ success: false, error: "Ungültiges Raummodell." }, 422);

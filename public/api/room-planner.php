@@ -266,6 +266,18 @@ if ($action === 'session') {
 }
 room_planner_require_csrf($input);
 
+// Anonymous geometry review is independent of contact/owned record creation.
+if ($action === 'recommend-open') {
+    if (!room_planner_ai_configured()) room_planner_error('Die KI-Verbindung ist noch nicht eingerichtet.', 503);
+    if (time() - (int) ($_SESSION['planner_ai_last'] ?? 0) < 20) room_planner_error('Bitte vor einer weiteren KI-Prüfung kurz warten.', 429);
+    try { $plan=room_planner_plan($input['plan']??null); }
+    catch (InvalidArgumentException) { room_planner_error('Ungültiges Raummodell.',422); }
+    $_SESSION['planner_ai_last']=time();
+    try { room_planner_response(['success'=>true,'advice'=>room_planner_ai_advice($plan)]); }
+    catch (Throwable) { room_planner_error('Die KI-Bewertung konnte nicht abgeschlossen werden. Ihre Planung bleibt erhalten.',502); }
+}
+
+
 try {
     $store = room_planner_store();
 } catch (Throwable) {

@@ -1,0 +1,51 @@
+import asyncio,json
+from pathlib import Path
+from playwright.async_api import async_playwright
+OUT=Path('/tmp/browser/free-planner');OUT.mkdir(parents=True,exist_ok=True)
+async def main():
+ async with async_playwright() as p:
+  browser=await p.chromium.launch(headless=True,args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
+  context=await browser.new_context(viewport={'width':927,'height':841},accept_downloads=True)
+  page=await context.new_page();errors=[];api=[];page.on('pageerror',lambda e:errors.append(str(e)))
+  page.on('request',lambda r:api.append(r.post_data or '') if '/api/room-planner.php' in r.url else None)
+  await page.goto('http://localhost:8080/konferenzraumplaner',wait_until='domcontentloaded')
+  accept=page.get_by_role('button',name='Nur Essenzielle',exact=True)
+  await page.get_by_role('button',name='Nur Essenzielle',exact=True).wait_for();await accept.click()
+  assert await page.get_by_label('Breite in Metern').is_enabled()
+  assert await page.get_by_label('Firma *',exact=True).count()==0
+  await page.emulate_media(media='print');assert await page.locator('.planner-report-wrap').count()==0;await page.emulate_media(media='screen')
+  await page.get_by_label('Breite in Metern').fill('8.5')
+  await page.get_by_label('Höhe in Metern',exact=True).fill('2.4')
+  scene=page.get_by_label('Interaktive 3D-Raumszene');await page.locator('[data-scene-ready=true]').wait_for(timeout=30000)
+  await scene.screenshot(path=str(OUT/'walls-2_4.png'))
+  await page.get_by_label('Höhe in Metern',exact=True).fill('5')
+  await page.wait_for_timeout(400);await scene.screenshot(path=str(OUT/'walls-5.png'))
+  assert (OUT/'walls-2_4.png').read_bytes()!=(OUT/'walls-5.png').read_bytes()
+  table=page.locator('[data-object=table]');before=float(await table.get_attribute('data-x'));await table.focus();await page.keyboard.press('ArrowRight');assert float(await table.get_attribute('data-x'))>before
+  await page.get_by_role('button',name='Aktuellen Stand als Variante sichern').click()
+  await page.get_by_role('button',name='Vorauswahl übernehmen').click()
+  # Real public inference with anonymous synthetic geometry, before contact.
+  await page.get_by_role('button',name='Mit KI bewerten').click()
+  await page.get_by_role('button',name='KI-Vorschlag übernehmen').wait_for(timeout=120000)
+  assert await page.get_by_label('Firma *',exact=True).count()==0
+  await page.get_by_role('heading',name='Hardware und Systemtechnik',exact=True).scroll_into_view_if_needed();await page.screenshot(path=str(OUT/'anonymous-ai.png'))
+  await page.get_by_role('button',name='JSON exportieren',exact=True).click()
+  modal=page.get_by_role('dialog');await modal.wait_for()
+  await modal.get_by_role('button',name='Kontaktdaten bestätigen und exportieren').click()
+  assert await modal.get_by_label('Firma *',exact=True).get_attribute('aria-invalid')=='true'
+  assert not any('"action":"save"' in r for r in api)
+  for label,value in [('Firma *','Test GmbH'),('Ansprechpartner *','Test Person'),('E-Mail *','test@example.invalid'),('Standort / Ort *','Testort')]:await modal.get_by_label(label,exact=True).fill(value)
+  await modal.screenshot(path=str(OUT/'export-contact.png'))
+  async with page.expect_download() as download:await modal.get_by_role('button',name='Kontaktdaten bestätigen und exportieren').click()
+  await (await download.value).save_as(OUT/'plan.json')
+  saved=json.loads((OUT/'plan.json').read_text());assert saved['plan']['height']==5 and saved['plan']['width']==8.5 and len(saved['variants'])==1
+  assert 'test@example.invalid' not in json.dumps(saved)
+  async with page.expect_download() as download:await page.get_by_role('button',name='DXF exportieren',exact=True).click()
+  await (await download.value).save_as(OUT/'plan.dxf')
+  await page.evaluate('window.print=()=>{}');await page.get_by_role('button',name='PDF-Bericht',exact=True).click();await page.locator('.planner-report-wrap').wait_for(state='attached')
+  await page.emulate_media(media='print');await page.pdf(path=str(OUT/'report.pdf'),format='A4')
+  assert not any('test@example.invalid' in r for r in api)
+  assert not errors,errors
+  print('PASS: editable before contact; wall-height visuals; variants; real anonymous Cloud AI; contact only at export; local JSON/DXF/PDF; no contact transmission; no runtime errors')
+  await browser.close()
+asyncio.run(main())

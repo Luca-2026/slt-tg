@@ -7,6 +7,7 @@ import { assessSeats, chairRotationY, generateSeats, tableDimensions } from "./p
 import { Button } from "@/components/ui/button";
 import { roomOutline, roomRayEnd, roomContains, interiorPoint } from "./room-geometry";
 import { cameraPreview, displayMount, dragLook } from "./camera-preview";
+import { roomWalls } from "./wall-geometry";
 import { RotateCcw, Video, Users, Box } from "lucide-react";
 import type { Point, RoomPlan } from "./planner-types";
 
@@ -187,6 +188,15 @@ function CameraRig({ plan, view }: { plan: RoomPlan; view: "overview" | "camera"
   }, [camera, width, length, cameraHeight, cameraId, cameraX, cameraY, view]);
 
   useEffect(() => {
+    if(view!=="overview")return;
+    const perspective=camera as THREE.PerspectiveCamera;
+    const extent=Math.max(plan.width,plan.length,plan.height*1.6);
+    perspective.position.set(extent*.95,extent*1.1,extent*1.1);
+    perspective.lookAt(0,plan.height*.3,0);
+    perspective.updateProjectionMatrix();
+  },[camera,plan.height,plan.width,plan.length,view]);
+
+  useEffect(() => {
     const perspective = camera as THREE.PerspectiveCamera;
     perspective.aspect = size.width / Math.max(1, size.height);
     perspective.updateProjectionMatrix();
@@ -258,7 +268,7 @@ function SceneContent({ plan, readOnly, onChange, view, onReady }: SceneProps & 
         <Lightformer intensity={0.8} position={[-5, 2, -1]} rotation-y={Math.PI / 2} scale={[12, 2, 1]} />
       </Environment>
       <Floor plan={plan} />
-      {roomOutline(plan).map((p,i,polygon)=>{const q=polygon[(i+1)%polygon.length]; const wallHeight=view==="overview" ? Math.min(.45,plan.height) : plan.height; return <mesh key={i} position={[(p.x+q.x)/2-plan.width/2,wallHeight/2,(p.y+q.y)/2-plan.length/2]} rotation-y={-Math.atan2(q.y-p.y,q.x-p.x)} receiveShadow><boxGeometry args={[Math.hypot(q.x-p.x,q.y-p.y),wallHeight,.1]}/><meshStandardMaterial color={tokenColor("card")} roughness={.92}/></mesh>;})}
+      {roomWalls(plan).map((wall,i)=><mesh key={i} position={wall.position} rotation-y={wall.rotation} receiveShadow userData={{label:"Raumwand",height:plan.height}}><boxGeometry args={wall.size}/><meshStandardMaterial color={tokenColor("card")} roughness={.92} transparent={view==="overview"} opacity={view==="overview" ? .25 : 1} depthWrite={view!=="overview"}/></mesh>)}
       <mesh position={[plan.camera.x - plan.width / 2, display.centerHeight, -plan.length / 2 + 0.09]} castShadow>
         <boxGeometry args={[plan.displaySize * 0.022, display.height, 0.07]} />
         <meshStandardMaterial color={tokenColor("foreground")} metalness={0.25} roughness={0.3} />
@@ -328,7 +338,7 @@ export function RoomScene3D(props: SceneProps) {
           </Canvas>
         </div>
       </div>
-      <div className="flex flex-wrap justify-between gap-2 border-t bg-background px-4 py-3 text-xs text-muted-foreground"><span>{props.plan.width.toFixed(1)} × {props.plan.length.toFixed(1)} × {props.plan.height.toFixed(1)} m · {props.plan.seatCount} Plätze</span><span>{view === "camera" ? `${device.model} · ${device.horizontalFov}° H / ${device.verticalFov}° V` : props.readOnly ? "Demo · schreibgeschützt" : "Eigene Planung"}</span></div>
+      <div className="flex flex-wrap justify-between gap-2 border-t bg-background px-4 py-3 text-xs text-muted-foreground"><span>{props.plan.width.toFixed(1)} × {props.plan.length.toFixed(1)} × {props.plan.height.toFixed(1)} m · {props.plan.seatCount} Plätze</span><span>{view === "camera" ? `${device.model} · ${device.horizontalFov}° H / ${device.verticalFov}° V` : props.readOnly ? "Importvorschau" : "Raumplanung"}</span></div>
     </section>
   );
 }

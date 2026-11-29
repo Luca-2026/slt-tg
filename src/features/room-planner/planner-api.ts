@@ -1,5 +1,7 @@
 import type { PlannerCapabilities, PlannerContact, PlannerSession, PlannerVariant, RoomPlan } from "./planner-types";
 import { recommendationModelKey, validateAiAdvice } from "./planner-recommendations";
+import { supabase } from "@/integrations/supabase/client";
+import { saveLocalTestPlan } from "./local-test-plan";
 import { z } from "zod";
 
 const API_URL = "/api/room-planner.php";
@@ -101,4 +103,16 @@ export async function updateReviewStatus(token: string, csrf: string, id: string
     body: JSON.stringify({ action: "review-status", id, status }),
   });
   return parseResponse(response);
+}
+
+export async function requestOpenPlannerAdvice(plan:RoomPlan,csrf:string|null) {
+  const snapshot=saveLocalTestPlan(window.localStorage,plan,[]);
+  const { name: _privateName, ...geometry }=snapshot.plan;
+  if(csrf){
+    const body=await post({action:"recommend-open",plan:{...geometry,name:"Raumplanung"}},csrf);
+    return validateAiAdvice(body.advice,plan);
+  }
+  const {data,error}=await supabase.functions.invoke("room-planner-advice",{body:{geometry}});
+  if(error || data?.success!==true) throw new Error("Die KI-Bewertung ist momentan nicht verfügbar. Ihre Planung bleibt erhalten.");
+  return validateAiAdvice(data.advice,plan);
 }

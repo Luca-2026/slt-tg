@@ -8,20 +8,20 @@ vi.mock("@/features/room-planner/planner-api", () => ({createPlannerSession:vi.f
 beforeEach(()=>{vi.clearAllMocks();localStorage.clear();});
 describe("explicit local preview planning",()=>{
  it("requires all four contact fields even when no PHP session exists, and never sends them",()=>{
-  const onLocal=vi.fn(),onServer=vi.fn();render(<ContactGate plan={DEFAULT_PLAN} csrf={null} capabilities={null} onUnlocked={onServer} onLocalTest={onLocal}/>);
-  fireEvent.click(screen.getByRole('button',{name:'Kontakt prüfen und lokal testen'}));expect(onLocal).not.toHaveBeenCalled();
+  const onLocal=vi.fn(),onServer=vi.fn();render(<ContactGate plan={DEFAULT_PLAN} csrf={null} capabilities={null} onUnlocked={onServer} exportOnly onLocalTest={onLocal}/>);
+  fireEvent.click(screen.getByRole('button',{name:'Kontaktdaten bestätigen und exportieren'}));expect(onLocal).not.toHaveBeenCalled();
   for(const [label,value] of [['Firma *','Test GmbH'],['Ansprechpartner *','Test Person'],['E-Mail *','test@example.invalid']])fireEvent.change(screen.getByLabelText(label),{target:{value}});
-  fireEvent.click(screen.getByRole('button',{name:'Kontakt prüfen und lokal testen'}));expect(onLocal).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button',{name:'Kontaktdaten bestätigen und exportieren'}));expect(onLocal).not.toHaveBeenCalled();
   fireEvent.change(screen.getByLabelText('Standort / Ort *'),{target:{value:'Testort'}});
-  fireEvent.click(screen.getByRole('button',{name:'Kontakt prüfen und lokal testen'}));
+  fireEvent.click(screen.getByRole('button',{name:'Kontaktdaten bestätigen und exportieren'}));
   expect(onLocal).toHaveBeenCalledWith({company:'Test GmbH',contactName:'Test Person',email:'test@example.invalid',location:'Testort'});
   expect(createPlannerSession).not.toHaveBeenCalled();expect(onServer).not.toHaveBeenCalled();
  });
  it("does not unlock or send on a failed local write",()=>{
   const unlocked=vi.fn();const onLocal=()=>{saveLocalTestPlan({setItem(){throw new Error('blocked');},getItem(){return null;}},DEFAULT_PLAN,[]);unlocked();};
-  render(<ContactGate plan={DEFAULT_PLAN} csrf={null} capabilities={null} onUnlocked={vi.fn()} onLocalTest={onLocal}/>);
+  render(<ContactGate plan={DEFAULT_PLAN} csrf={null} capabilities={null} onUnlocked={vi.fn()} exportOnly onLocalTest={onLocal}/>);
   for(const [label,value] of [['Firma *','Test GmbH'],['Ansprechpartner *','Test Person'],['E-Mail *','test@example.invalid'],['Standort / Ort *','Testort']])fireEvent.change(screen.getByLabelText(label),{target:{value}});
-  fireEvent.click(screen.getByRole('button',{name:'Kontakt prüfen und lokal testen'}));expect(unlocked).not.toHaveBeenCalled();expect(createPlannerSession).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button',{name:'Kontaktdaten bestätigen und exportieren'}));expect(unlocked).not.toHaveBeenCalled();expect(createPlannerSession).not.toHaveBeenCalled();
  });
  it("stores and reads back actual geometry and variants, excluding contact and private background",()=>{
   const plan=Object.assign({},structuredClone(DEFAULT_PLAN),{width:8,contact:{email:'private@example.invalid'},background:'data:image/png;base64,private'});

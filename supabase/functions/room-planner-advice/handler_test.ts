@@ -21,3 +21,8 @@ Deno.test("rejects unsigned/expired requests and private or invalid geometry bef
     assert((await handleRequest(duplicate)).status === 409, "nonce replay accepted");
   } finally { if (original) Deno.env.set("SLT_PLANNER_AI_PROXY_SECRET", original); else Deno.env.delete("SLT_PLANNER_AI_PROXY_SECRET"); }
 });
+Deno.test("public preview rejects private fields and unrelated browser origins without inference",async()=>{
+ const body=JSON.stringify({geometry:{company:"private",dataUrl:"data:image/private"}});
+ assert((await handleRequest(new Request("https://example.invalid",{method:"POST",headers:{Origin:"http://localhost:8080"},body}))).status===422,"public PII accepted");
+ assert((await handleRequest(new Request("https://example.invalid",{method:"POST",headers:{Origin:"https://unrelated.example"},body}))).status===403,"unrelated origin accepted");
+});

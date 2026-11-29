@@ -85,6 +85,11 @@ for (const extension of ["json", "sqlite"]) {
     assert.equal(readdirSync(directory).some((name) => name.startsWith("planner-health-")), false, "Health probes must be cleaned up");
     const auth = { cookie: session.cookie, csrf: session.payload.csrf };
 
+    await request(server.url,{action:"report",format:"json"},{...auth,expected:403});
+    await request(server.url,{action:"recommend-open",plan:validPlan},{...auth,csrf:"wrong",expected:403});
+    await request(server.url,{action:"recommend-open",plan:validPlan},{...auth,expected:503});
+    const beforeContact=await request(server.url,{action:"review"},{...auth,token:reviewToken});
+    assert.equal(beforeContact.payload.entries.length,0,"Anonymous planning/advice must not create customer records");
     await request(server.url, { action: "save", contact: syntheticContact, plan: validPlan, variants: [] }, { ...auth, csrf: "wrong", expected: 403 });
     const invalid = await request(server.url, { action: "save", contact: { company: " ", contactName: "", email: "bad", location: "" }, plan: validPlan, variants: [] }, { ...auth, expected: 422 });
     assert.deepEqual(Object.keys(invalid.payload.fields).sort(), ["company", "contactName", "email", "location"]);
