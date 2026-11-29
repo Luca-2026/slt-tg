@@ -103,7 +103,7 @@ export function FloorPlanImport({ plan, onPlanChange, onCalibration }: Props) {
   }
 
   return (
-    <section className="rounded-xl border bg-card p-5 shadow-card" aria-labelledby="floorplan-title">
+    <section className="border-t py-6" aria-labelledby="floorplan-title">
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Lokal · kein Datei-Upload</p><h2 id="floorplan-title" className="text-xl">PDF- oder Bildgrundriss kalibrieren</h2>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Die erste PDF-Seite oder das Bild wird ausschließlich im Browser gerendert. Zwei bekannte Punkte markieren, deren reale Distanz eintragen und kalibrieren. Grundrissdaten werden weder gespeichert noch übertragen.</p>
       <label className="mt-4 flex min-h-14 cursor-pointer items-center justify-center rounded-lg border border-dashed border-primary/40 bg-secondary/40 px-4 py-3 text-center text-sm font-semibold text-secondary-foreground">{busy ? "Grundriss wird lokal gelesen …" : "PDF oder Bild auswählen"}<input type="file" accept="application/pdf,image/png,image/jpeg,image/webp" className="sr-only" disabled={busy} onChange={(event) => { void loadFile(event.target.files?.[0]); event.target.value = ""; }} /></label>

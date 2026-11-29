@@ -31,7 +31,7 @@ export function HardwareAdvisor({ plan, session, variants, onChange }: { plan: R
 
   return <section className="border-y border-primary/20 py-6" aria-labelledby="hardware-advisor-title">
     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-      <div><p className="text-xs font-semibold uppercase text-primary">Raumbezogene Systemempfehlung</p><h2 id="hardware-advisor-title" className="mt-1 flex items-center gap-2 text-xl"><BrainCircuit className="h-5 w-5 text-primary" />Hardware und Systemtechnik</h2></div>
+      <h2 id="hardware-advisor-title" className="text-lg">Hardware und Systemtechnik</h2>
       <Button disabled={!session || !session.capabilities.aiEnabled || busy} onClick={analyze}>{busy ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : <BrainCircuit />}{busy ? "KI prüft Raummodell …" : "Mit KI bewerten"}</Button>
     </div>
     <p className="mt-3 text-sm text-muted-foreground">{!session ? "Demo-Vorauswahl. Eigene Empfehlungen nach bestätigtem Kontakt." : !session.capabilities.aiEnabled ? "Geometrische Vorauswahl aktiv. Die Cloud-KI-Verbindung ist noch nicht eingerichtet." : "Die KI bewertet das gespeicherte Raummodell. Ihre private Grundrissdatei und Kontaktdaten bleiben außen vor."}</p>

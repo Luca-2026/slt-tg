@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { createPlannerSession, PlannerApiError } from "./planner-api";
 import type { PlannerCapabilities, PlannerContact, PlannerSession, RoomPlan } from "./planner-types";
 import { validateContact, type ContactErrors } from "./planner-validation";
+import { Button } from "@/components/ui/button";
 
 const EMPTY_CONTACT: PlannerContact = { company: "", contactName: "", email: "", location: "" };
 
@@ -57,8 +58,7 @@ export function ContactGate({ plan, csrf, capabilities, onUnlocked }: Props) {
   ];
 
   return (
-    <section id="planung-freischalten" className="scroll-mt-24 rounded-xl border border-primary/20 bg-secondary/45 p-5 shadow-card sm:p-6" aria-labelledby="contact-gate-title">
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Eigene Planung · bestätigte Speicherung</p>
+    <section id="planung-freischalten" className="scroll-mt-24 border-y py-6" aria-labelledby="contact-gate-title">
       <h2 id="contact-gate-title" className="mt-1 text-2xl">Planung und Export freischalten</h2>
       <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">Die öffentliche Demo bleibt ohne Kontaktangaben vollständig sichtbar, aber schreibgeschützt. Für eine eigene Planung sind Firma, Ansprechpartner, E-Mail und Ort erforderlich. Die Freischaltung erfolgt erst, wenn der Server den Datensatz tatsächlich angenommen hat. Es wird keine E-Mail versendet.</p>
       <form onSubmit={submit} noValidate className="mt-5 grid gap-4">
@@ -67,7 +67,7 @@ export function ContactGate({ plan, csrf, capabilities, onUnlocked }: Props) {
         </div>
         <label className="absolute left-[-10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" name="website" value={website} onChange={(event) => setWebsite(event.target.value)} /></label>
         {message && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{message}</p>}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center"><button type="submit" disabled={busy || !capabilities?.persistence} className="rounded-md bg-accent px-5 py-3 text-sm font-bold text-accent-foreground disabled:cursor-not-allowed disabled:opacity-50">{busy ? "Serverspeicherung wird geprüft …" : "Kontakt prüfen und eigene Planung anlegen"}</button><span className="text-xs text-muted-foreground">{capabilities?.persistence ? "PHP-Persistenz erreichbar · keine Cloud erforderlich" : "Speicher noch nicht erreichbar"}</span></div>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center"><Button type="submit" disabled={busy || !capabilities?.persistence} className="self-start rounded-sm">{busy ? "Planung wird angelegt …" : "Kontakt prüfen und eigene Planung anlegen"}</Button><span className="text-xs text-muted-foreground">{capabilities?.persistence ? "Eigene Planung verfügbar" : "Eigene Planung derzeit nicht verfügbar"}</span></div>
       </form>
     </section>
   );

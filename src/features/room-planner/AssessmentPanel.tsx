@@ -14,12 +14,12 @@ export function AssessmentPanel({ plan }: { plan: RoomPlan }) {
   const micCount = assessments.filter((assessment) => assessment.microphone === true).length;
   const speakerCount = assessments.filter((assessment) => assessment.speakerNominal === true).length;
   return (
-    <section className="rounded-xl border bg-card p-5 shadow-card" aria-labelledby="assessment-title">
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Geometrische Vorprüfung</p><h2 id="assessment-title" className="text-xl">Sitzplätze fachlich getrennt bewerten</h2>
-      <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-        <div className="rounded-lg bg-secondary/60 p-3"><strong className="block text-2xl text-secondary-foreground">{cameraCount}/{assessments.length}</strong><span className="text-xs">Kamerasicht</span></div>
-        <div className="rounded-lg bg-secondary/60 p-3"><strong className="block text-2xl text-secondary-foreground">{plan.microphoneId === "shure-mxa920" ? `${micCount}/${assessments.length}` : "–"}</strong><span className="text-xs">MXA920-Fläche</span></div>
-        <div className="rounded-lg bg-secondary/60 p-3"><strong className="block text-2xl text-secondary-foreground">{plan.speakerId === "yamaha-vxc4" ? `${speakerCount}/${assessments.length}` : "–"}</strong><span className="text-xs">VXC4 nominell</span></div>
+    <section className="border-t py-6" aria-labelledby="assessment-title">
+      <h2 id="assessment-title" className="text-lg">Sitzplätze fachlich getrennt bewerten</h2>
+      <div className="mt-4 grid grid-cols-3 divide-x border-y py-4 text-center">
+        <div className="px-2"><strong className="block text-xl text-primary">{cameraCount}/{assessments.length}</strong><span className="text-xs">Kamerasicht</span></div>
+        <div className="px-2"><strong className="block text-xl text-primary">{plan.microphoneId === "shure-mxa920" ? `${micCount}/${assessments.length}` : "–"}</strong><span className="text-xs">MXA920-Fläche</span></div>
+        <div className="px-2"><strong className="block text-xl text-primary">{plan.speakerId === "yamaha-vxc4" ? `${speakerCount}/${assessments.length}` : "–"}</strong><span className="text-xs">VXC4 nominell</span></div>
       </div>
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="seat-assessment-list" className="mt-4 w-full rounded-md border border-primary px-4 py-2 text-sm font-semibold text-primary">{open ? "Sitzplatzdetails ausblenden" : "Sitzplatzdetails anzeigen"}</button>
       <div id="seat-assessment-list" hidden={!open} className="mt-4 overflow-x-auto"><table className="w-full min-w-[520px] border-collapse text-left text-xs"><thead><tr className="border-b"><th className="py-2">Platz</th><th>Kamera H+V</th><th>Mikrofon</th><th>Lautsprecher nominal</th><th>Distanz</th></tr></thead><tbody>{assessments.map((assessment) => <tr key={assessment.seat.id} className="border-b last:border-0"><th className="py-2">{assessment.seat.label}</th><td className={assessment.camera ? "text-primary" : "font-semibold text-accent"}>{assessment.camera ? "Im Winkel" : "Prüfen"}</td><td>{assessment.microphone === null ? "Nicht modelliert" : assessment.microphone ? "In Standardfläche" : "Außerhalb"}</td><td>{assessment.speakerNominal === null ? "Nicht modelliert" : assessment.speakerNominal ? "Im Nominalkreis" : "Außerhalb"}</td><td>{assessment.distanceToCamera.toFixed(2).replace(".", ",")} m</td></tr>)}</tbody></table></div>

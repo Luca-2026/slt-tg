@@ -70,10 +70,10 @@ export function Plan2D({ plan, readOnly, onChange, background }: Props) {
   const coveragePath = `M ${plan.camera.x} ${plan.camera.y} L ${plan.camera.x + Math.sin(leftAngle) * rayLength} ${plan.camera.y + Math.cos(leftAngle) * rayLength} L ${plan.camera.x + Math.sin(rightAngle) * rayLength} ${plan.camera.y + Math.cos(rightAngle) * rayLength} Z`;
 
   return (
-    <section className="rounded-xl border bg-card p-4 shadow-card" aria-labelledby="plan-2d-title">
+    <section className="min-w-0 border-t pt-6" aria-labelledby="plan-2d-title">
       <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">2D · Geräte unabhängig bewertet</p><h2 id="plan-2d-title" className="text-xl">Grundriss und Sitzplatzprüfung</h2></div>
-        <p className="text-xs text-muted-foreground">{readOnly ? "Demo: Ansicht schreibgeschützt" : "Objekte ziehen oder fokussieren und Pfeiltasten nutzen"}</p>
+        <h2 id="plan-2d-title" className="text-lg">Grundriss und Sitzplatzprüfung</h2>
+        <p className="text-xs text-muted-foreground">2D · Meter</p>
       </div>
       <svg ref={svgRef} viewBox={`-0.65 -0.65 ${plan.width + 1.3} ${plan.length + 1.3}`} className="max-h-[680px] min-h-[360px] w-full touch-none rounded-lg bg-background" role="img" aria-label="Maßstäblicher 2D-Grundriss mit Kamera-, Mikrofon- und Lautsprecherbereichen" onPointerMove={(event) => {
         const object = activeRef.current;

@@ -1,6 +1,7 @@
 # Roadmap: SEO-Metadaten & Regionalseiten (08.11.2026)
 
 ## Konferenzraumplaner (29.11.2026)
+- [ ] Design nach NiQUiS-Referenz als ruhige SLT-Arbeitsoberfläche straffen; Gerätekamera ohne Eigenverdeckung und mit konsistentem Sichtmodell prüfen.
 - [x] Stuhlausrichtung in 3D und 2D korrigiert; CI-Blau #00507D im Browser bestätigt.
 - [x] Katalogbasierte Vorauswahl und echte GPT-6.1-Terra-Empfehlung über Lovable Cloud ergänzt; Kontaktbarriere, gespeicherter Modellstand und explizite Geräteübernahme getestet, private Hintergrunddateien bleiben lokal.
 - [x] 159 Vitest-Tests, Cloud-Sicherheitstest, PHP JSON/SQLite sowie Desktop-/Mobil-E2E bestanden; echter Cloud-KI-Lauf mit synthetischem Modell bestätigt. Nachweis docs/room-planner-ai-abnahme.md.

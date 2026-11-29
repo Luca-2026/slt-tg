@@ -5,6 +5,8 @@ import * as THREE from "three";
 import { getCamera, MXA920 } from "./device-catalog";
 import { assessSeats, chairRotationY, generateSeats, tableDimensions } from "./planner-engine";
 import { Button } from "@/components/ui/button";
+import { cameraPreview } from "./camera-preview";
+import { RotateCcw, Video, Users, Box } from "lucide-react";
 import type { Point, RoomPlan } from "./planner-types";
 
 type SceneProps = {
@@ -105,7 +107,7 @@ function Floor({ plan }: { plan: RoomPlan }) {
 }
 
 function Chair({ x, z, angle, review }: { x: number; z: number; angle: number; review: boolean }) {
-  const color = tokenColor(review ? "accent" : "primary");
+  const color = tokenColor(review ? "accent" : "planner-upholstery");
   return (
     <group position={[x, 0, z]} rotation-y={chairRotationY({ angle })}>
       <RoundedBox args={[0.48, 0.09, 0.48]} radius={0.06} position-y={0.46} castShadow>
@@ -160,9 +162,10 @@ function CameraRig({ plan, view }: { plan: RoomPlan; view: "overview" | "camera"
   useEffect(() => {
     const perspective = camera as THREE.PerspectiveCamera;
     if (view === "camera") {
-      perspective.position.set(plan.camera.x - plan.width / 2, plan.cameraHeight, plan.camera.y - plan.length / 2);
-      perspective.lookAt(plan.table.x - plan.width / 2, 1, plan.table.y - plan.length / 2);
-      perspective.fov = getCamera(plan.cameraId).verticalFov;
+      const preview = cameraPreview(plan);
+      perspective.position.set(...preview.position);
+      perspective.lookAt(...preview.target);
+      perspective.fov = preview.verticalFov;
     } else if (view === "participant") {
       perspective.position.set(0, 1.25, plan.length / 2 - 1.1);
       perspective.lookAt(0, 1.25, -plan.length / 2);
@@ -231,10 +234,10 @@ function SceneContent({ plan, readOnly, onChange, view, onReady }: SceneProps & 
       {seats.map((seat, index) => (
         <Chair key={seat.id} x={seat.position.x - plan.width / 2} z={seat.position.y - plan.length / 2} angle={seat.angle} review={assessments[index].result === "pruefen"} />
       ))}
-      <Draggable onDragging={setDragging} point={plan.camera} height={plan.cameraHeight} plan={plan} readOnly={readOnly} label="Kamera" onMove={(camera) => onChange({ ...plan, camera })}>
+      {view !== "camera" && <Draggable onDragging={setDragging} point={plan.camera} height={plan.cameraHeight} plan={plan} readOnly={readOnly} label="Kamera" onMove={(camera) => onChange({ ...plan, camera })}>
         <RoundedBox args={[0.62, 0.13, 0.15]} radius={0.04} castShadow><meshStandardMaterial color={tokenColor("foreground")} metalness={0.35} roughness={0.35} /></RoundedBox>
         <mesh position-z={0.09} rotation-x={Math.PI / 2}><cylinderGeometry args={[0.045, 0.045, 0.035, 20]} /><meshStandardMaterial color={tokenColor("accent")} metalness={0.3} /></mesh>
-      </Draggable>
+      </Draggable>}
       {plan.microphoneId === "shure-mxa920" && (
         <Draggable onDragging={setDragging} point={plan.microphone} height={plan.height - 0.12} plan={plan} readOnly={readOnly} label="Deckenmikrofon" onMove={(microphone) => onChange({ ...plan, microphone })}>
           <RoundedBox args={[0.58, 0.06, 0.58]} radius={0.04} castShadow><meshStandardMaterial color={tokenColor("card")} roughness={0.65} /></RoundedBox>
@@ -248,10 +251,10 @@ function SceneContent({ plan, readOnly, onChange, view, onReady }: SceneProps & 
           <mesh rotation-x={Math.PI / 2}><cylinderGeometry args={[0.16, 0.13, 0.1, 24]} /><meshStandardMaterial color={tokenColor("card")} roughness={0.7} /></mesh>
         </Draggable>
       ))}
-      <CameraCoverage plan={plan} />
-      <MicrophoneCoverage plan={plan} />
+      {view === "overview" && <CameraCoverage plan={plan} />}
+      {view === "overview" && <MicrophoneCoverage plan={plan} />}
       <ContactShadows position-y={0.015} opacity={0.26} scale={Math.max(plan.width, plan.length) * 1.4} blur={2.6} far={5} />
-      <OrbitControls key={view} enabled={view === "overview" && !dragging} makeDefault enableDamping dampingFactor={0.08} maxPolarAngle={Math.PI / 2.05} minDistance={3} maxDistance={35} />
+      {view === "overview" && <OrbitControls enabled={!dragging} makeDefault enableDamping dampingFactor={0.08} maxPolarAngle={Math.PI / 2.05} minDistance={3} maxDistance={35} />}
     </>
   );
 }
@@ -259,23 +262,28 @@ function SceneContent({ plan, readOnly, onChange, view, onReady }: SceneProps & 
 export function RoomScene3D(props: SceneProps) {
   const [view, setView] = useState<"overview" | "camera" | "participant">("overview");
   const [ready, setReady] = useState(false);
+  const [reset, setReset] = useState(0);
+  const device = getCamera(props.plan.cameraId);
   return (
-    <section className="overflow-hidden rounded-lg border border-primary/15 bg-primary text-primary-foreground shadow-card" aria-label="Interaktive 3D-Raumszene">
-      <div className="flex flex-col gap-3 border-b border-hero-foreground/15 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-        <div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Maßstab 1:1 · Meter</p><h2 className="text-lg">Perspektivische Raumvorschau</h2></div>
+    <section className="planner-scene min-w-0 overflow-hidden bg-muted text-foreground" aria-label="Interaktive 3D-Raumszene">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-background px-4 py-3">
+        <h2 className="text-sm font-semibold">Raumansicht</h2>
         <div className="flex flex-wrap gap-1" aria-label="Kameravorschau">
-          {([["overview", "Übersicht"], ["camera", "Gerätekamera"], ["participant", "Teilnehmer"]] as const).map(([id, label]) => (
-            <Button key={id} type="button" variant="ghost" size="sm" aria-pressed={view === id} onClick={() => setView(id)} className="border border-primary-foreground/20 text-xs text-primary-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground">{label}</Button>
+          {([["overview", "Übersicht", Box], ["camera", "Gerätekamera", Video], ["participant", "Teilnehmer", Users]] as const).map(([id, label, Icon]) => (
+            <Button key={id} type="button" variant="ghost" size="sm" aria-pressed={view === id} onClick={() => setView(id)} className="h-8 rounded-sm text-xs aria-pressed:bg-primary aria-pressed:text-primary-foreground"><Icon className="h-3.5 w-3.5" />{label}</Button>
           ))}
+          <Button type="button" variant="ghost" size="icon" className="h-8 w-8 rounded-sm" title="Ansicht zurücksetzen" aria-label="Ansicht zurücksetzen" onClick={() => { setView("overview"); setReset((value) => value + 1); }}><RotateCcw className="h-4 w-4" /></Button>
         </div>
       </div>
-      <div className="relative aspect-[4/3] min-h-[320px] w-full sm:aspect-video" data-scene-ready={ready ? "true" : undefined}>
-        {!ready && <div className="absolute inset-0 z-10 grid place-items-center bg-hero text-sm text-hero-foreground/70">3D-Raummodell wird lokal aufgebaut …</div>}
-        <Canvas shadows dpr={[1, 1.5]} camera={{ position: [8, 8, 9], fov: 43, near: 0.05, far: 150 }} gl={{ antialias: true, powerPreference: "high-performance" }}>
-          <SceneContent {...props} view={view} onReady={() => setReady(true)} />
-        </Canvas>
+      <div className="planner-viewport relative grid w-full items-center" data-scene-ready={ready ? "true" : undefined} data-camera-view={view}>
+        {!ready && <div className="absolute inset-0 z-10 grid place-items-center bg-muted text-sm text-muted-foreground">Raumansicht wird geladen …</div>}
+        <div className={view === "camera" ? "relative max-h-full w-full" : "absolute inset-0"} style={view === "camera" ? { aspectRatio: cameraPreview(props.plan).aspect } : undefined}>
+          <Canvas shadows dpr={[1, 1.5]} camera={{ position: [8, 8, 9], fov: 43, near: 0.05, far: 150 }} gl={{ antialias: true, powerPreference: "high-performance" }}>
+            <SceneContent key={reset} {...props} view={view} onReady={() => setReady(true)} />
+          </Canvas>
+        </div>
       </div>
-      <p className="px-4 py-3 text-xs leading-relaxed text-hero-foreground/75">Übersicht drehen und zoomen; Tisch, Kamera, MXA920 und VXC4 nach Freischaltung direkt ziehen. Die Gerätekamera bildet den vertikalen Öffnungswinkel ab; die exakte horizontale Sitzplatzprüfung erfolgt im 2D-Modell.</p>
+      <div className="flex flex-wrap justify-between gap-2 border-t bg-background px-4 py-3 text-xs text-muted-foreground"><span>{props.plan.width.toFixed(1)} × {props.plan.length.toFixed(1)} × {props.plan.height.toFixed(1)} m · {props.plan.seatCount} Plätze</span><span>{view === "camera" ? `${device.model} · ${device.horizontalFov}° H / ${device.verticalFov}° V` : props.readOnly ? "Demo · schreibgeschützt" : "Eigene Planung"}</span></div>
     </section>
   );
 }

@@ -23,8 +23,8 @@ export function PlannerControls({ plan, readOnly, onChange }: Props) {
   }
 
   return (
-    <section className="rounded-xl border bg-card p-5 shadow-card" aria-labelledby="parameter-title">
-      <div className="mb-5 flex items-start justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Parametrische Planung</p><h2 id="parameter-title" className="text-xl">Raum und Technik</h2></div><span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">{readOnly ? "Demo" : "Bearbeitbar"}</span></div>
+    <section className="planner-controls min-w-0 bg-background p-4" aria-labelledby="parameter-title">
+      <div className="mb-4 flex items-center justify-between gap-2 border-b pb-3"><h2 id="parameter-title" className="text-sm font-semibold">Raum und Technik</h2><span className="text-xs text-muted-foreground">{readOnly ? "Demo" : "Bearbeitbar"}</span></div>
       <fieldset disabled={readOnly} className="grid gap-4 disabled:opacity-70">
         <label className="grid gap-2 text-sm font-semibold">Projektbezeichnung<input value={plan.name} maxLength={100} onChange={(event) => onChange({ ...plan, name: event.target.value })} className="rounded-md border bg-background px-3 py-2 font-normal" /></label>
         <div className="grid grid-cols-3 gap-3">
