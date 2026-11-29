@@ -26,6 +26,7 @@
 - CV storage keys use random UUIDs and MIME-derived extensions, never applicant or original file names, to support Unicode names without exposing them in object keys.
 - Confirmed Google profile URLs live in the physical-location profile catalogue and are assigned only to their matching LocalBusiness to avoid cross-location identity claims.
 - Project requests share step/final Zod validation and require explicit successful email-function acceptance; this keeps keyboard navigation and error responses from bypassing required inputs or showing false success.
+- Keep callback intent in additionalInfo and require its phone; namespace radio IDs so independent controls cannot share labels.
 - Homepage positioning uses one visible H1 and a single static subordinate slogan; prioritize the actual hero image on the homepage instead of preloading a different image across every route.
 - Marquee copies are aria-hidden and removed from tab order; original links remain keyboard-accessible with motion stopped on focus to prevent duplicated or moving navigation.
 - Regional navigation derives hub and same-city links from the existing route catalogue inside main, not the global footer, to make every regional route reachable without changing editorial data.

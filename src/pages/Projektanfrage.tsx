@@ -98,7 +98,7 @@ const Projektanfrage = () => {
 
   useEffect(() => {
     if (!focusField) return;
-    const input = document.getElementById(focusField === "roomType" ? "boardroom" : focusField);
+    const input = document.getElementById(focusField === "roomType" ? "room-type-boardroom" : focusField);
     input?.focus({ preventScroll: true });
     input?.scrollIntoView({ block: "center", behavior: "instant" });
     setFocusField(null);
@@ -242,7 +242,7 @@ const Projektanfrage = () => {
           platform: platforms.find(p => p.id === formData.platform)?.label || formData.platform,
           existingSetup: formData.existingSetup,
           requirements: formData.requirements.map(r => requirements.find(req => req.id === r)?.label || r),
-          additionalInfo: formData.additionalInfo,
+          additionalInfo: `${formData.additionalInfo}${formData.additionalInfo ? "\n\n" : ""}Rückruf zur Terminvereinbarung: ${formData.callback ? "Ja" : "Nein"}.`,
           attachments,
         },
       });
@@ -448,7 +448,7 @@ const Projektanfrage = () => {
                       {fieldError("email")}
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="phone">Telefon</Label>
+                      <Label htmlFor="phone">{formData.callback ? "Telefon *" : "Telefon"}</Label>
                       <Input
                         id="phone"
                         name="phone"
@@ -456,7 +456,11 @@ const Projektanfrage = () => {
                         placeholder="+49 123 456789"
                         value={formData.phone}
                         onChange={handleChange}
+                        required={formData.callback}
+                        aria-invalid={Boolean(errors.phone)}
+                        aria-describedby={errors.phone ? "phone-error" : undefined}
                       />
+                      {fieldError("phone")}
                     </div>
                   </div>
                 </CardContent>
@@ -476,6 +480,7 @@ const Projektanfrage = () => {
                   <div className="space-y-3">
                     <Label id="roomType-label">Raumtyp *</Label>
                     <RadioGroup
+                      name="roomType"
                       aria-labelledby="roomType-label"
                       aria-required="true"
                       aria-invalid={Boolean(errors.roomType)}
@@ -486,8 +491,8 @@ const Projektanfrage = () => {
                     >
                       {roomTypes.map((type) => (
                         <div key={type.id} className="flex items-center space-x-2">
-                          <RadioGroupItem value={type.id} id={type.id} aria-invalid={Boolean(errors.roomType)} aria-describedby={errors.roomType ? "roomType-error" : undefined} />
-                          <Label htmlFor={type.id} className="cursor-pointer font-normal">
+                          <RadioGroupItem value={type.id} id={`room-type-${type.id}`} aria-invalid={Boolean(errors.roomType)} aria-describedby={errors.roomType ? "roomType-error" : undefined} />
+                          <Label htmlFor={`room-type-${type.id}`} className="cursor-pointer font-normal">
                             {type.label}
                           </Label>
                         </div>
@@ -531,16 +536,18 @@ const Projektanfrage = () => {
                   </div>
 
                   <div className="space-y-3">
-                    <Label>UC-Plattform</Label>
+                    <Label id="platform-label">UC-Plattform</Label>
                     <RadioGroup
+                      name="platform"
+                      aria-labelledby="platform-label"
                       value={formData.platform}
                       onValueChange={(value) => handleRadioChange("platform", value)}
                       className="grid sm:grid-cols-2 gap-3"
                     >
                       {platforms.map((platform) => (
                         <div key={platform.id} className="flex items-center space-x-2">
-                          <RadioGroupItem value={platform.id} id={platform.id} />
-                          <Label htmlFor={platform.id} className="cursor-pointer font-normal">
+                          <RadioGroupItem value={platform.id} id={`uc-platform-${platform.id}`} />
+                          <Label htmlFor={`uc-platform-${platform.id}`} className="cursor-pointer font-normal">
                             {platform.label}
                           </Label>
                         </div>
@@ -754,6 +761,7 @@ const Projektanfrage = () => {
                         Ich wünsche einen Rückruf zur Terminvereinbarung.
                       </Label>
                     </div>
+                    {formData.callback && <Button type="button" variant="link" onClick={() => { setCurrentStep(1); setFocusField("phone"); }}>Telefonnummer für den Rückruf angeben</Button>}
                   </div>
                 </CardContent>
               </Card>

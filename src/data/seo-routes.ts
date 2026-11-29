@@ -68,7 +68,7 @@ export const MAIN_ROUTES: SeoRoute[] = [
     title: "Konferenzraum-Ausstattung & AV-Systemhaus NRW | SLT TG",
     description:
       "AV-Systemhaus für Konferenzraum-Ausstattung, Videokonferenz und Digital Signage: Fachplanung, Rollout und Service für Unternehmen in NRW und bundesweit.",
-    h1: "Konferenzraum-Ausstattung & AV-Systemintegration in NRW – SLT Technology Group",
+    h1: "Medientechnik für Konferenzräume und hybride Zusammenarbeit",
     intro: [
       "Wir planen, integrieren und betreiben Konferenz- und Medientechnik für Konzerne, Industrie und großen Mittelstand in Deutschland und Europa.",
       "Standardisierte Rollouts, Vendor-zertifizierte Integration, Managed Services – herstellerneutral und partnerschaftlich.",

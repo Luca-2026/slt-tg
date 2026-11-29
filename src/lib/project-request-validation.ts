@@ -5,12 +5,19 @@ export const PROJECT_ATTACHMENT_LIMIT_BYTES = 25_000_000;
 export const attachmentTotalBytes = (files: ReadonlyArray<{ size: number }>) => files.reduce((total, file) => total + file.size, 0);
 export const attachmentsWithinFormLimit = (files: ReadonlyArray<{ size: number }>) => attachmentTotalBytes(files) <= PROJECT_ATTACHMENT_LIMIT_BYTES;
 
-export const projectContactSchema = z.object({
+const contactFields = z.object({
   company: z.string().trim().min(1, "Bitte geben Sie Ihre Firma an."),
   contactName: z.string().trim().min(1, "Bitte geben Sie einen Ansprechpartner an."),
   email: z.string().trim().min(1, "Bitte geben Sie Ihre E-Mail-Adresse an.")
     .email("Bitte geben Sie eine gültige E-Mail-Adresse an."),
+  phone: z.string().optional(),
+  callback: z.boolean().optional(),
 });
+
+const requireCallbackPhone = (values: { callback?: boolean; phone?: string }, ctx: z.RefinementCtx) => {
+  if (values.callback && !values.phone?.trim()) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["phone"], message: "Bitte geben Sie für den gewünschten Rückruf Ihre Telefonnummer an." });
+};
+export const projectContactSchema = contactFields.superRefine(requireCallbackPhone);
 
 const projectRoomSchema = z.object({
   roomType: z.enum(["boardroom", "konferenz", "schulung", "huddle", "hybrid", "other"], {
@@ -21,11 +28,11 @@ const projectConsentSchema = z.object({
   dsgvo: z.literal(true, { errorMap: () => ({ message: "Bitte stimmen Sie der Verarbeitung Ihrer Daten zu." }) }),
 });
 
-export const projectRequestSchema = projectContactSchema.merge(projectRoomSchema).merge(projectConsentSchema);
-export type ProjectValidationField = "company" | "contactName" | "email" | "roomType" | "dsgvo";
+export const projectRequestSchema = contactFields.merge(projectRoomSchema).merge(projectConsentSchema).superRefine(requireCallbackPhone);
+export type ProjectValidationField = "company" | "contactName" | "email" | "phone" | "roomType" | "dsgvo";
 export type ProjectValidationErrors = Partial<Record<ProjectValidationField, string>>;
 export const projectFieldSteps: Record<ProjectValidationField, number> = {
-  company: 1, contactName: 1, email: 1, roomType: 2, dsgvo: 5,
+  company: 1, contactName: 1, email: 1, phone: 1, roomType: 2, dsgvo: 5,
 };
 
 export function validateProjectRequest(values: unknown, step?: number): ProjectValidationErrors {

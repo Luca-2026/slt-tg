@@ -109,6 +109,34 @@ describe("25 MB decimal aggregate form budget", () => {
 });
 
 describe("Project request interaction with exclusively mocked delivery", () => {
+  it("selects both other values independently by their labels and distinct group names", async () => {
+    setup(); contact(); submitStep();
+    fireEvent.click(screen.getByLabelText("Sonstiges", { exact: true }));
+    fireEvent.click(screen.getByLabelText("Andere Plattform", { exact: true }));
+    expect(screen.getByLabelText("Sonstiges", { exact: true })).toBeChecked();
+    expect(screen.getByLabelText("Andere Plattform", { exact: true })).toBeChecked();
+    expect(document.querySelectorAll("#room-type-other")).toHaveLength(1);
+    expect(document.querySelectorAll("#uc-platform-other")).toHaveLength(1);
+    submitStep(); submitStep(); submitStep();
+    fireEvent.click(document.getElementById("dsgvo") as HTMLElement); submitStep();
+    await waitFor(() => expect(mocks.invoke).toHaveBeenCalledWith("send-contact-email", { body: expect.objectContaining({ roomType: "Sonstiges", platform: "Andere Plattform" }) }));
+  });
+  it.each([true, false])("preserves free text and sends the readable callback choice (%s) with mocked acceptance", async callback => {
+    setup(); contact(); submitStep();
+    fireEvent.click(screen.getByLabelText("Konferenzraum")); submitStep();
+    fireEvent.change(screen.getByLabelText("Weitere Informationen"), { target: { value: "Freitext bleibt erhalten" } });
+    submitStep(); submitStep(); fireEvent.click(document.getElementById("dsgvo") as HTMLElement);
+    if (callback) {
+      fireEvent.click(document.getElementById("callback") as HTMLElement); submitStep();
+      expect(mocks.invoke).not.toHaveBeenCalled();
+      expect(document.activeElement?.id).toBe("phone");
+      expect(screen.getByLabelText("Telefon *")).toHaveAttribute("aria-describedby", "phone-error");
+      fireEvent.change(screen.getByLabelText("Telefon *"), { target: { value: "+49 123 456789" } });
+      for (let i = 0; i < 4; i++) submitStep();
+    }
+    submitStep();
+    await waitFor(() => expect(mocks.invoke).toHaveBeenCalledWith("send-contact-email", { body: expect.objectContaining({ additionalInfo: `Freitext bleibt erhalten\n\nRückruf zur Terminvereinbarung: ${callback ? "Ja" : "Nein"}.`, phone: callback ? "+49 123 456789" : "" }) }));
+  });
   it("blocks the Weiter click and focuses the first invalid input", () => {
     setup(); fireEvent.click(screen.getByRole("button", { name: "Weiter" }));
     expect(document.activeElement).toBe(screen.getByLabelText("Firma *"));

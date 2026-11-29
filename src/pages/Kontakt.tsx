@@ -17,6 +17,7 @@ import { projectResponseAccepted } from "@/lib/project-request-validation";
 const Kontakt = () => {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errors, setErrors] = useState<Partial<Record<"name" | "message", string>>>({});
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -29,16 +30,23 @@ const Kontakt = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+    const nextErrors: Partial<Record<"name" | "message", string>> = {};
+    if (!formData.name.trim()) nextErrors.name = "Bitte geben Sie Ihren Namen an.";
+    if (!formData.message.trim()) nextErrors.message = "Bitte geben Sie eine Nachricht an.";
+    setErrors(nextErrors);
+    const first = nextErrors.name ? "name" : nextErrors.message ? "message" : null;
+    if (first) { document.getElementById(first)?.focus(); return; }
     setIsSubmitting(true);
 
     try {
       const { data, error } = await supabase.functions.invoke("send-contact-email", {
         body: {
           type: "contact",
-          name: formData.name,
+          name: formData.name.trim(),
           email: formData.email,
           phone: formData.phone,
-          message: formData.message,
+          message: formData.message.trim(),
         },
       });
 
@@ -63,6 +71,7 @@ const Kontakt = () => {
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setErrors(previous => ({ ...previous, [e.target.name]: undefined }));
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
@@ -130,7 +139,8 @@ const Kontakt = () => {
                     <div className="grid sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label htmlFor="name">Name *</Label>
-                        <Input id="name" name="name" placeholder="Ihr Name" value={formData.name} onChange={handleChange} required />
+                        <Input id="name" name="name" placeholder="Ihr Name" value={formData.name} onChange={handleChange} required aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "name-error" : undefined} />
+                        {errors.name && <p id="name-error" role="alert" className="text-sm text-destructive">{errors.name}</p>}
                       </div>
                       <div className="space-y-2">
                         <Label htmlFor="email">E-Mail *</Label>
@@ -143,7 +153,8 @@ const Kontakt = () => {
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="message">Nachricht *</Label>
-                      <Textarea id="message" name="message" placeholder="Wie können wir Ihnen helfen?" rows={5} value={formData.message} onChange={handleChange} required />
+                      <Textarea id="message" name="message" placeholder="Wie können wir Ihnen helfen?" rows={5} value={formData.message} onChange={handleChange} required aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? "message-error" : undefined} />
+                      {errors.message && <p id="message-error" role="alert" className="text-sm text-destructive">{errors.message}</p>}
                     </div>
                     <Button type="submit" className="w-full" disabled={isSubmitting}>
                       {isSubmitting ? "Wird gesendet..." : (<>Nachricht senden <Send className="ml-2 h-4 w-4" /></>)}

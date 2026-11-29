@@ -18,7 +18,7 @@ async function safeContext(browser, options = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 1800 }, ...options });
   await context.route("**/*", async route => {
     const url = new URL(route.request().url());
-    if (["localhost", "127.0.0.1"].includes(url.hostname) || ["fonts.googleapis.com", "fonts.gstatic.com"].includes(url.hostname)) {
+    if (["localhost", "127.0.0.1"].includes(url.hostname)) {
       await route.continue();
     } else await route.abort();
   });
@@ -56,13 +56,13 @@ test("Project request: click/Enter, whitespace/email, room selection, back, inte
     await page.locator("#email").press("Enter");
     assert.equal(await page.locator("#company").evaluate(el => el === document.activeElement), true);
     await page.locator("#company").fill("Lokale Testfirma");
-    await page.locator("#contactName").fill("Jörg Müller");
+    await page.locator("#contactName").fill("Lokaler Formulartest");
     await page.locator("#email").press("Enter");
     assert.equal(await page.locator("#email").evaluate(el => el === document.activeElement), true);
     await page.locator("#email").fill("test@example.com");
     await page.locator("#email").press("Enter");
     await page.getByRole("button", { name: "Weiter", exact: true }).click();
-    assert.equal(await page.locator("#boardroom").evaluate(el => el === document.activeElement), true);
+    assert.equal(await page.locator("#room-type-boardroom").evaluate(el => el === document.activeElement), true);
     assert.equal(calls.length, 0);
     await page.getByRole("button", { name: "Zurück", exact: true }).click();
     assert.equal(await page.locator("#company").inputValue(), "Lokale Testfirma");
@@ -72,7 +72,7 @@ test("Project request: click/Enter, whitespace/email, room selection, back, inte
     await page.locator("#timeline").fill("In drei Monaten");
     await page.locator("#timeline").press("Enter");
     await page.getByRole("button", { name: "Zurück", exact: true }).click();
-    assert.equal(await page.locator("#konferenz").getAttribute("aria-checked"), "true");
+    assert.equal(await page.locator("#room-type-konferenz").getAttribute("aria-checked"), "true");
     assert.equal(await page.locator("#timeline").inputValue(), "In drei Monaten");
     await page.getByRole("button", { name: "Weiter", exact: true }).click();
     await page.getByRole("button", { name: "Weiter", exact: true }).click();
@@ -83,7 +83,7 @@ test("Project request: click/Enter, whitespace/email, room selection, back, inte
     await page.locator("#dsgvo").check();
     response = { status: 500, body: { error: "Abgefangener lokaler Testfehler" } };
     await page.getByRole("button", { name: "Anfrage absenden", exact: true }).click();
-    await page.getByText("Ihre Anfrage konnte nicht gesendet werden.", { exact: false }).waitFor();
+    await page.locator("main form").getByRole("alert").filter({ hasText: "Ihre Anfrage konnte nicht gesendet werden." }).waitFor();
     assert.equal(calls.length, 1);
     await page.screenshot({ path: `${screenshots}/project-error.png` });
     response = { status: 200, body: { success: false } };
@@ -95,7 +95,7 @@ test("Project request: click/Enter, whitespace/email, room selection, back, inte
     await page.getByRole("button", { name: "Anfrage absenden", exact: true }).press("Enter");
     await page.getByRole("heading", { name: "Vielen Dank für Ihre Anfrage!" }).waitFor();
     assert.equal(calls.length, 3);
-    assert.equal(calls[2].name, "Jörg Müller");
+    assert.equal(calls[2].name, "Lokaler Formulartest");
     assert.equal(calls[2].roomType, "Konferenzraum");
     await page.screenshot({ path: `${screenshots}/project-success.png` });
     console.log("Projektanfrage: 3 abgefangene Antworten, 0 echte Versandaufrufe");

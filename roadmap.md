@@ -1,5 +1,12 @@
 # Roadmap: SEO-Metadaten & Regionalseiten (08.11.2026)
 
+## Abschließende Gegenprüfung (29.11.2026)
+- [x] Eindeutige Radiogruppen, unabhängige Auswahl per Label/Tastatur und Fehlerfokus geprüft.
+- [x] Rückrufwunsch im bestehenden Freitextvertrag erhalten, Telefon bedingt verpflichtend; Kontakt-Leerzeichen und Annahme mit Mocks geprüft.
+- [x] Reduced-Motion-Laufbänder horizontal per Maus/Touch ohne Fokus erreichbar, Klone verborgen; Home-H1 mit Katalog abgeglichen.
+- [x] Bun frozen und npm ci isoliert geprüft; npm-Lockfile korrigiert; 132 Vitest-Tests im Projekt und isolierter npm-Kopie sowie 6 Chromium-Tests bestanden. Produktionsvorbedingungen mit Exit 1 wegen fehlendem dist geprüft; Bericht docs/final-countercheck.md, kein Rollout.
+- [ ] Vollständiger Produktions-Vite-/Prerender-/Postbuild-Lauf: manuelle Vite-Builds sind in dieser verwalteten Sitzung nicht zulässig; kein aktueller Produktions-dist vorhanden. Vorschauprüfung ausdrücklich kein Produktionsnachweis.
+
 ## Abschließendes Formularlimit (29.11.2026)
 - [x] Ausschließlich Google-Fonts-Abschnitt sachlich präzisiert, übriger Datenschutz und Prerender-Gates erhalten.
 - [x] Gemeinsames Formularlimit 25.000.000 Bytes beim Hinzufügen und vor Versand geprüft; Auswahl/Eingaben erhalten, Ausschluss klar gemeldet.

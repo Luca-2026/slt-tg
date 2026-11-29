@@ -45,18 +45,19 @@ it("clears contact inputs only after positive acceptance", async () => {
   expect(mocks.toast.mock.calls[0]?.[0].variant).not.toBe("destructive");
 });
 
-it("documents contact's lack of a whitespace-only input guard", async () => {
+it.each(["name", "message"])("blocks whitespace-only contact %s without delivery and retains values", async field => {
   mocks.invoke.mockResolvedValue({ data: { success: true }, error: null });
   const { container, getByLabelText } = render(<MemoryRouter><Kontakt /></MemoryRouter>);
-  fireEvent.change(getByLabelText("Name *"), { target: { value: "   " } });
+  fireEvent.change(getByLabelText("Name *"), { target: { value: field === "name" ? "   " : "Lokaler Test" } });
   fireEvent.change(getByLabelText("E-Mail *"), { target: { value: "test@example.com" } });
-  fireEvent.change(getByLabelText("Nachricht *"), { target: { value: "   " } });
+  fireEvent.change(getByLabelText("Nachricht *"), { target: { value: field === "message" ? "   " : "Simulierte Anfrage" } });
   const form = container.querySelector("form");
   if (!form) throw new Error("Missing contact form");
   fireEvent.submit(form);
-  await waitFor(() => expect(mocks.invoke).toHaveBeenCalledWith("send-contact-email", {
-    body: expect.objectContaining({ name: "   ", message: "   " }),
-  }));
+  expect(mocks.invoke).not.toHaveBeenCalled();
+  expect(document.activeElement?.id).toBe(field);
+  expect(container.querySelector(`#${field}`)).toHaveValue("   ");
+  expect(container.querySelector(`#${field}`)).toHaveAttribute("aria-describedby", `${field}-error`);
 });
 
 it("documents successful application storage masking a returned email error", async () => {
