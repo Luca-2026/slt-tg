@@ -56,7 +56,7 @@ export async function requestPlannerAdvice(session: PlannerSession, plan: RoomPl
   return validateAiAdvice(body.advice, plan);
 }
 
-export async function downloadPlannerReport(session: PlannerSession, format: "pdf" | "tex"): Promise<Blob> {
+export async function downloadPlannerReport(session: PlannerSession, format: "pdf" | "tex" | "json" | "dxf"): Promise<Blob> {
   const response = await fetch(API_URL, {
     method: "POST",
     credentials: "same-origin",
@@ -70,7 +70,16 @@ export async function downloadPlannerReport(session: PlannerSession, format: "pd
     }
     throw new Error("Der Bericht konnte nicht erstellt werden.");
   }
-  return response.blob();
+  const mime = response.headers.get("content-type") ?? "";
+  const expected = { pdf: "application/pdf", tex: "application/x-tex", json: "application/json", dxf: "application/dxf" }[format];
+  if (!mime.includes(expected)) throw new Error("Der Server hat keine gültige Exportdatei geliefert. Es wurde kein Download gestartet.");
+  const blob = await response.blob();
+  if (format === "pdf" && await blob.slice(0, 5).text() !== "%PDF-") throw new Error("Der PDF-Bericht ist ungültig. Es wurde kein Download gestartet.");
+  if (format === "json") {
+    const data = JSON.parse(await blob.text()) as Record<string, unknown>;
+    if (data.format !== "slt-konferenzraumplan" || data.version !== 1 || !data.plan || !Array.isArray(data.variants)) throw new Error("Der Planungsexport ist ungültig. Es wurde kein Download gestartet.");
+  }
+  return blob;
 }
 
 export async function fetchReviewList(token: string, csrf: string) {

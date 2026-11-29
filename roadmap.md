@@ -1,6 +1,8 @@
 # Roadmap: SEO-Metadaten & Regionalseiten (08.11.2026)
 
 ## Konferenzraumplaner (29.11.2026)
+- [x] Serverprofis-Quellintegration vervollständigt: private JSON-Konfiguration, vorhandener gemeinsamer KI-Schlüssel unverändert, echte Speicherbereitschaftsprüfung und besitzgeprüfte PHP-Exporte für JSON/DXF/TeX/PDF. 167 Vitest-Tests und drei PHP-Abnahmen bestanden; echte lokale Browser-Kontaktanlage, Speicherung und vier Downloads bestätigt. Anleitung public/api/README.md, Nachweis docs/serverprofis/integration-abnahme.md.
+- [ ] Serverprofis-Konfiguration und Freigabetest vor Ort: Betreiber hinterlegt privaten Speicherpfad, vorhandenen gemeinsamen Schlüssel und Cloud-Funktionsadresse selbst; Hostingzugang liegt hier nicht vor. Kein Upload und keine Veröffentlichung ausgeführt.
 - [ ] Design nach NiQUiS-Referenz als ruhige SLT-Arbeitsoberfläche straffen; Gerätekamera ohne Eigenverdeckung und mit konsistentem Sichtmodell prüfen.
 - [x] Stuhlausrichtung in 3D und 2D korrigiert; CI-Blau #00507D im Browser bestätigt.
 - [x] Katalogbasierte Vorauswahl und echte GPT-6.1-Terra-Empfehlung über Lovable Cloud ergänzt; Kontaktbarriere, gespeicherter Modellstand und explizite Geräteübernahme getestet, private Hintergrunddateien bleiben lokal.

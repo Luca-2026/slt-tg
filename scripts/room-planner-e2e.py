@@ -291,7 +291,12 @@ async def run_flow(playwright, server):
 
 
 async def main():
-    server = subprocess.Popen([PHP_BINARY, "-d", f"session.save_path={WORK / 'sessions'}", "-S", f"127.0.0.1:{PORT}", "-t", "public"], cwd=os.getcwd(), env={**os.environ, "SLT_PLANNER_STORAGE": str(STORAGE), "SLT_PLANNER_REVIEW_TOKEN": REVIEW_TOKEN, "SLT_PLANNER_LATEX": "0"}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    config = WORK / "room-planner-config.json"
+    config.write_text(json.dumps({"SLT_PLANNER_STORAGE": str(STORAGE), "SLT_PLANNER_REVIEW_TOKEN": REVIEW_TOKEN, "SLT_PLANNER_LATEX": "0"}))
+    config.chmod(0o600)
+    env = {key: value for key, value in os.environ.items() if not key.startswith("SLT_PLANNER_")}
+    env["SLT_PLANNER_CONFIG"] = str(config)
+    server = subprocess.Popen([PHP_BINARY, "-d", f"session.save_path={WORK / 'sessions'}", "-S", f"127.0.0.1:{PORT}", "-t", "public"], cwd=os.getcwd(), env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         for attempt in range(60):
             try:

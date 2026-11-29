@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -24,10 +24,18 @@ async function waitForServer(url, child) {
   throw new Error("PHP server did not start");
 }
 
-async function startServer(port, storage, sessionPath) {
+async function startServer(port, storage, sessionPath, configPath) {
+  const env = { ...process.env, SLT_PLANNER_STORAGE: storage, SLT_PLANNER_REVIEW_TOKEN: reviewToken, SLT_PLANNER_LATEX: "0" };
+  delete env.SLT_PLANNER_CONFIG;
+  if (configPath) {
+    delete env.SLT_PLANNER_STORAGE;
+    delete env.SLT_PLANNER_REVIEW_TOKEN;
+    delete env.SLT_PLANNER_LATEX;
+    env.SLT_PLANNER_CONFIG = configPath;
+  }
   const child = spawn(phpBinary, ["-d", `session.save_path=${sessionPath}`, "-S", `127.0.0.1:${port}`, "-t", "public"], {
     cwd: process.cwd(),
-    env: { ...process.env, SLT_PLANNER_STORAGE: storage, SLT_PLANNER_REVIEW_TOKEN: reviewToken, SLT_PLANNER_LATEX: "0" },
+    env,
     stdio: ["ignore", "pipe", "pipe"],
   });
   const url = `http://127.0.0.1:${port}/api/room-planner.php`;
@@ -62,9 +70,11 @@ for (const extension of ["json", "sqlite"]) {
     }
     const directory = mkdtempSync(join(tmpdir(), `slt-planner-${extension}-`));
     const storage = join(directory, `plans.${extension}`);
+    const configPath = join(directory, "room-planner-config.json");
+    writeFileSync(configPath, JSON.stringify({ SLT_PLANNER_STORAGE: storage, SLT_PLANNER_REVIEW_TOKEN: reviewToken, SLT_PLANNER_LATEX: "0" }), { mode: 0o600 });
     const sessions = join(directory, "sessions"); mkdirSync(sessions);
     const port = 18600 + Math.floor(Math.random() * 700);
-    let server = await startServer(port, storage, sessions);
+    let server = await startServer(port, storage, sessions, configPath);
     t.after(async () => { await stopServer(server.child); rmSync(directory, { recursive: true, force: true }); });
 
     const session = await request(server.url, { action: "session" });
@@ -72,6 +82,7 @@ for (const extension of ["json", "sqlite"]) {
     assert.equal(session.payload.capabilities?.persistence, true, JSON.stringify(session.payload));
     assert.equal(session.payload.capabilities.pdfEngine, "php");
     assert.equal(session.payload.capabilities.reviewEnabled, true);
+    assert.equal(readdirSync(directory).some((name) => name.startsWith("planner-health-")), false, "Health probes must be cleaned up");
     const auth = { cookie: session.cookie, csrf: session.payload.csrf };
 
     await request(server.url, { action: "save", contact: syntheticContact, plan: validPlan, variants: [] }, { ...auth, csrf: "wrong", expected: 403 });
@@ -99,6 +110,19 @@ for (const extension of ["json", "sqlite"]) {
     assert.equal(review.payload.entries[0].contact.email, syntheticContact.email);
     assert.equal(review.payload.entries[0].plan.seatCount, 12);
     assert.equal("editHash" in review.payload.entries[0], false);
+    const json = await request(server.url, { action: "report", id, editToken, format: "json", plan: validPlan }, auth);
+    assert.equal(json.payload.format, "slt-konferenzraumplan");
+    assert.equal(json.payload.version, 1);
+    assert.deepEqual(json.payload.plan, review.payload.entries[0].plan, "Export must use stored plan, not request plan");
+    assert.deepEqual(json.payload.variants.map((variant) => variant.plan), [validPlan]);
+    assert.equal("contact" in json.payload, false);
+    assert.equal("editToken" in json.payload, false);
+    const dxf = await request(server.url, { action: "report", id, editToken, format: "dxf", plan: validPlan }, auth);
+    assert.ok(dxf.payload.toString().includes("aver-cam520-pro3"));
+    assert.equal((dxf.payload.toString().match(/8\nSTUEHLE\n/g) || []).length, 12);
+    assert.ok(dxf.payload.toString().endsWith("0\nEOF\n"));
+    await request(server.url, { action: "report", id, editToken: "wrong", format: "json" }, { ...auth, expected: 403 });
+    await request(server.url, { action: "report", id, editToken: "wrong", format: "dxf" }, { ...auth, expected: 403 });
     await request(server.url, { action: "review-status", id, status: "in-pruefung" }, { ...auth, token: reviewToken });
 
     const tex = await request(server.url, { action: "report", id, editToken, format: "tex" }, auth);
@@ -131,10 +155,33 @@ for (const extension of ["json", "sqlite"]) {
     await request(server.url, { action: "report", id, editToken, format: "dwg" }, { ...auth, expected: 400 });
 
     await stopServer(server.child);
-    server = await startServer(port, storage, sessions);
+    server = await startServer(port, storage, sessions, configPath);
     const secondSession = await request(server.url, { action: "session" });
     const persisted = await request(server.url, { action: "review" }, { cookie: secondSession.cookie, csrf: secondSession.payload.csrf, token: reviewToken });
     assert.equal(persisted.payload.entries[0].status, "in-pruefung");
     assert.equal(persisted.payload.entries[0].plan.seatCount, 12);
   });
 }
+
+test("PHP refuses public storage and corrupt or missing private configuration", { timeout: 30000 }, async (t) => {
+  const directory = mkdtempSync(join(tmpdir(), "slt-hosting-negative-"));
+  const sessions = join(directory, "sessions"); mkdirSync(sessions);
+  const configPath = join(directory, "config.json");
+  const port = 18600 + Math.floor(Math.random() * 700);
+  const storage = join(process.cwd(), "public/api/forbidden-planner.json");
+  writeFileSync(configPath, JSON.stringify({ SLT_PLANNER_STORAGE: storage }));
+  const server = await startServer(port, storage, sessions, configPath);
+  t.after(async () => { await stopServer(server.child); rmSync(directory, { recursive: true, force: true }); });
+  const session = await request(server.url, { action: "session" });
+  assert.equal(session.payload.capabilities.persistence, false);
+  assert.equal(existsSync(storage), false, "No customer data may be created under public");
+  writeFileSync(configPath, "broken JSON");
+  await request(server.url, { action: "session" }, { expected: 503 });
+  rmSync(configPath);
+  await request(server.url, { action: "session" }, { expected: 503 });
+  const corruptStore = join(directory, "corrupt.json");
+  writeFileSync(corruptStore, "broken JSON");
+  writeFileSync(configPath, JSON.stringify({ SLT_PLANNER_STORAGE: corruptStore }));
+  const corruptSession = await request(server.url, { action: "session" });
+  assert.equal(corruptSession.payload.capabilities.persistence, false);
+});

@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/room-planner-visuals.php';
+require_once __DIR__ . '/room-planner-config.php';
 
 function room_planner_tex_escape(string $value): string
 {
@@ -85,8 +86,8 @@ function room_planner_tex(array $record): string
 
 function room_planner_latex_enabled(): bool
 {
-    $binary = getenv('SLT_PLANNER_PDFLATEX') ?: '/usr/bin/pdflatex';
-    return getenv('SLT_PLANNER_LATEX') === '1' && is_executable($binary) && function_exists('proc_open');
+    $binary = room_planner_setting('SLT_PLANNER_PDFLATEX') ?: '/usr/bin/pdflatex';
+    return room_planner_setting('SLT_PLANNER_LATEX') === '1' && is_executable($binary) && function_exists('proc_open');
 }
 
 function room_planner_latex_pdf(string $tex): ?string
@@ -94,7 +95,7 @@ function room_planner_latex_pdf(string $tex): ?string
     if (!room_planner_latex_enabled()) {
         return null;
     }
-    $binary = getenv('SLT_PLANNER_PDFLATEX') ?: '/usr/bin/pdflatex';
+    $binary = room_planner_setting('SLT_PLANNER_PDFLATEX') ?: '/usr/bin/pdflatex';
     $directory = sys_get_temp_dir() . '/slt-planner-' . bin2hex(random_bytes(12));
     if (!mkdir($directory, 0700, true)) {
         return null;

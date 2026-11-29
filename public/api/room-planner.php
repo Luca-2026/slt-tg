@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/room-planner-store.php';
 require_once __DIR__ . '/room-planner-pdf.php';
+require_once __DIR__ . '/room-planner-export.php';
 
 ini_set('display_errors', '0');
 session_name('slt_room_planner');
@@ -53,7 +54,7 @@ function room_planner_require_csrf(array $input): void
 function room_planner_store(): RoomPlannerStore
 {
     $default = dirname(__DIR__, 2) . '/slt-private/room-planner.json';
-    return new RoomPlannerStore(getenv('SLT_PLANNER_STORAGE') ?: $default);
+    return new RoomPlannerStore(room_planner_setting('SLT_PLANNER_STORAGE') ?: $default);
 }
 
 function room_planner_capabilities(bool $persistence): array
@@ -61,7 +62,7 @@ function room_planner_capabilities(bool $persistence): array
     return [
         'persistence' => $persistence,
         'pdfEngine' => room_planner_latex_enabled() ? 'latex' : 'php',
-        'reviewEnabled' => is_string(getenv('SLT_PLANNER_REVIEW_TOKEN')) && strlen(getenv('SLT_PLANNER_REVIEW_TOKEN')) >= 24,
+        'reviewEnabled' => is_string(room_planner_setting('SLT_PLANNER_REVIEW_TOKEN')) && strlen(room_planner_setting('SLT_PLANNER_REVIEW_TOKEN')) >= 24,
         'aiEnabled' => room_planner_ai_configured(),
     ];
 }
@@ -165,7 +166,7 @@ function room_planner_public_record(array $record): array
 /** Operator-only destination; never accept a URL, key or model from a browser request. */
 function room_planner_ai_configured(): bool
 {
-    $url = getenv('SLT_PLANNER_AI_URL'); $key = getenv('SLT_PLANNER_AI_PROXY_SECRET');
+    $url = room_planner_setting('SLT_PLANNER_AI_URL'); $key = room_planner_setting('SLT_PLANNER_AI_PROXY_SECRET');
     if (!function_exists('curl_init') || !is_string($url) || !is_string($key) || strlen($key) < 32) return false;
     $parts = parse_url($url);
     if (!is_array($parts) || isset($parts['user']) || isset($parts['pass']) || isset($parts['query']) || isset($parts['fragment'])) return false;
@@ -204,8 +205,8 @@ function room_planner_ai_advice(array $plan): array
     $geometry = $plan; unset($geometry['name']);
     $payload = json_encode(['geometry' => $geometry], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
     $stamp = (string) time(); $nonce = bin2hex(random_bytes(16));
-    $signature = hash_hmac('sha256', $stamp . '.' . $nonce . '.' . $payload, (string) getenv('SLT_PLANNER_AI_PROXY_SECRET'));
-    $curl = curl_init((string) getenv('SLT_PLANNER_AI_URL'));
+    $signature = hash_hmac('sha256', $stamp . '.' . $nonce . '.' . $payload, (string) room_planner_setting('SLT_PLANNER_AI_PROXY_SECRET'));
+    $curl = curl_init((string) room_planner_setting('SLT_PLANNER_AI_URL'));
     if ($curl === false) throw new RuntimeException('AI transport');
     $response = '';
     try {
@@ -250,7 +251,9 @@ if ($action === 'session') {
     } catch (Throwable) {
         $persistence = false;
     }
-    room_planner_response(['success' => true, 'csrf' => room_planner_csrf(), 'capabilities' => room_planner_capabilities($persistence)]);
+    try { $capabilities = room_planner_capabilities($persistence); }
+    catch (Throwable) { room_planner_error('Die Hosting-Konfiguration ist nicht verfügbar. Es wurde nichts gespeichert.', 503); }
+    room_planner_response(['success' => true, 'csrf' => room_planner_csrf(), 'capabilities' => $capabilities]);
 }
 room_planner_require_csrf($input);
 
@@ -260,6 +263,7 @@ try {
     room_planner_error('Der Planungsspeicher ist nicht verfügbar. Es wurde nichts gespeichert oder verändert.', 503);
 }
 
+try {
 if ($action === 'save') {
     if (!empty($input['website'])) room_planner_error('Die Eingabe konnte nicht angenommen werden.', 422);
     try {
@@ -303,8 +307,22 @@ if ($action === 'report') {
     $record = $store->owned($id, $token);
     if (!$record) room_planner_error('Bericht verweigert: Planung oder Bearbeitungsnachweis ungültig.', 403);
     $format = $input['format'] ?? '';
-    if (!in_array($format, ['pdf', 'tex'], true)) room_planner_error('Nur PDF und LaTeX werden unterstützt.', 400);
+    if (!in_array($format, ['pdf', 'tex', 'json', 'dxf'], true)) room_planner_error('Nur PDF, LaTeX, JSON und DXF werden unterstützt.', 400);
     try {
+        if ($format === 'json') {
+            $payload = ['format' => 'slt-konferenzraumplan', 'version' => 1, 'plan' => $record['plan'], 'variants' => array_map(static fn(array $variant): array => ['name' => $variant['name'], 'plan' => $variant['plan']], $record['variants'])];
+            $json = json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+            header('Content-Disposition: attachment; filename="slt-konferenzraumplan.json"');
+            echo $json;
+            exit;
+        }
+        if ($format === 'dxf') {
+            $dxf = room_planner_dxf($record['plan']);
+            header('Content-Type: application/dxf');
+            header('Content-Disposition: attachment; filename="slt-konferenzraumplan.dxf"');
+            echo $dxf;
+            exit;
+        }
         $tex = room_planner_tex($record);
         if ($format === 'tex') {
             header('Content-Type: application/x-tex; charset=utf-8');
@@ -328,7 +346,7 @@ if ($action === 'report') {
     }
 }
 
-$reviewToken = getenv('SLT_PLANNER_REVIEW_TOKEN');
+$reviewToken = room_planner_setting('SLT_PLANNER_REVIEW_TOKEN');
 $authorization = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
 $providedReviewToken = str_starts_with($authorization, 'Bearer ') ? substr($authorization, 7) : '';
 if (!is_string($reviewToken) || strlen($reviewToken) < 24 || !is_string($providedReviewToken) || !hash_equals($reviewToken, $providedReviewToken)) {
@@ -348,3 +366,7 @@ if ($action === 'review-status') {
 }
 
 room_planner_error('Unbekannte Aktion.', 404);
+
+} catch (Throwable) {
+    room_planner_error('Die Planung konnte nicht bestätigt werden. Bitte erneut versuchen; es wurde kein Export gestartet.', 503);
+}

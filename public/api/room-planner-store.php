@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/room-planner-config.php';
+
 final class RoomPlannerStore
 {
     private string $path;
@@ -13,7 +15,11 @@ final class RoomPlannerStore
         if (!is_dir($directory) && !mkdir($directory, 0750, true) && !is_dir($directory)) {
             throw new RuntimeException('Storage directory cannot be created');
         }
-        if (str_ends_with(strtolower($path), '.sqlite') && in_array('sqlite', PDO::getAvailableDrivers(), true)) {
+        room_planner_private_directory($directory);
+        if (is_link($path) || is_link($path . '.lock')) throw new RuntimeException('Storage symlinks are not allowed');
+        if (file_exists($path) && !is_file($path)) throw new RuntimeException('Storage must be a regular file');
+        if (str_ends_with(strtolower($path), '.sqlite')) {
+            if (!class_exists('PDO') || !in_array('sqlite', PDO::getAvailableDrivers(), true)) throw new RuntimeException('SQLite unavailable; configure a JSON path instead');
             $this->pdo = new PDO('sqlite:' . $path, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
             $this->pdo->exec('PRAGMA journal_mode=WAL');
             $this->pdo->exec('CREATE TABLE IF NOT EXISTS room_plans (
@@ -26,6 +32,29 @@ final class RoomPlannerStore
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL
             )');
+            chmod($path, 0640);
+        }
+        $this->verifyAvailable();
+    }
+
+    private function verifyAvailable(): void
+    {
+        if ($this->pdo) {
+            $this->pdo->exec('BEGIN IMMEDIATE');
+            try { $this->pdo->exec('UPDATE room_plans SET status = status WHERE 0'); }
+            finally { $this->pdo->exec('ROLLBACK'); }
+            return;
+        }
+        $this->readJson();
+        $probe = tempnam(dirname($this->path), 'planner-health-');
+        if ($probe === false) throw new RuntimeException('Storage cannot be written');
+        $target = $probe . '.committed';
+        try {
+            chmod($probe, 0600);
+            if (file_put_contents($probe, '{}', LOCK_EX) !== 2 || !rename($probe, $target) || file_get_contents($target) !== '{}') throw new RuntimeException('Storage health check failed');
+        } finally {
+            if (is_file($probe)) unlink($probe);
+            if (is_file($target)) unlink($target);
         }
     }
 
@@ -157,7 +186,7 @@ final class RoomPlannerStore
             }
             $contents = file_get_contents($this->path);
             if ($contents === false || $contents === '') {
-                return [];
+                throw new RuntimeException('Existing storage cannot be read');
             }
             $records = json_decode($contents, true, 512, JSON_THROW_ON_ERROR);
             if (!is_array($records)) {
@@ -180,7 +209,9 @@ final class RoomPlannerStore
             $records = [];
             if (file_exists($this->path)) {
                 $contents = file_get_contents($this->path);
-                $records = $contents ? json_decode($contents, true, 512, JSON_THROW_ON_ERROR) : [];
+                if ($contents === false || $contents === '') throw new RuntimeException('Existing storage cannot be read');
+                $records = json_decode($contents, true, 512, JSON_THROW_ON_ERROR);
+                if (!is_array($records)) throw new RuntimeException('Storage is invalid');
             }
             $records = $mutation($records);
             $json = json_encode($records, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);

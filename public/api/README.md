@@ -24,6 +24,27 @@ SLT_PLANNER_STORAGE=/home/slt/private/room-planner.json
 
 Ohne `SLT_PLANNER_STORAGE` wird ein `slt-private`-Ordner neben dem öffentlichen Webroot verwendet. Für den Produktivbetrieb ist ein ausdrücklich gewählter, geschützter Pfad zu setzen. Keine Zugangsdaten im Repository oder im Frontend hinterlegen.
 
+## Einrichtung ohne Umgebungsvariablen (Shared Hosting)
+
+Die API liest alternativ `slt-private/room-planner-config.json` **neben** dem öffentlichen Webroot, nicht darin. Beispiel: öffentliche Dateien unter `/home/konto/public_html`, private Konfiguration unter `/home/konto/slt-private/room-planner-config.json`. Bei abweichendem Verzeichnis über `SLT_PLANNER_CONFIG` den absoluten privaten Dateipfad setzen. Die mitgelieferte leere Vorlage liegt ausschließlich im Quellprojekt unter `docs/serverprofis/room-planner-config.example.json`; sie ist kein aktivierter Speicher und enthält keine Zugangsdaten.
+
+1. Privates Verzeichnis anlegen (0700 bzw. 0750 für den PHP-Benutzer). Leere Vorlage dorthin kopieren und `room-planner-config.json` nennen (0600 bzw. 0640). Niemals ausgefüllte Dateien nach `public/`, `dist/`, Git oder in den Chat kopieren.
+2. `SLT_PLANNER_STORAGE` auf den absoluten privaten Pfad `…/slt-private/room-planner.json` setzen; bei vorhandenem PDO SQLite optional `.sqlite`. Eine gewählte SQLite-Datei wird ohne SQLite-Unterstützung nicht als JSON umgedeutet.
+3. Vorhandenen gemeinsamen Schlüssel in `SLT_PLANNER_AI_PROXY_SECRET` eintragen. Er bleibt in Lovable Cloud unverändert; keinen neuen abweichenden Schlüssel erzeugen. Ist er verloren, ausschließlich über den sicheren Änderungsdialog ersetzen und denselben neuen Wert auf Serverprofis setzen.
+4. Die HTTPS-Aufrufadresse der bereitgestellten Cloud-Funktion `room-planner-advice` aus den Funktionsdetails in `SLT_PLANNER_AI_URL` eintragen. Keine Browseradresse und kein `/api/`-Pfad. Die Adresse gehört in die private Betriebskonfiguration.
+5. `SLT_PLANNER_REVIEW_TOKEN` darf zunächst leer bleiben: Kundenplanung und Exporte funktionieren unabhängig davon, die interne Prüfliste bleibt gesperrt. Für die Prüfliste einen separat sicher hinterlegten Prüfschlüssel verwenden; niemals den KI-Schlüssel wiederverwenden. LaTeX bleibt mit `SLT_PLANNER_LATEX: "0"` optional; PHP liefert trotzdem ein PDF.
+6. Die vollständigen freigegebenen Exportdateien inklusive **aller** `api/room-planner-*`-Dateien und `.htaccess` auf dem PHP-Hosting bereitstellen. PHP 8.1+, Sessions und HTTPS müssen aktiv sein. Keine statische Dateivorschau verwenden: sie kann PHP nicht ausführen. Umgebungsvariablen haben Vorrang vor gleichnamigen JSON-Werten.
+
+Die API prüft den Speicher tatsächlich auf Sperren, Lesen, Schreiben und atomaren Dateiaustausch; reine Verzeichnisexistenz schaltet die eigene Planung nicht mehr frei. Öffentliche Pfade und Speicher-Symlinks werden abgewiesen. Fehler liefern keinen bestätigten Erfolg und keinen Download. Bestehende Datensätze werden bei der Bereitschaftsprüfung nicht verändert.
+
+Optionaler lokaler CLI-Check (Datei aus `scripts/` im privaten Quellverzeichnis, nicht öffentlich installieren):
+
+```sh
+SLT_PLANNER_CONFIG=/absoluter/privater/pfad/room-planner-config.json php scripts/check-room-planner-hosting.php
+```
+
+Der Check gibt weder Schlüssel noch Pfade oder andere Konfigurationswerte aus. Exit 0 bestätigt lokale Speicher-/Konfigurationsvoraussetzungen, **nicht** die externe KI-Erreichbarkeit, Cookie-Auslieferung oder PHP-Ausführung im Web. Auf dem Hosting zuerst `/konferenzraumplaner` öffnen: Kontaktanlage darf erst nach echter Speicherbestätigung entsperren. Anschließend mit autorisierten synthetischen Angaben Speicherung, Wiederlesen in der Prüfliste und PDF/JSON/DXF/LaTeX prüfen. Keine echten Kundendaten für die Abnahme verwenden. Die Lovable-Vorschau bleibt ohne PHP erwartungsgemäß gesperrt.
+
 ## LaTeX-PDF optional
 
 ```text
@@ -70,6 +91,9 @@ Vorauswahl-Heuristiken: externe Audiokette ab mehr als acht Plätzen oder vier M
 ## Austauschformate
 
 - **DXF:** echte R12-artige ENTITIES mit Linien, Kreisen und Texten aus dem Raummodell.
+- **JSON:** gespeicherter Raum und Varianten ohne Kontakt, Bearbeitungsschlüssel oder private Hintergrunddateien.
 - **DWG:** nicht implementiert; ausdrücklich nur Fachprüfung/Konvertierung außerhalb des Planers.
 - **PDF:** LaTeX optional, ansonsten PHP-PDF-Fallback; zusätzlich Browserdruck.
 - **LaTeX:** herunterladbare, escaped `.tex`-Vorlage zur lokalen Weiterverarbeitung.
+
+Alle vier Datei-Exporte kommen aus derselben besitzgeprüften PHP-Ablage; das Frontend speichert davor den aktuellen Stand. Vom Browser mitgesendete Ersatzmodelle werden für Exporte nicht verwendet. Browserdruck bleibt eine ausdrücklich angeforderte lokale Ansicht nach bestätigter Speicherung.
