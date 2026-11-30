@@ -1,5 +1,10 @@
 # Roadmap: SEO-Metadaten & Regionalseiten (08.11.2026)
 
+## Konferenzräume im Abo (30.11.2026)
+- [x] Full-Service-Angebot ab 99 Euro/Monat prominent unter Managed Services und mit Einstieg auf der Startseite ergänzt; 15 Preis-/Leistungs-/CARE-Tests bestanden, Navigation mobil/desktop bis Projektanfrage ohne Versand geprüft.
+- [ ] Vom Nutzer angekündigte Abo-Grafik einbinden; wartet auf die Datei.
+- [ ] Steuerzusatz zum Einstiegspreis ergänzen; wartet auf Bestätigung netto/brutto.
+
 ## Konferenzraumplaner (29.11.2026)
 - [x] Display bei Maßänderung relativ positioniert und in 2D/3D per Maus/Touch verschiebbar; optionale Tischgeräte, Verkabelungsanforderungen, Varianten/PHP-Persistenz/JSON/DXF/PDF/TeX geprüft. 203 Tests und drei PHP-Abnahmen bestanden; vier Desktop/Touch-Durchläufe. Nachweis docs/serverprofis/planner-devices-abnahme.md.
 - [x] Aktuelle Abnahme: kompakteres Layout, raumbegrenzte Kamera-/Mikrofonflächen, Front-Zeilen-/Wandlautsprecher und Firmenlogo auf dem Display; 193 Tests, PHP JSON/SQLite/Negativabnahme, Desktop/Touch bis JSON/DXF/PDF und echte anonyme KI mit Frontauswahl bestanden. Nachweis docs/serverprofis/planner-layout-coverage-abnahme.md.

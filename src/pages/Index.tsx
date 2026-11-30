@@ -2,6 +2,7 @@ import { Layout } from "@/components/layout/Layout";
 import { SEOHead } from "@/components/SEOHead";
 import { HeroSection } from "@/components/home/HeroSection";
 import { IntroSection } from "@/components/home/IntroSection";
+import { ConferenceRoomSubscription } from "@/components/services/ConferenceRoomSubscription";
 import { ServicesOverview } from "@/components/home/ServicesOverview";
 import { ProcessTimeline } from "@/components/home/ProcessTimeline";
 import { ReferencesTeaser } from "@/components/home/ReferencesTeaser";
@@ -44,6 +45,7 @@ const Index = () => {
       />
       <HeroSection />
       <IntroSection />
+      <ConferenceRoomSubscription compact />
       <ServicesOverview />
       <ProcessTimeline />
       <NewsTeaser />

@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { scrollReveal, useScrollAnimation } from "@/hooks/useScrollAnimation";
 import { msModules, msProcess, msFaqs } from "@/data/managedServices";
 import { ServiceModels } from "@/components/services/ServiceModels";
+import { ConferenceRoomSubscription } from "@/components/services/ConferenceRoomSubscription";
 import { LedService } from "@/components/services/LedService";
 import { ServicePractice } from "@/components/services/ServicePractice";
 import { ArrowRight, CheckCircle, AlertTriangle } from "lucide-react";
@@ -109,6 +110,8 @@ const ManagedServices = () => {
           </div>
         </div>
       </section>
+
+      <ConferenceRoomSubscription />
 
       {/* Problem-Framing */}
       <section className="py-16 lg:py-24 bg-card/50">
