@@ -1,8 +1,9 @@
 import { isPrerendering } from "@/lib/prerender";
 import { Link } from "react-router-dom";
-import { ArrowRight, Play } from "lucide-react";
+import { ArrowRight, Move3d, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { conferenceRoomSubscription as offer } from "@/data/conferenceRoomSubscription";
+import { ROOM_PLANNER_URL } from "@/data/roomPlannerDestination";
 import { useCountUp } from "@/hooks/useCountUp";
 import { useState, useLayoutEffect, useRef } from "react";
 
@@ -149,7 +150,10 @@ export function HeroSection() {
           <p className="text-base text-muted-foreground sm:text-hero-foreground/80 lg:text-lg leading-relaxed sm:mb-8 lg:mb-6 sm:max-w-sm lg:max-w-xl">
             Für IT, Einkauf und Projektverantwortliche: Wir planen und integrieren AV-Technik für Ihre Konferenzräume – abgestimmt auf Plattformen, vorhandene Infrastruktur und den laufenden Betrieb. Von Krefeld und Bonn aus begleiten wir Ihr Projekt.
           </p>
-          <div className="flex gap-3 sm:mb-10 lg:mb-0 lg:gap-4 animate-fade-in-up">
+          <div className="flex flex-wrap gap-3 sm:mb-10 lg:mb-0 lg:gap-4 animate-fade-in-up">
+            <Button asChild className="text-sm sm:text-base sm:h-11 sm:px-6 bg-primary text-primary-foreground border border-hero-foreground/25 hover:bg-primary/90 hover:text-primary-foreground">
+              <a href={ROOM_PLANNER_URL} target="_blank" rel="noopener noreferrer"><Move3d className="mr-1.5 h-4 w-4 sm:mr-2 sm:h-5 sm:w-5" aria-hidden="true" />Konferenzraum planen<span aria-hidden="true"> ↗</span></a>
+            </Button>
             <Button asChild className="text-sm sm:text-base sm:h-11 sm:px-8 bg-accent/15 border border-accent/40 text-accent hover:bg-accent/25 hover:text-accent">
               <Link to="/projektanfrage">AV-Projekt planen<ArrowRight className="ml-1.5 h-4 w-4 sm:ml-2 sm:h-5 sm:w-5" /></Link>
             </Button>
