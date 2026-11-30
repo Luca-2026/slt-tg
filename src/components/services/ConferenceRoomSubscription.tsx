@@ -35,21 +35,36 @@ export function ConferenceRoomSubscription({ compact = false }: { compact?: bool
               </p>
             )}
           </div>
-          <div className="border-l-4 border-accent pl-6">
-            <p className="text-sm font-medium text-muted-foreground">Full-Service-Pakete ab</p>
-            <p className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-primary">
-              <span className="text-5xl font-bold">{offer.monthlyPriceFrom} €</span>
-              <span className="text-base font-medium">/ Monat</span>
-            </p>
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
-              Der konkrete Paketpreis richtet sich nach Ausstattung und vereinbartem Leistungsumfang.
-            </p>
-            <Button asChild size="lg" className="mt-6 h-auto min-h-11 max-w-full whitespace-normal text-center">
-              <Link to={compact ? `/managed-services#${offer.anchor}` : "/projektanfrage"}>
-                {compact ? "Konferenzraum-Abo entdecken" : "Konferenzraum-Abo anfragen"}
-                <ArrowRight className="ml-2 h-4 w-4 shrink-0" />
-              </Link>
-            </Button>
+          <div className="min-w-0">
+            <picture>
+              <source srcSet={offer.image.webp} type="image/webp" />
+              <img
+                src={offer.image.src}
+                alt={offer.image.alt}
+                width={offer.image.width}
+                height={offer.image.height}
+                loading="lazy"
+                decoding="async"
+                className="aspect-[16/9] w-full rounded-lg border border-border object-cover shadow-sm"
+              />
+            </picture>
+            <div className="mt-6 border-l-4 border-accent pl-6">
+              <p className="text-sm font-medium text-muted-foreground">Full-Service-Pakete ab</p>
+              <p className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-primary">
+                <span className="text-5xl font-bold">{offer.monthlyPriceFrom} €</span>
+                <span className="text-base font-medium">/ Monat</span>
+              </p>
+              <p className="mt-2 text-xs font-medium text-muted-foreground">{offer.priceNote}</p>
+              <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
+                Der konkrete Paketpreis richtet sich nach Ausstattung und vereinbartem Leistungsumfang.
+              </p>
+              <Button asChild size="lg" className="mt-6 h-auto min-h-11 max-w-full whitespace-normal text-center">
+                <Link to={compact ? `/managed-services#${offer.anchor}` : "/projektanfrage"}>
+                  {compact ? "Konferenzraum-Abo entdecken" : "Konferenzraum-Abo anfragen"}
+                  <ArrowRight className="ml-2 h-4 w-4 shrink-0" />
+                </Link>
+              </Button>
+            </div>
           </div>
         </div>
         {!compact && (

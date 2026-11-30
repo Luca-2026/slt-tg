@@ -2,8 +2,17 @@ export const conferenceRoomSubscription = {
   monthlyPriceFrom: 99,
   currency: "EUR",
   billingPeriod: "month",
+  priceIncludesVat: false,
+  priceNote: "Alle Preise netto zzgl. gesetzlicher Umsatzsteuer.",
   anchor: "konferenzraum-abo",
   title: "Konferenzräume im Abo",
+  image: {
+    src: "/assets/services/konferenzraum-abo-inbetriebnahme.jpg",
+    webp: "/assets/services/konferenzraum-abo-inbetriebnahme.webp",
+    alt: "Ein Techniker nimmt einen Konferenzraum in Betrieb: Er bedient ein Touchpanel auf dem Konferenztisch, an der Wand ein großes Display mit darunter montierter Kamera.",
+    width: 1280,
+    height: 720,
+  },
   includedServices: ["hardware", "installation", "operation"],
   benefits: [
     {

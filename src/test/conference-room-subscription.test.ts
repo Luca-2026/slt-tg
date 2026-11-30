@@ -14,4 +14,13 @@ describe("confirmed conference-room subscription offer", () => {
   it("includes operation", () => {
     expect(offer.includedServices).toContain("operation");
   });
+  it("states the entry price as net plus statutory VAT", () => {
+    expect(offer.priceIncludesVat).toBe(false);
+    expect(offer.priceNote).toBe("Alle Preise netto zzgl. gesetzlicher Umsatzsteuer.");
+  });
+  it("uses a locally served photo of the commissioning technician", () => {
+    expect(offer.image.src).toBe("/assets/services/konferenzraum-abo-inbetriebnahme.jpg");
+    expect(offer.image.webp).toBe("/assets/services/konferenzraum-abo-inbetriebnahme.webp");
+    expect(offer.image.alt).toContain("Konferenzraum");
+  });
 });

@@ -2,8 +2,8 @@
 
 ## Konferenzräume im Abo (30.11.2026)
 - [x] Full-Service-Angebot ab 99 Euro/Monat prominent unter Managed Services und mit Einstieg auf der Startseite ergänzt; 15 Preis-/Leistungs-/CARE-Tests bestanden, Navigation mobil/desktop bis Projektanfrage ohne Versand geprüft.
-- [ ] Vom Nutzer angekündigte Abo-Grafik einbinden; wartet auf die Datei.
-- [ ] Steuerzusatz zum Einstiegspreis ergänzen; wartet auf Bestätigung netto/brutto.
+- [x] Abo-Grafik eingebunden: Techniker-Foto zur Inbetriebnahme als optimierte statische Kopie unter /assets/services, zusätzlich CDN-Provenienz-Zeiger.
+- [x] Einstiegspreis als netto zzgl. gesetzlicher Umsatzsteuer gekennzeichnet; Bestätigung des Nutzers übernommen.
 
 ## Konferenzraumplaner (29.11.2026)
 - [x] Display bei Maßänderung relativ positioniert und in 2D/3D per Maus/Touch verschiebbar; optionale Tischgeräte, Verkabelungsanforderungen, Varianten/PHP-Persistenz/JSON/DXF/PDF/TeX geprüft. 203 Tests und drei PHP-Abnahmen bestanden; vier Desktop/Touch-Durchläufe. Nachweis docs/serverprofis/planner-devices-abnahme.md.
