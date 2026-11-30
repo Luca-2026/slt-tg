@@ -124,6 +124,10 @@ function HeroHotspots() {
   );
 }
 
+// Both hero buttons share one size so the pair reads as an equal-weight choice.
+const HERO_BUTTON_SIZE =
+  "w-full sm:w-80 text-sm sm:text-base sm:h-12 sm:px-8 sm:justify-center";
+
 export function HeroSection() {
   return (
     <section data-home-hero className="relative -mt-20 lg:-mt-24 sm:flex sm:items-center sm:min-h-[100svh] lg:min-h-screen overflow-hidden">
@@ -151,13 +155,10 @@ export function HeroSection() {
             Für IT, Einkauf und Projektverantwortliche: Wir planen und integrieren AV-Technik für Ihre Konferenzräume – abgestimmt auf Plattformen, vorhandene Infrastruktur und den laufenden Betrieb. Von Krefeld und Bonn aus begleiten wir Ihr Projekt.
           </p>
           <div className="flex flex-wrap gap-3 sm:mb-10 lg:mb-0 lg:gap-4 animate-fade-in-up">
-            <Button asChild className="text-sm sm:text-base sm:h-11 sm:px-6 bg-primary text-primary-foreground border border-hero-foreground/25 hover:bg-primary/90 hover:text-primary-foreground">
+            <Button asChild className={`${HERO_BUTTON_SIZE} bg-primary text-primary-foreground border border-hero-foreground/25 hover:bg-primary/90 hover:text-primary-foreground`}>
               <a href={ROOM_PLANNER_URL} target="_blank" rel="noopener noreferrer"><Move3d className="mr-1.5 h-4 w-4 sm:mr-2 sm:h-5 sm:w-5" aria-hidden="true" />Konferenzraum planen<span aria-hidden="true"> ↗</span></a>
             </Button>
-            <Button asChild className="text-sm sm:text-base sm:h-11 sm:px-8 bg-accent/15 border border-accent/40 text-accent hover:bg-accent/25 hover:text-accent">
-              <Link to="/projektanfrage">AV-Projekt planen<ArrowRight className="ml-1.5 h-4 w-4 sm:ml-2 sm:h-5 sm:w-5" /></Link>
-            </Button>
-            <Button asChild className="text-sm sm:text-base sm:h-11 sm:px-8 bg-accent/15 border border-accent/40 text-accent hover:bg-accent/25 hover:text-accent">
+            <Button asChild className={`${HERO_BUTTON_SIZE} bg-accent/15 border border-accent/40 text-accent hover:bg-accent/25 hover:text-accent`}>
               <Link to="/projekte"><Play className="hidden sm:block mr-2 h-5 w-5" />Referenzen<span className="hidden lg:inline">&nbsp;ansehen</span><ArrowRight className="sm:hidden ml-1.5 h-4 w-4" /></Link>
             </Button>
           </div>
