@@ -96,6 +96,27 @@ const PartnerPage = () => {
         </div>
       </section>
 
+      {partner.media && (
+        <section className="py-12 lg:py-16" aria-labelledby="product-images-title">
+          <div className="section-container">
+            <h2 id="product-images-title" className="text-2xl lg:text-3xl font-bold text-foreground mb-8">{partner.name}: Systeme und Raumkonzepte</h2>
+            <div className="grid sm:grid-cols-2 gap-x-8 gap-y-10">
+              {partner.media.map(image => (
+                <figure key={image.src}>
+                  <div className="aspect-[16/10] bg-card overflow-hidden rounded-lg">
+                    <img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" className="w-full h-full object-contain" />
+                  </div>
+                  <figcaption className="mt-4">
+                    <h3 className="text-base lg:text-lg font-semibold text-foreground">{image.title}</h3>
+                    <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{image.caption}</p>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Product Categories */}
       <section className="py-16 lg:py-24">
         <div className="section-container">

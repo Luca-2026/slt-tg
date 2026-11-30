@@ -1,5 +1,10 @@
 # Roadmap: SEO-Metadaten & Regionalseiten (08.11.2026)
 
+## Yealink-Bilder und Gegenprüfung (30.11.2026)
+- [x] Homepage-Hinweis auf derselben linken Achse wie Überschrift und übrige Inhalte; bei 1440/927 Pixeln im Browser bestätigt.
+- [x] Vier Nutzerbilder optimiert mit beschreibenden Alt-Texten, Asset-Provenienz und statischen Serverprofis-Kopien eingebunden; MeetingBoard-Abbildungen nicht als Pro-Generation ausgegeben.
+- [x] Herstellerseiten und Semrush-DE-SERP-Stichprobe geprüft; optionalen PTZ-Zoom, Mikrofonanzahl, Latenz und pauschale Raum-/Plattformversprechen korrigiert. 32 Tests und Browserabnahme bei 1440/927/390 Pixeln mit vier dekodierten Bildern, Canonical, FAQ und Anfrageweg bestanden; kein Rankingnachweis und keine Veröffentlichung.
+
 ## Banner und Yealink-Produkte (30.11.2026)
 - [x] Desktop-Banner im Textbereich zentriert; bei 1440 und 927 Pixeln Abstand zum Menü und Mittelachse im Browser geprüft.
 - [x] Semrush-DE-Suchdaten und Herstellerquellen recherchiert; dokumentiert in docs/yealink-recherche-2026-11-30.md.

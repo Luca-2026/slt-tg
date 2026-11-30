@@ -524,13 +524,13 @@ const guides: Record<string, GuideData> = {
         <p className="text-sm sm:text-base text-muted-foreground mb-4 leading-relaxed">
           Das MeetingBoard Pro ist Yealinks Flaggschiff unter den All-in-One-Konferenzsystemen. Es kombiniert 
           ein 4K-Multi-Touch-Display, ein leistungsstarkes Kamerasystem und professionelle Audiotechnik in einem 
-          eleganten Gehäuse. In nur 10 Minuten aufgebaut, ersetzt es separate Bildschirme, Kameras, Mikrofone 
-          und Lautsprecher – ideal für Unternehmen, die Kabelchaos reduzieren und Meetings effizienter gestalten wollen.
+          Gehäuse. Die All-in-One-Bauweise reduziert separate Bildschirme, Kameras, Mikrofone 
+          und Lautsprecher. Montage, Raumkonto, Netzwerk und Abnahme bleiben Teil der Installation; eine pauschale Inbetriebnahmezeit wäre dafür nicht belastbar.
         </p>
 
         <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-3 sm:mb-4 mt-8 sm:mt-12">Verfügbare Größen & Raumempfehlung</h2>
         <p className="text-sm sm:text-base text-muted-foreground mb-4 leading-relaxed">
-          Das MeetingBoard Pro ist in drei Displaygrößen erhältlich, die jeweils für unterschiedliche Raumtypen optimiert sind:
+          Das MeetingBoard Pro ist in drei Displaygrößen erhältlich. Die Auswahl richtet sich nach Sichtabstand, Inhalt und Montageplatz – nicht nach einer festen Personengrenze:
         </p>
         <div className="overflow-x-auto -mx-4 sm:mx-0 mb-6">
           <table className="w-full text-xs sm:text-sm border-collapse min-w-[500px]">
@@ -538,28 +538,28 @@ const guides: Record<string, GuideData> = {
               <tr className="border-b border-border bg-primary/5">
                 <th className="text-left p-3 font-semibold text-foreground">Modell</th>
                 <th className="text-left p-3 font-semibold text-foreground">Displaygröße</th>
-                <th className="text-left p-3 font-semibold text-foreground">Raumgröße</th>
-                <th className="text-left p-3 font-semibold text-foreground">Personenanzahl</th>
+                <th className="text-left p-3 font-semibold text-foreground">Planungsschwerpunkt</th>
+                <th className="text-left p-3 font-semibold text-foreground">Zu prüfen</th>
               </tr>
             </thead>
             <tbody className="text-muted-foreground">
               <tr className="border-b border-border/50">
                 <td className="p-3 font-medium text-foreground">MeetingBoard 65 Pro</td>
                 <td className="p-3">65 Zoll</td>
-                <td className="p-3">Klein</td>
-                <td className="p-3">1–6 Personen</td>
+                <td className="p-3">Kompakte Montagefläche</td>
+                <td className="p-3">Lesbarkeit am entferntesten Sitzplatz</td>
               </tr>
               <tr className="border-b border-border/50">
                 <td className="p-3 font-medium text-foreground">MeetingBoard 75 Pro</td>
                 <td className="p-3">75 Zoll</td>
-                <td className="p-3">Mittel / Open Space</td>
-                <td className="p-3">6–12 Personen</td>
+                <td className="p-3">Gemeinsame Inhaltsarbeit</td>
+                <td className="p-3">Sichtabstand und Erreichbarkeit der Touchfläche</td>
               </tr>
               <tr className="border-b border-border/50">
                 <td className="p-3 font-medium text-foreground">MeetingBoard 86 Pro</td>
                 <td className="p-3">86 Zoll</td>
-                <td className="p-3">Groß</td>
-                <td className="p-3">12–20 Personen</td>
+                <td className="p-3">Große Darstellungsfläche</td>
+                <td className="p-3">Wandlast, Montagehöhe und Raumakustik</td>
               </tr>
             </tbody>
           </table>
@@ -568,8 +568,8 @@ const guides: Record<string, GuideData> = {
         <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-3 sm:mb-4 mt-8 sm:mt-12">Triple-Kamerasystem mit KI</h2>
         <p className="text-sm sm:text-base text-muted-foreground mb-4 leading-relaxed">
           Das integrierte Kamerasystem besteht aus <strong>drei 50-Megapixel-Kameras</strong> mit Tele- und 
-          Weitwinkelobjektiven. Dank <strong>12-fachem PTZ-Zoom</strong> (Pan-Tilt-Zoom) werden selbst entfernte 
-          Teilnehmer gestochen scharf dargestellt. KI-gestützte Funktionen sorgen für ein natürliches Meetingerlebnis:
+          Weitwinkelobjektiven. Eine <strong>12-fache PTZ-Erweiterung</strong> (Pan-Tilt-Zoom) ist mit der optionalen 
+          <strong> MB-12X Pro</strong> möglich – sie ist keine integrierte Standardkamera. Die verfügbaren Kamerafunktionen hängen von Betriebsmodus und Firmware ab:
         </p>
         <Card className="mb-6 bg-primary/5 border-primary/20">
           <CardContent className="p-4 sm:p-6">
@@ -585,17 +585,17 @@ const guides: Record<string, GuideData> = {
 
         <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-3 sm:mb-4 mt-8 sm:mt-12">Professionelle Audiotechnik</h2>
         <p className="text-sm sm:text-base text-muted-foreground mb-6 leading-relaxed">
-          Mit <strong>36 Watt Stereo-Lautsprechern</strong> und <strong>16 MEMS-Mikrofonarrays</strong> liefert das 
-          MeetingBoard Pro kraftvollen, raumfüllenden Sound. Die KI-gestützte Rauschunterdrückung und 
-          Vollduplex-Audioverarbeitung sorgen für kristallklare Gespräche mit einer Reichweite von bis zu 12 Metern – 
-          auch in großen Meetingräumen wird jede Stimme klar erfasst.
+          Yealink nennt <strong>36 Watt Stereo-Lautsprecher</strong> und ein Array aus <strong>16 MEMS-Mikrofonen</strong>.
+          Rauschunterdrückung und Vollduplex-Audioverarbeitung unterstützen hybride Gespräche. Die angegebene 
+          Aufnahmeentfernung von bis zu 12 Metern ist ein Herstellerwert, keine Zusage vollständiger Raumabdeckung. 
+          Nachhall, Nebengeräusche und Sitzpositionen werden bei der Auslegung gesondert geprüft.
         </p>
 
         <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-3 sm:mb-4 mt-8 sm:mt-12">Interaktives Whiteboard</h2>
         <p className="text-sm sm:text-base text-muted-foreground mb-4 leading-relaxed">
           Das 4K-Touch-Display mit Anti-Glare-Beschichtung bietet ein natürliches Schreiberlebnis 
-          mit nur <strong>21 ms Latenz</strong>. Ob natives Microsoft Whiteboard, Zoom Whiteboard oder die 
-          Yealink-eigene Whiteboard-App – kollaboratives Arbeiten wird zum Kinderspiel:
+          mit einer vom Hersteller genannten <strong>21-ms-Latenz für das Yealink-Whiteboard</strong>. Dieser Wert gilt nicht pauschal für jede App oder Netzwerkverbindung.
+          Microsoft Whiteboard, Zoom Whiteboard und die Yealink-App stehen je Plattform und Betriebsmodus zur Verfügung:
         </p>
         <Card className="mb-6 bg-primary/5 border-primary/20">
           <CardContent className="p-4 sm:p-6">
@@ -613,8 +613,8 @@ const guides: Record<string, GuideData> = {
         <p className="text-sm sm:text-base text-muted-foreground mb-6 leading-relaxed">
           Das MeetingBoard Pro ist sowohl mit <strong>Windows-Compute</strong> (für Microsoft Teams Rooms) als auch 
           mit <strong>Android-Basis</strong> erhältlich. So können Sie die Plattform wählen, die am besten zu Ihrer 
-          bestehenden Infrastruktur passt. Das Gerät unterstützt neben Microsoft Teams auch Zoom und weitere 
-          Cloud-Meeting-Plattformen.
+          bestehenden Infrastruktur passt. Native Teams- beziehungsweise Zoom-Funktionen und BYOD sind getrennt zu prüfen;
+          andere Meetinganwendungen sind nicht automatisch als native Raumplattform freigegeben.
         </p>
 
         <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-3 sm:mb-4 mt-8 sm:mt-12">Montage & Zubehör</h2>
@@ -636,7 +636,7 @@ const guides: Record<string, GuideData> = {
               <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-accent mt-0.5 flex-shrink-0" /> <span><strong>Beratung & Raumplanung:</strong> Welche Größe und Konfiguration passt zu Ihrem Raum?</span></li>
               <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-accent mt-0.5 flex-shrink-0" /> <span><strong>Beschaffung:</strong> Direkte Lieferung über unsere Partnerkanäle</span></li>
               <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-accent mt-0.5 flex-shrink-0" /> <span><strong>Installation & Montage:</strong> Professionelle Wand- oder Standfußmontage inkl. Verkabelung</span></li>
-              <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-accent mt-0.5 flex-shrink-0" /> <span><strong>Inbetriebnahme & Konfiguration:</strong> Einrichtung mit Microsoft Teams, Zoom oder Ihrer bevorzugten Plattform</span></li>
+              <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-accent mt-0.5 flex-shrink-0" /> <span><strong>Inbetriebnahme & Konfiguration:</strong> Einrichtung der freigegebenen Teams-, Zoom- oder BYOD-Konfiguration</span></li>
               <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-accent mt-0.5 flex-shrink-0" /> <span><strong>Support & Wartung:</strong> Laufende Betreuung und schnelle Hilfe bei Fragen</span></li>
             </ul>
           </CardContent>

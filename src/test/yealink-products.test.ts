@@ -19,4 +19,14 @@ describe("Yealink manufacturer-verified accessory combinations", () => {
     expect(partner?.compatibility?.find(item => item.accessory === "RoomPanel / RoomPanel Plus")?.systems)
       .toEqual(["Unterstützte Teams- oder Zoom-Raumbuchung"]);
   });
+  it("keeps A40 camera and audio specifications distinct from A50", () => {
+    expect(partner?.modelTable?.rows.find(row => row.model === "MeetingBar A40")?.specs)
+      .toEqual({ cameraSensors: 2, sensorMegapixels: 48, microphones: 8, pickupMetres: 6 });
+    expect(partner?.modelTable?.rows.find(row => row.model === "MeetingBar A50")?.specs)
+      .toEqual({ cameraSensors: 3, sensorMegapixels: 50, microphones: 16, pickupMetres: 10 });
+  });
+  it("keeps the Pro board's 16 microphones separate from 16 microphone arrays", () => {
+    expect(partner?.modelTable?.rows.find(row => row.model === "MeetingBoard Pro")?.specs)
+      .toEqual({ cameraSensors: 3, sensorMegapixels: 50, microphones: 16, pickupMetres: 12 });
+  });
 });

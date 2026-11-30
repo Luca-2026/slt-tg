@@ -198,7 +198,7 @@ export function HeroSection() {
       <div className="hidden lg:block absolute inset-0"><HeroHotspots /></div>
       <div className="relative z-20 h-[100svh] flex flex-col justify-between px-5 pt-24 pb-4 sm:h-auto sm:block sm:w-full sm:max-w-7xl sm:mx-auto sm:px-6 sm:pt-32 sm:pb-16 lg:max-w-none lg:mx-0 lg:flex lg:items-end lg:justify-center lg:pr-16 xl:pr-24 lg:pt-36 lg:pb-16">
         <div className="shrink-0 flex flex-col gap-4 sm:block sm:max-w-md lg:max-w-lg lg:w-full">
-          <div className="self-start inline-flex items-center justify-center gap-2 px-3 py-1.5 lg:px-4 lg:py-2 rounded-full bg-accent/10 border border-accent/20 text-accent text-xs lg:text-sm font-medium sm:flex sm:w-fit sm:mx-auto sm:bg-accent/15 sm:border-accent/25 sm:mb-6 lg:mb-8 animate-fade-in">
+          <div className="self-start inline-flex items-center gap-2 px-3 py-1.5 lg:px-4 lg:py-2 rounded-full bg-accent/10 border border-accent/20 text-accent text-xs lg:text-sm font-medium sm:w-fit sm:bg-accent/15 sm:border-accent/25 sm:mb-6 lg:mb-8 animate-fade-in">
             <span className="w-1.5 h-1.5 lg:w-2 lg:h-2 rounded-full bg-accent animate-[pulse_3s_ease-in-out_infinite]" />
             <span><span className="hidden sm:inline">Installation &amp; Integration von </span>AV- &amp; IT-Lösungen</span>
           </div>
