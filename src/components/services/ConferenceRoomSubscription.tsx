@@ -52,7 +52,7 @@ export function ConferenceRoomSubscription({ compact = false }: { compact?: bool
               <p className="text-sm font-medium text-muted-foreground">Full-Service-Pakete ab</p>
               <p className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-primary">
                 <span className="text-5xl font-bold">{offer.monthlyPriceFrom} €</span>
-                <span className="text-base font-medium">/ Monat</span>
+                <span className="text-base font-medium">/ Raum / Monat</span>
               </p>
               <p className="mt-2 text-xs font-medium text-muted-foreground">{offer.priceNote}</p>
               <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">

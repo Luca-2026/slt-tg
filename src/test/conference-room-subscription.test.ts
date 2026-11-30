@@ -5,6 +5,9 @@ describe("confirmed conference-room subscription offer", () => {
   it("starts at 99 euros per month", () => {
     expect(offer).toMatchObject({ monthlyPriceFrom: 99, currency: "EUR", billingPeriod: "month" });
   });
+  it("charges the monthly entry price per room", () => {
+    expect(offer.billingUnit).toBe("room");
+  });
   it("includes hardware", () => {
     expect(offer.includedServices).toContain("hardware");
   });

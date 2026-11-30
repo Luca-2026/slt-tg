@@ -2,6 +2,7 @@ export const conferenceRoomSubscription = {
   monthlyPriceFrom: 99,
   currency: "EUR",
   billingPeriod: "month",
+  billingUnit: "room",
   priceIncludesVat: false,
   priceNote: "Alle Preise netto zzgl. gesetzlicher Umsatzsteuer.",
   anchor: "konferenzraum-abo",

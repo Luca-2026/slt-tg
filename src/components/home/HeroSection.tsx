@@ -2,6 +2,7 @@ import { isPrerendering, motionDisabled } from "@/lib/prerender";
 import { Link } from "react-router-dom";
 import { ArrowRight, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { conferenceRoomSubscription as offer } from "@/data/conferenceRoomSubscription";
 import { useCountUp } from "@/hooks/useCountUp";
 import { useState, useEffect, useLayoutEffect, useCallback, useRef } from "react";
 
@@ -216,10 +217,14 @@ export function HeroSection() {
               <Link to="/projekte"><Play className="hidden sm:block mr-2 h-5 w-5" />Referenzen<span className="hidden lg:inline">&nbsp;ansehen</span><ArrowRight className="sm:hidden ml-1.5 h-4 w-4" /></Link>
             </Button>
           </div>
-          <p className="sm:-mt-6 sm:mb-10 lg:mb-0 lg:mt-6 text-sm lg:text-base text-muted-foreground sm:text-hero-foreground/80">
-            Laufender Betrieb gesucht?{" "}
-            <Link to="/managed-services" className="font-medium text-accent underline underline-offset-4 hover:text-accent/80">Managed Services für Konferenztechnik</Link>
-          </p>
+          <div className="sm:-mt-6 sm:mb-10 lg:mb-0 lg:mt-6 border-l-2 border-accent pl-3 text-sm text-muted-foreground sm:text-hero-foreground/80">
+            <Link to={`/managed-services#${offer.anchor}`} className="inline-flex items-center gap-2 font-semibold text-accent underline underline-offset-4 hover:text-accent/80">
+              Neu: Konferenzräume im Abo<ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+            </Link>
+            <p className="mt-1">All-in-One: Vollausstattung, Installation &amp; Betrieb.</p>
+            <p className="mt-1 font-semibold text-foreground sm:text-hero-foreground">Zum Festpreis ab {offer.monthlyPriceFrom} € pro Raum / Monat.</p>
+            <p className="mt-1 text-xs">Netto zzgl. gesetzlicher Umsatzsteuer.</p>
+          </div>
         </div>
         <div className="sm:hidden flex-1 min-h-0 flex flex-col justify-center py-4"><InspirationSlider /></div>
         <div className="grid grid-cols-3 gap-3 rounded-xl bg-primary/90 p-4 shrink-0 sm:bg-transparent sm:rounded-none sm:p-0 sm:gap-6 sm:pt-6 sm:border-t sm:border-white/20 sm:max-w-md lg:max-w-lg lg:w-full lg:gap-8 lg:pt-0 lg:border-0 lg:mt-16 animate-fade-in-up">
