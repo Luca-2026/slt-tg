@@ -3,8 +3,7 @@ export const ROUTE_SELECTORS = {
   "/": ["[data-home-hero]", "main [data-state='closed']"],
   "/kontakt": ["main form", "main a[href^='tel:']", "main a[href^='mailto:']"],
   "/projektanfrage": ["main input#company", "main input#contactName"],
-  "/konferenzraumplaner": ["[data-scene-ready='true']", "main form"],
-  "/konferenzraumplaner/pruefliste": ["main form", "main input[type='password']"],
+  "/konferenzraumplaner": ["main a[href='https://raumplaner.slt-tg.de/']"],
 };
 
 // Passed directly to Playwright; keep this function self-contained.

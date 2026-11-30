@@ -1,11 +1,12 @@
 import { Link } from "react-router-dom";
 import { Mail, MapPin, Phone, Linkedin, Instagram, Facebook } from "lucide-react";
 import sltLogo from "@/assets/slt-logo.png";
+import { ROOM_PLANNER_URL } from "@/data/roomPlannerDestination";
 
 const footerLinks = {
   leistungen: [
     { name: "Lösungen im Überblick", href: "/loesungen" },
-    { name: "Konferenzraumplaner", href: "/konferenzraumplaner" },
+    { name: "Konferenzraumplaner", href: ROOM_PLANNER_URL },
     { name: "Managed Services & Wartung", href: "/managed-services" },
     { name: "Technologien", href: "/technologien" },
     { name: "Finanzierung", href: "/finanzierung" },
@@ -76,7 +77,7 @@ export function Footer() {
               <h3 className="text-[10px] font-semibold uppercase tracking-wider mb-1.5 text-primary-foreground/90">Leistungen</h3>
               <ul className="space-y-0.5">
                 {footerLinks.leistungen.map((l) => (
-                  <li key={l.name}><Link to={l.href} className="text-[11px] text-primary-foreground/75 hover:text-accent transition-colors leading-tight">{l.name}</Link></li>
+                  <li key={l.name}><Link to={l.href} target={l.href.startsWith("https://") ? "_blank" : undefined} rel={l.href.startsWith("https://") ? "noopener noreferrer" : undefined} className="text-[11px] text-primary-foreground/75 hover:text-accent transition-colors leading-tight">{l.name}{l.href.startsWith("https://") ? " ↗" : ""}</Link></li>
                 ))}
               </ul>
             </div>

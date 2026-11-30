@@ -6,6 +6,8 @@ SLT Technology Group GmbH & Co. KG plant, integriert und betreibt AV- und IT-Lö
 
 ## Lösungen und Services
 
+- [Konferenzraumplaner](https://raumplaner.slt-tg.de/): Eigenständige interaktive 3D-Vorplanung für Besprechungsräume der SLT Technology Group.
+
 - [Konferenzraum-Ausstattung](/konferenzraum-ausstattung): Planung und Integration von Besprechungsräumen.
 - [Videokonferenzanlage](/videokonferenzanlage): Kamera, Audio, Displays und Plattform-Integration.
 - [Digital Signage](/digital-signage): Displays, Content-Systeme und standortübergreifende Ausspielung.

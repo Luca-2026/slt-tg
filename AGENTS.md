@@ -1,4 +1,5 @@
 # Architecture rules
+- The public planner runs independently on its own subdomain; share its HTTPS destination across navigation and retain /konferenzraumplaner as a static SEO introduction, not an iframe or the retired editor, to avoid duplicate tools and preserve inbound links.
 - Keep manufacturer compatibility combinations, firmware requirements and public source links in the partner catalogue so comparisons remain verifiable without duplicating product claims.
 - Partner image metadata lives in the partner catalogue via a dedicated media catalogue with static public paths and asset provenance; keep pictured generations distinct from specification claims to prevent false product attribution.
 - Keep the conference-room subscription price and included service categories in one editorial catalogue shared by homepage and Managed Services, separate from CARE contracts, to avoid offer drift.

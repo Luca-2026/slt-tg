@@ -73,6 +73,11 @@
   # Services und Wartung dauerhaft im gemeinsamen Hub bündeln
   RewriteRule ^service-wartung/?$ /managed-services [R=301,L]
 
+  # Der eigenständige Raumplaner läuft auf seiner eigenen Subdomain.
+  # Den früheren internen Zugang schließen, den SEO-Einstieg beibehalten.
+  RewriteRule ^konferenzraumplaner/pruefliste/?$ /konferenzraumplaner [R=301,L]
+  RewriteRule ^api/room-planner[^/]*$ - [G,L]
+
   # Legacy links: real permanent redirects, not client-only navigation
   RewriteRule ^leistungen/?$ /loesungen [R=301,L]
   RewriteRule ^blog/?$ /ratgeber [R=301,L]

@@ -29,7 +29,6 @@ import Ratgeber from "./pages/Ratgeber";
 import RatgeberArticle from "./pages/RatgeberArticle";
 import KonferenzraumAusstattung from "./pages/KonferenzraumAusstattung";
 import Konferenzraumplaner from "./pages/Konferenzraumplaner";
-import KonferenzraumplanerPruefliste from "./pages/KonferenzraumplanerPruefliste";
 import ManagedServices from "./pages/ManagedServices";
 import DigitalSignage from "./pages/DigitalSignage";
 import Videokonferenzanlage from "./pages/Videokonferenzanlage";
@@ -81,7 +80,7 @@ const App = () => (
           <Route path="/blog/:slug" element={<BlogRedirect />} />
           <Route path="/konferenzraum-ausstattung" element={<KonferenzraumAusstattung />} />
           <Route path="/konferenzraumplaner" element={<Konferenzraumplaner />} />
-          <Route path="/konferenzraumplaner/pruefliste" element={<KonferenzraumplanerPruefliste />} />
+          <Route path="/konferenzraumplaner/pruefliste" element={<Navigate to="/konferenzraumplaner" replace />} />
           <Route path="/service-wartung" element={<Navigate to="/managed-services" replace />} />
           <Route path="/managed-services" element={<ManagedServices />} />
           <Route path="/digital-signage" element={<DigitalSignage />} />

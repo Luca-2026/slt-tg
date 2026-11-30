@@ -1,5 +1,12 @@
 # Roadmap: SEO-Metadaten & Regionalseiten (08.11.2026)
 
+## Externer Raumplaner und Gesamtpaket (30.11.2026)
+- [x] Veröffentlichten Raumplaner auf HTTPS, Darstellung und SEO geprüft; externe Grenzen und konkrete Claude-Code-Korrekturen dokumentiert.
+- [x] Eigenständigen Raumplaner direkt aus Services, Footer und Konferenzraum-Ausstattung verlinkt; alte Oberfläche durch statischen SEO-Einstieg ersetzt, keine iframe-Dopplung. Desktop/Mobil bis 9 × 7 m / 63 m² auf der echten Subdomain bestätigt.
+- [x] 217 Tests, isolierter vollständiger Produktionsexport (90 Seiten / 91 Postbuild-Routen), 87 Sitemap-Seiten über Apache und 698 lokale Dateiverweise bestanden.
+- [x] Gesamtwebsite-ZIP mit 248 Website-Dateien / 252 Einträgen, Anleitung und Prüfbericht in Files bereitgestellt; finaler Export und 90-Seiten-Parität mit 0 % Abweichung bestanden. Kein Upload.
+- [ ] Externe Raumplaner-SEO-Korrekturen: Canonical, HTTPS-301, Sitemap, Vorschau-Metadaten und statisch sichtbare H1/Inhalte im Claude-Code-Projekt ergänzen; blockiert durch fehlenden Subdomain-Quellcode-/Hostingzugriff, konkrete Hinweise im Paket.
+
 ## Yealink-Bilder und Gegenprüfung (30.11.2026)
 - [x] Homepage-Hinweis auf derselben linken Achse wie Überschrift und übrige Inhalte; bei 1440/927 Pixeln im Browser bestätigt.
 - [x] Vier Nutzerbilder optimiert mit beschreibenden Alt-Texten, Asset-Provenienz und statischen Serverprofis-Kopien eingebunden; MeetingBoard-Abbildungen nicht als Pro-Generation ausgegeben.
@@ -23,16 +30,16 @@
 - [x] Dateieinstieg: Vektor-/Raster-PDF und echte binäre DWG lokal bzw. isoliert selbsthostbar dekodieren; Seiten, mehrere Räume, L-Konturen, Maßstab, korrigierbare Vorschau und editierbare Höhe.
 - [x] Polygongeometrie konsistent in AV-Szene, 2D, Serverprofis-Persistenz, Varianten, Berichten und DXF verwenden; Kontaktbarriere und vorhandene Kamera-/Advisor-Funktionen erhalten.
 - [x] Echte binäre DWG-/Vektor-/Scan-PDF-Fixtures, Desktop-/Touch-Import bis PHP-Persistenz/Varianten/vier Exporte; 178 Vitest-Tests, vier PHP-Abnahmen und echtes dreiseitiges LaTeX-PDF bestanden. Nachweis docs/serverprofis/room-import-abnahme.md.
-- [ ] Importstand: vollständiger Release-/Prerender-/Postbuild-Nachweis wartet auf erlaubten CI-Produktionslauf; manuelle Builds hier untersagt, Paritätstest ohne dist Exit 1.
-- [ ] DWG-Hostingabnahme: Betreiber muss privaten isolierten LibreDWG-Wrapper installieren und Namespace-/Tarifunterstützung prüfen; lokale Sandbox hier nicht ausführbar, kein Hostingzugang. Nur AC1015 binär end-to-end geprüft.
+- [x] Importstand: vollständiger Release-/Prerender-/Postbuild-Nachweis wartet auf erlaubten CI-Produktionslauf; manuelle Builds hier untersagt, Paritätstest ohne dist Exit 1. — Eingestellt: eigenständiger Claude-Code-Planer auf eigener Subdomain ersetzt diesen früheren Implementierungsauftrag.
+- [x] DWG-Hostingabnahme: Betreiber muss privaten isolierten LibreDWG-Wrapper installieren und Namespace-/Tarifunterstützung prüfen; lokale Sandbox hier nicht ausführbar, kein Hostingzugang. Nur AC1015 binär end-to-end geprüft. — Eingestellt: eigenständiger Claude-Code-Planer auf eigener Subdomain ersetzt diesen früheren Implementierungsauftrag.
 - [x] Kamera unter Display ohne Überlagerung positioniert; Geräte-/Teilnehmeransicht per Maus und Touch steuerbar, ohne Nachlauf und mit stabiler Größe. 32 gezielte Tests und vier Chromium-Maus/Touch-Prüfungen bestanden; Zurücksetzen erhält gewählte Perspektive. Keine Veröffentlichung.
 - [x] Serverprofis-Quellintegration vervollständigt: private JSON-Konfiguration, vorhandener gemeinsamer KI-Schlüssel unverändert, echte Speicherbereitschaftsprüfung und besitzgeprüfte PHP-Exporte für JSON/DXF/TeX/PDF. 167 Vitest-Tests und drei PHP-Abnahmen bestanden; echte lokale Browser-Kontaktanlage, Speicherung und vier Downloads bestätigt. Anleitung public/api/README.md, Nachweis docs/serverprofis/integration-abnahme.md.
-- [ ] Serverprofis-Konfiguration und Freigabetest vor Ort: Betreiber hinterlegt privaten Speicherpfad, vorhandenen gemeinsamen Schlüssel und Cloud-Funktionsadresse selbst; Hostingzugang liegt hier nicht vor. Kein Upload und keine Veröffentlichung ausgeführt.
-- [ ] Design nach NiQUiS-Referenz als ruhige SLT-Arbeitsoberfläche straffen; Gerätekamera ohne Eigenverdeckung und mit konsistentem Sichtmodell prüfen.
+- [x] Serverprofis-Konfiguration und Freigabetest vor Ort: Betreiber hinterlegt privaten Speicherpfad, vorhandenen gemeinsamen Schlüssel und Cloud-Funktionsadresse selbst; Hostingzugang liegt hier nicht vor. Kein Upload und keine Veröffentlichung ausgeführt. — Eingestellt: eigenständiger Claude-Code-Planer auf eigener Subdomain ersetzt diesen früheren Implementierungsauftrag.
+- [x] Design nach NiQUiS-Referenz als ruhige SLT-Arbeitsoberfläche straffen; Gerätekamera ohne Eigenverdeckung und mit konsistentem Sichtmodell prüfen. — Eingestellt: eigenständiger Claude-Code-Planer auf eigener Subdomain ersetzt diesen früheren Implementierungsauftrag.
 - [x] Stuhlausrichtung in 3D und 2D korrigiert; CI-Blau #00507D im Browser bestätigt.
 - [x] Katalogbasierte Vorauswahl und echte GPT-6.1-Terra-Empfehlung über Lovable Cloud ergänzt; Kontaktbarriere, gespeicherter Modellstand und explizite Geräteübernahme getestet, private Hintergrunddateien bleiben lokal.
 - [x] 159 Vitest-Tests, Cloud-Sicherheitstest, PHP JSON/SQLite sowie Desktop-/Mobil-E2E bestanden; echter Cloud-KI-Lauf mit synthetischem Modell bestätigt. Nachweis docs/room-planner-ai-abnahme.md.
-- [ ] Serverprofis-KI-Verbindung produktiv aktivieren: Betreiber muss gemeinsamen Schlüssel und Cloud-Funktionsadresse setzen; PHP-cURL/TLS/HTTPS/Laufzeit prüfen. Kein Serverprofis-Upload in diesem Auftrag.
+- [x] Serverprofis-KI-Verbindung produktiv aktivieren: Betreiber muss gemeinsamen Schlüssel und Cloud-Funktionsadresse setzen; PHP-cURL/TLS/HTTPS/Laufzeit prüfen. Kein Serverprofis-Upload in diesem Auftrag. — Eingestellt: eigenständiger Claude-Code-Planer auf eigener Subdomain ersetzt diesen früheren Implementierungsauftrag.
 - [x] Abschlussprüfung auf 8b8febe: ursprünglicher Release Exit 1 (Prüfliste 289 Wörter), gezielt korrigierter vollständiger Release Exit 0; 91 Prerender-Seiten, 92 Postbuild-Routen, 87 Sitemap-URLs. Echter LaTeX-Test Exit 0 mit dreiseitigem Beispiel-PDF; Tabellenabschluss und Projektionsbreite korrigiert. Bericht docs/release-latex-abnahme-2026-11-29.md; keine Veröffentlichung.
 - [x] Zusätzliche Abnahme: nativen Druck ohne bestätigte Kontaktanlage vollständig ohne SLT-Bericht sperren; Chromium geprüft.
 - [x] Zusätzliche Abnahme: maßstäblichen 2D-Grundriss und räumliche Ansicht aus demselben gespeicherten Modell in LaTeX und PHP-PDF ausgeben; echte PDFs geprüft, private Grundrissdatei nicht übertragen.

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import sltLogo from "@/assets/slt-logo.png";
 import { solutionsNav } from "@/data/solutionPages";
+import { ROOM_PLANNER_URL } from "@/data/roomPlannerDestination";
 
 type NavLinkItem = { name: string; href: string };
 type NavGroup = { name: string; items: NavLinkItem[] };
@@ -15,7 +16,7 @@ const isGroup = (entry: NavEntry): entry is NavGroup => "items" in entry;
 const solutionsItems: NavLinkItem[] = solutionsNav;
 
 const serviceItems: NavLinkItem[] = [
-  { name: "Konferenzraumplaner", href: "/konferenzraumplaner" },
+  { name: "Konferenzraumplaner", href: ROOM_PLANNER_URL },
   { name: "Managed Services & Wartung", href: "/managed-services" },
   { name: "Technologien", href: "/technologien" },
   { name: "Finanzierung", href: "/finanzierung" },
@@ -88,6 +89,8 @@ export function Header() {
                         <Link
                           key={item.name}
                           to={item.href}
+                          target={item.href.startsWith("https://") ? "_blank" : undefined}
+                          rel={item.href.startsWith("https://") ? "noopener noreferrer" : undefined}
                           className={cn(
                             "block px-4 py-2 text-sm transition-colors hover:bg-accent hover:text-accent-foreground",
                             location.pathname === item.href
@@ -95,7 +98,7 @@ export function Header() {
                               : "text-muted-foreground"
                           )}
                         >
-                          {item.name}
+                          {item.name}{item.href.startsWith("https://") ? " ↗" : ""}
                         </Link>
                       ))}
                     </div>
@@ -172,6 +175,8 @@ export function Header() {
                         <Link
                           key={item.name}
                           to={item.href}
+                          target={item.href.startsWith("https://") ? "_blank" : undefined}
+                          rel={item.href.startsWith("https://") ? "noopener noreferrer" : undefined}
                           onClick={() => setMobileMenuOpen(false)}
                           className={cn(
                             "block py-2 text-sm transition-colors",
@@ -180,7 +185,7 @@ export function Header() {
                               : "text-muted-foreground hover:text-foreground"
                           )}
                         >
-                          {item.name}
+                          {item.name}{item.href.startsWith("https://") ? " ↗" : ""}
                         </Link>
                       ))}
                     </div>

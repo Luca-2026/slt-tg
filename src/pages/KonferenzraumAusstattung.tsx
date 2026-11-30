@@ -5,6 +5,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { ROOM_PLANNER_URL } from "@/data/roomPlannerDestination";
 import { scrollReveal, useScrollAnimation } from "@/hooks/useScrollAnimation";
 import {
   ArrowRight,
@@ -250,6 +251,9 @@ const KonferenzraumAusstattung = () => {
               Anwendungsfälle. Die konkrete Planung erfolgt herstellerneutral und
               projektspezifisch.
             </p>
+            <Button asChild className="mt-6">
+              <a href={ROOM_PLANNER_URL} target="_blank" rel="noopener noreferrer">Konferenzraum online planen ↗</a>
+            </Button>
 
             <div className="flex flex-wrap justify-center gap-2 mt-10">
               {roomTypes.map((r) => (
@@ -280,13 +284,15 @@ const KonferenzraumAusstattung = () => {
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
-              { to: "/konferenzraumplaner", label: "Konferenzraum interaktiv in 2D und 3D vorplanen" },
+              { to: ROOM_PLANNER_URL, label: "Konferenzraum interaktiv in 3D vorplanen ↗" },
               { to: "/videokonferenzanlage", label: "Videokonferenzanlage planen und installieren lassen" },
               { to: "/digital-signage", label: "Digital Signage für Unternehmen umsetzen lassen" },
             ].map((l) => (
               <Link
                 key={l.to}
                 to={l.to}
+                target={l.to.startsWith("https://") ? "_blank" : undefined}
+                rel={l.to.startsWith("https://") ? "noopener noreferrer" : undefined}
                 className="group flex h-full flex-col justify-between gap-3 p-5 rounded-xl border border-border bg-card hover:border-primary/40 hover:shadow-md transition-all"
               >
                 <span className="block text-sm font-medium text-foreground leading-snug group-hover:text-primary transition-colors">
