@@ -8,6 +8,13 @@
       "when": 1795954191172,
       "tag": "0000_remove_legacy_cv_read_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796051740818,
+      "tag": "0001_tighten_job_application_inserts",
+      "breakpoints": true
     }
   ]
 }
