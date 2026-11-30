@@ -11,7 +11,7 @@ function CountUpStat({ end, suffix, label }: { end: number; suffix: string; labe
   const { count, ref } = useCountUp({ end, duration: 2000 });
   
   return (
-    <div className="text-center" ref={ref}>
+    <div className="text-center sm:text-left" ref={ref}>
       <div className="text-2xl sm:text-3xl lg:text-4xl short:text-3xl font-bold text-hero-foreground/80">
         {count}{suffix}
       </div>
