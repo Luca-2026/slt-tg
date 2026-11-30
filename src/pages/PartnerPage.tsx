@@ -210,6 +210,32 @@ const PartnerPage = () => {
       )}
 
       {/* Vertiefende Abschnitte */}
+      {partner.compatibility && (
+        <section className="py-16 lg:py-24 bg-muted/30" id="kompatibilitaet">
+          <div className="section-container">
+            <h2 className="text-2xl lg:text-3xl font-bold text-foreground mb-4">{partner.name}: Zubehör und Kompatibilität</h2>
+            <p className="text-sm lg:text-base text-muted-foreground max-w-3xl mb-8">Freigegebene Kombinationen statt pauschaler Kompatibilitätsversprechen. Vor Bestellung prüfen wir Gerätemodus, Firmware, Verkabelung und Lizenzierung Ihrer konkreten Konfiguration.</p>
+            <div className="overflow-x-auto border border-border rounded-lg" tabIndex={0} role="region" aria-label="Zubehör-Kompatibilitätsvergleich">
+              <table className="w-full min-w-[720px] text-left text-sm">
+                <thead><tr className="bg-card">{["Zubehör", "Passendes System", "Aufgabe", "Voraussetzungen & Grenzen"].map(label => <th key={label} scope="col" className="p-4 border-b border-border font-semibold text-foreground">{label}</th>)}</tr></thead>
+                <tbody>{partner.compatibility.map(item => (
+                  <tr key={item.accessory} className="border-b border-border last:border-0">
+                    <th scope="row" className="p-4 align-top font-semibold text-foreground">{item.accessory}</th>
+                    <td className="p-4 align-top text-muted-foreground">{item.systems.join(" / ")}</td>
+                    <td className="p-4 align-top text-muted-foreground">{item.purpose}</td>
+                    <td className="p-4 align-top text-muted-foreground">{item.requirement}</td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            </div>
+            {partner.sources && <div className="mt-6">
+              <h3 className="text-sm font-semibold text-foreground mb-3">Herstellerquellen zur Produktauswahl</h3>
+              <ul className="space-y-2 text-sm">{partner.sources.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">{source.label} ↗</a></li>)}</ul>
+            </div>}
+          </div>
+        </section>
+      )}
+
       {partner.sections && partner.sections.length > 0 && (
         <section className="py-16 lg:py-24 bg-card/50">
           <div className="section-container">

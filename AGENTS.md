@@ -1,4 +1,5 @@
 # Architecture rules
+- Keep manufacturer compatibility combinations, firmware requirements and public source links in the partner catalogue so comparisons remain verifiable without duplicating product claims.
 - Keep the conference-room subscription price and included service categories in one editorial catalogue shared by homepage and Managed Services, separate from CARE contracts, to avoid offer drift.
 - Production postbuild validates exported content routes in JavaScript-disabled Chromium for 300 visible main-text words, H1, hero uniqueness, FAQ schemas and canonical; only /404.html omits word-count and canonical requirements and instead requires HTTP 404 and noindex, because it is an error response rather than indexable content.
 - JsonLd owns one reusable head slot; Layout and the static exporter resolve the same global and route schemas, and visible FAQ blocks share their editorial arrays with the schema catalogue to prevent duplication and drift.

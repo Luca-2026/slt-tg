@@ -728,7 +728,7 @@ const PARTNER_SEO_TITLES: Record<string, string> = {
   shure: "Shure Partner NRW | SLT Technology Group",
   huddly: "Huddly Partner NRW | SLT Technology Group",
   barco: "Barco ClickShare Partner | SLT Technology Group",
-  yealink: "Yealink Partner NRW | SLT Technology Group",
+  yealink: "Yealink A40, A50 & MeetingBoard | SLT Technology Group",
   cisco: "Cisco Netzwerk-Lösungen | SLT Technology Group",
 };
 

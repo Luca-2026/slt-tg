@@ -74,7 +74,7 @@ const guides: Record<string, GuideData> = {
               <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" /> <span><strong>Displays:</strong> 1–2× professionelle Displays (65–86 Zoll), optional Dual-Screen</span></li>
               <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" /> <span><strong>Kamera:</strong> PTZ-Kamera oder KI-gestützte Kamera mit Sprecherverfolgung (z. B. Huddly L1, AVer CAM570)</span></li>
               <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" /> <span><strong>Audio:</strong> Dedizierte Deckenmikrofone oder Tischmikrofone + externe Lautsprecher</span></li>
-              <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" /> <span><strong>Steuerung:</strong> Touch-Panel (z. B. Crestron TSW, Yealink RoomPanel) für One-Touch-Join</span></li>
+              <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" /> <span><strong>Steuerung:</strong> Passende Touchkonsole für One-Touch-Join (z. B. Yealink CTP25 an A40/A50); RoomPanel dient separat der Raumbuchung</span></li>
               <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" /> <span><strong>Netzwerk:</strong> Kabelgebundene Anbindung (Cat6a), PoE für Peripheriegeräte</span></li>
             </ul>
           </CardContent>
@@ -620,8 +620,9 @@ const guides: Record<string, GuideData> = {
         <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-3 sm:mb-4 mt-8 sm:mt-12">Montage & Zubehör</h2>
         <p className="text-sm sm:text-base text-muted-foreground mb-4 leading-relaxed">
           Ob Wandmontage oder mobiler Standfuß – das MeetingBoard Pro ist für verschiedene Einsatzszenarien konzipiert. 
-          Optionales Zubehör wie das <strong>Yealink CTP25 Touch-Panel</strong> für die Raumsteuerung oder 
-          externe Erweiterungsmikrofone ergänzen das System bei Bedarf.
+          Optionales Zubehör wie das <strong>Yealink CTP25 Touch-Panel</strong> für die Raumsteuerung im Android-Betrieb oder 
+          freigegebene Erweiterungsmikrofone ergänzen das System bei Bedarf. Windows-Konfigurationen benötigen das dafür vorgesehene Bedienpanel.
+          Den <Link to="/partner/yealink#kompatibilitaet" className="text-primary underline underline-offset-4">Zubehör- und Kompatibilitätsvergleich für Yealink</Link> finden Sie auf unserer Herstellerseite.
         </p>
 
         <Card className="bg-accent/10 border-accent/20 mb-6 sm:mb-8 mt-8">

@@ -1,5 +1,10 @@
 # Roadmap: SEO-Metadaten & Regionalseiten (08.11.2026)
 
+## Banner und Yealink-Produkte (30.11.2026)
+- [x] Desktop-Banner im Textbereich zentriert; bei 1440 und 927 Pixeln Abstand zum Menü und Mittelachse im Browser geprüft.
+- [x] Semrush-DE-Suchdaten und Herstellerquellen recherchiert; dokumentiert in docs/yealink-recherche-2026-11-30.md.
+- [x] Bestehende Yealink-Seite um A40, A40/A50-Vergleich und Zubehör-Kompatibilitäten erweitert; RoomPanel-Verwechslung im Ratgeber korrigiert. 30 Tests und Browserprüfung bei 1440/927/390 Pixeln bis Projektanfrage bestanden; keine Veröffentlichung.
+
 ## Konferenzräume im Abo (30.11.2026)
 - [x] Full-Service-Angebot ab 99 Euro/Monat prominent unter Managed Services und mit Einstieg auf der Startseite ergänzt; 15 Preis-/Leistungs-/CARE-Tests bestanden, Navigation mobil/desktop bis Projektanfrage ohne Versand geprüft.
 - [x] Abo-Grafik eingebunden: Techniker-Foto zur Inbetriebnahme als optimierte statische Kopie unter /assets/services, zusätzlich CDN-Provenienz-Zeiger.

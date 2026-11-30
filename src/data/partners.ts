@@ -59,6 +59,14 @@ export interface PartnerRelatedLink {
   description: string;
 }
 
+export interface PartnerCompatibility {
+  accessory: string;
+  systems: string[];
+  purpose: string;
+  requirement: string;
+  minimumFirmware?: Record<string, string>;
+}
+
 export interface Partner {
   slug: string;
   name: string;
@@ -79,6 +87,8 @@ export interface Partner {
   modelTable?: PartnerModelTable;
   sections?: PartnerSection[];
   relatedLinks?: PartnerRelatedLink[];
+  compatibility?: PartnerCompatibility[];
+  sources?: { label: string; url: string }[];
 }
 
 
@@ -658,7 +668,7 @@ export const partners: Partner[] = [
     fullName: "Yealink Network Technology Co., Ltd.",
     headline: "Yealink Partner – Teams Rooms, MeetingBars und MeetingBoards",
     description:
-      "SLT Technology Group integriert Yealink-Videokonferenz-Endgeräte, MeetingBars und MeetingBoards in Microsoft Teams Rooms- und Zoom-Rooms-Umgebungen.",
+      "Yealink A40, A50 und MeetingBoard Pro im Vergleich: Teams Rooms, CTP25 und Zubehör-Kompatibilität. Planung und Betrieb durch SLT Technology Group.",
     longDescription:
       "Yealink bietet ein breites Portfolio an Microsoft-Teams- und Zoom-zertifizierten Raumsystemen, von MeetingBars (All-in-One Soundbar mit Kamera) über MeetingBoards (interaktive Displays mit Whiteboard) bis hin zu Telefonen und Headsets. Wir setzen Yealink dort ein, wo standardisierte Raumkonzepte und ein gutes Preis-Leistungs-Verhältnis im Vordergrund stehen.",
     categories: [
@@ -669,6 +679,7 @@ export const partners: Partner[] = [
           "Yealink MeetingBar A10",
           "Yealink MeetingBar A20",
           "Yealink MeetingBar A30",
+          "Yealink MeetingBar A40",
           "Yealink MeetingBar A50",
         ],
 
@@ -677,6 +688,11 @@ export const partners: Partner[] = [
         name: "MeetingBoard",
         description: "Interaktives Display mit integrierter Kamera, Audio und Whiteboard-Funktion",
         products: ["Yealink MeetingBoard Pro (65\" / 75\" / 86\")"],
+      },
+      {
+        name: "Raumbedienung & Buchung",
+        description: "Touchkonsole im Raum und separates Buchungspanel an der Tür – mit unterschiedlichen Aufgaben",
+        products: ["Yealink CTP25 Touchkonsole", "Yealink RoomPanel / RoomPanel Plus", "Yealink CTP18 für A10 / A20 / A30"],
       },
       {
         name: "Headsets & Konferenztelefone",
@@ -712,12 +728,12 @@ export const partners: Partner[] = [
       {
         question: "Welche MeetingBar passt zu welcher Raumgröße?",
         answer:
-          "Yealink gibt für die MeetingBar A10 Räume mit rund 1–5 Personen (Huddle/Fokusraum) an, für die A20 kleine bis mittlere Räume mit etwa 6–10 Personen und für die A30 mittelgroße Räume. Die A50 mit Triple-Kamerasystem (Schärfebereich laut Hersteller 0,7–8 m) und einer Mikrofon-Reichweite von bis zu 10 Metern ist für mittlere bis große Räume ausgelegt. Wir prüfen die Auswahl immer gegen Raumgeometrie, Akustik und Displaygröße.",
+          "Die MeetingBar A40 ist für kleine bis mittlere Besprechungsräume ausgelegt; die A50 erweitert die Auswahl um ein Triple-Kamerasystem. A10 und A30 bleiben bei Bestandsräumen relevant. Die A20 wird in der Hersteller-Produktübersicht als End of Service geführt und ist daher keine Standardempfehlung für neue Rollouts. Wir prüfen Raumtiefe, Sitzpositionen, Akustik und Erweiterungen statt allein die Personenzahl.",
       },
       {
         question: "Sind Yealink-Raumsysteme für Microsoft Teams zertifiziert?",
         answer:
-          "Ja. Die MeetingBar-Serie (A10, A20, A30, A50) ist von Yealink als Microsoft Teams Rooms on Android geführt, die MeetingBoard Pro zusätzlich für Zoom Rooms. Für BYOD-Szenarien lassen sich die Geräte in den USB-/BYOD-Modus umschalten und mit dem eigenen Notebook nutzen.",
+          "Yealink führt A40 und A50 als Microsoft Teams Rooms on Android; das MeetingBoard Pro ist ebenfalls für Teams- und Zoom-Rooms-Szenarien vorgesehen. Plattform, Gerätemodus und Lizenzierung werden je Konfiguration geprüft. BYOD mit dem eigenen Notebook erfordert den passenden Anschluss beziehungsweise freigegebenes Zubehör und ersetzt keine native Raumlizenz.",
       },
       {
         question: "Wie lässt sich ein Yealink-Rollout über mehrere Standorte betreiben?",
@@ -727,14 +743,22 @@ export const partners: Partner[] = [
       {
         question: "Was ist bei Erweiterungen und Zubehör zu beachten?",
         answer:
-          "Die MeetingBar A20 und A30 lassen sich mit dem Yealink RoomPanel und dem drahtlosen VCM36-Mikrofon erweitern; an die A30 lassen sich laut Hersteller bis zu vier WPP30 Wireless Presentation Pods koppeln. Bei der MeetingBoard Pro ist zu beachten, dass die PTZ-Kameras der ersten MeetingBoard-Generation nicht kompatibel sind – hier wird die MB-12X Pro benötigt.",
+          "CTP25 ist die Touchkonsole für A40, A50 und MeetingBoard Pro im Android-Betrieb. A10, A20 und A30 verwenden CTP18, nicht CTP25. RoomPanel dient dagegen der Raumbuchung und ist weder Mikrofon noch Meeting-Steuerung. Erweiterungsmikrofone benötigen modellabhängig freigegebene Firmware; verschiedene Mikrofonmodelle dürfen laut Hersteller-Kompatibilitätsliste nicht gemischt werden.",
+      },
+      {
+        question: "Yealink MeetingBar A40 oder A50 – welches System passt?",
+        answer: "Die A40 kombiniert zwei 48-MP-Kameras und ist eine Option für kleine bis mittlere Räume mit vorhandenem Display. Die A50 nutzt drei 50-MP-Kameras. Entscheidend ist, wie gut die tatsächlichen Sitzplätze erfasst werden, nicht allein die Sensorauflösung. Beide nutzen CTP25; bei größeren oder akustisch schwierigen Räumen prüfen wir zusätzliche Mikrofone und alternative modulare Systeme.",
+      },
+      {
+        question: "Funktioniert Yealink CTP25 mit jeder MeetingBar?",
+        answer: "Nein. Yealink listet CTP25 für A40 und A50, nicht für A10, A20 oder A30. Für diese älteren MeetingBars ist CTP18 vorgesehen. Beim MeetingBoard Pro ist außerdem zwischen Android- und Windows-Konfiguration zu unterscheiden: Die Windows-Variante nutzt ein anderes Bedienkonzept. Konsole, Host und Firmware müssen zusammenpassen.",
       },
     ],
     modelTable: {
       title: "Yealink Raumsysteme im Vergleich",
       intro:
         "Herstellerangaben von yealink.com als Orientierung für die Raumzuordnung. Verbindliche Auslegung erfolgt nach Aufmaß und Akustikbetrachtung.",
-      columns: ["Modell", "Raumgröße laut Hersteller", "Technische Eckdaten"],
+      columns: ["Modell", "Einsatz & Einordnung", "Technische Eckdaten"],
       rows: [
         {
           model: "MeetingBar A10",
@@ -744,19 +768,24 @@ export const partners: Partner[] = [
         },
         {
           model: "MeetingBar A20",
-          roomFit: "6–10 Personen (kleiner bis mittlerer Raum)",
+          roomFit: "Bestandssystem – Hersteller führt End of Service (EoS)",
           highlights:
-            "20-MP-Sensor, 120° FOV, 8er-MEMS-Mikrofonarray bis 6 m, erweiterbar mit RoomPanel und VCM36",
+            "Bestandskompatibilität und Migration prüfen; CTP18 zur Raumbedienung. Kein CTP25, RoomPanel ist ein separates Buchungssystem.",
         },
         {
           model: "MeetingBar A30",
           roomFit: "mittelgroße Räume",
           highlights:
-            "8er-MEMS-Mikrofonarray bis 6 m, AI Framing, bis zu vier WPP30 Wireless Presentation Pods",
+            "Dual-Kamerasystem, CTP18; bis zu vier WPP30 koppelbar, jeweils nur einer gleichzeitig zur Inhaltsfreigabe nutzbar",
+        },
+        {
+          model: "MeetingBar A40",
+          roomFit: "Kleine bis mittlere Räume mit vorhandenem Display",
+          highlights: "Zwei 48-MP-Kameras, 110° horizontal / 54° vertikal, 8 MEMS-Mikrofone, zwei Lautsprecher; CTP25, Teams Rooms on Android und BYOD mit passender Anbindung",
         },
         {
           model: "MeetingBar A50",
-          roomFit: "mittlere bis große Räume",
+          roomFit: "Besprechungsräume – Raumtiefe und Sitzplätze individuell prüfen",
           highlights:
             "Triple-Kamerasystem (3×50 MP, Schärfebereich 0,7–8 m), 4K30-Ausgabe, Mikrofon-Pickup bis 10 m",
         },
@@ -777,10 +806,24 @@ export const partners: Partner[] = [
           "Die Entscheidung fällt in der Praxis über das Raumkonzept: Wo bereits ein Display vorhanden ist oder ein großes Bild benötigt wird, ist eine MeetingBar unter dem Display der wirtschaftliche Weg. Wo interaktiv gearbeitet wird – Whiteboarding, Workshops, Design Sessions – spielt das MeetingBoard Pro seine Stärken als All-in-One-Gerät mit Touch, Kamera und Audio aus.",
         ],
         bullets: [
-          "Bestehendes Display, Standard-Meetingraum → MeetingBar A10 / A20 / A30",
-          "Langer Konferenztisch, größerer Raum → MeetingBar A50 (Pickup bis 10 m)",
+          "Bestehendes Display, neue Standardräume → MeetingBar A40 / A50 nach Sicht- und Akustikprüfung",
+          "A10 / A30 im Bestand → Zubehör und Firmware prüfen; A20-EoS bei der Migration berücksichtigen",
           "Interaktive Zusammenarbeit, Whiteboarding → MeetingBoard Pro",
           "Zweites Display für Inhalt + Teilnehmende → MeetingBoard Pro mit HDMI-Out",
+        ],
+      },
+      {
+        title: "Yealink MeetingBar A40 vs. A50: Kameras, Raumtiefe und Erweiterungen",
+        paragraphs: [
+          "Die A40 verbindet zwei 48-MP-Kameras und ein integriertes Mikrofonarray mit einer kompakten Installation am vorhandenen Display. Die A50 setzt auf ein Triple-Kamerasystem mit drei 50-MP-Sensoren. Mehr Sensoren bedeuten jedoch nicht automatisch, dass jede Sitzposition in einem langen Boardroom ausreichend groß oder unverdeckt dargestellt wird. Wir vergleichen Blickwinkel, Tischposition, Abstand und die gewünschte Sprecheransicht anhand des konkreten Raums.",
+          "Für beide Systeme ist CTP25 die passende Touchkonsole. Zusätzliche Mikrofone werden gezielt geplant: Die Herstellerliste erlaubt bei der A40 bis zu zwei VCM35 Pro, bei der A50 bis zu drei – jeweils erst ab dem freigegebenen Firmwarestand. Die maximale Anzahl beschreibt Anschlusskompatibilität, nicht eine garantierte akustische Abdeckung. Für stark hallende Räume oder komplexe Tischformen prüfen wir eine separate Audio- und Kameralösung.",
+        ],
+      },
+      {
+        title: "Yealink CTP25 und RoomPanel: Bedienung ist nicht Buchung",
+        paragraphs: [
+          "CTP25 steht im Besprechungsraum und bedient das gekoppelte Konferenzsystem. Am MeetingBoard Pro kann die Verbindung im Android-Betrieb direkt über den VCH-Anschluss oder über das gemeinsame LAN erfolgen. Beim LAN-Betrieb gehören Stromversorgung, Erreichbarkeit und die Kopplung zum Installationskonzept. Für MeetingBoard-Pro-Konfigurationen mit Windows muss das hierfür vorgesehene Bedienpanel separat ausgewählt werden.",
+          "RoomPanel und RoomPanel Plus werden außerhalb des Raums montiert. Sie zeigen Verfügbarkeit und Termine an und ermöglichen Raumbuchung beziehungsweise Check-in mit der unterstützten Kalenderplattform. Sie ersetzen kein CTP25 und erweitern weder Kamera noch Audio einer MeetingBar. Die Einrichtung benötigt die passende Teams- oder Zoom-Konfiguration, Raumkonten und die jeweils erforderlichen Berechtigungen und Lizenzen.",
         ],
       },
       {
@@ -797,6 +840,20 @@ export const partners: Partner[] = [
         ],
       },
     ],
+    compatibility: [
+      { accessory: "CTP25", systems: ["MeetingBar A40", "MeetingBar A50", "MeetingBoard Pro (Android)"], purpose: "Meeting-Steuerung, Inhaltsfreigabe und BYOD je Betriebsmodus", requirement: "Nicht für A10 / A20 / A30; Host und Konsole mit passendem Firmwarestand. MeetingBoard Pro mit Windows separat planen." },
+      { accessory: "CTP18", systems: ["MeetingBar A10", "MeetingBar A20", "MeetingBar A30"], purpose: "Touchbedienung älterer MeetingBars", requirement: "Nicht als CTP25-Ersatz an A40 / A50 einplanen; Firmware von Konsole und Host abstimmen." },
+      { accessory: "VCM35 Pro", systems: ["MeetingBar A40", "MeetingBar A50"], purpose: "Zusätzliche Tischmikrofone: A40 bis zu 2, A50 bis zu 3", requirement: "A40 ab 289.320.0.94; A50 ab 323.320.0.71. Unterschiedliche Mikrofonmodelle nicht mischen.", minimumFirmware: { "MeetingBar A40": "289.320.0.94", "MeetingBar A50": "323.320.0.71" } },
+      { accessory: "MB-12X Pro", systems: ["MeetingBoard Pro"], purpose: "Externe Kamera für die Pro-Generation", requirement: "MB-CAM-6X / MB-CAM-12X der ersten MeetingBoard-Generation sind kein Ersatz; Betriebsmodus und Freigabe prüfen." },
+      { accessory: "RoomPanel / RoomPanel Plus", systems: ["Unterstützte Teams- oder Zoom-Raumbuchung"], purpose: "Termine, Verfügbarkeit und Buchung an der Tür", requirement: "Separates Kalender- und Buchungssystem, keine MeetingBar-Touchkonsole; Konten, Lizenzen und Plattformversion prüfen." },
+    ],
+    sources: [
+      { label: "Yealink: A40 und A50 im Herstellervergleich", url: "https://www.yealink.com/en/product-campare/microsoft-teams-rooms-meetingbar-a40_microsoft-teams-rooms-meetingbar-a50_roomsensor" },
+      { label: "Yealink: Zubehör-Kompatibilitätsliste und Mindest-Firmware", url: "https://support.yealink.com/docs/a40/rooms-accessories-compatibility-lists/e9da111603c2441c927bf39c4da3acf0" },
+      { label: "Yealink: CTP25 am MeetingBoard Pro koppeln", url: "https://support.yealink.com/docs/ctp25/pair-ctp25-with-yealink-meetingboard-pro/3a2c6fb93f2e460bba7df43e0d4dabda" },
+      { label: "Yealink: RoomPanel und Raumbuchung", url: "https://www.yealink.com/en/onepage/yealink-meeting-room-booking-system" },
+      { label: "Yealink: Produktfamilien und EoS-Kennzeichnung", url: "https://support.yealink.com/docs/a50/rooms-product-family/8ef6d73f8d2b46bfae70b3d923cc6d02" },
+    ],
     relatedLinks: [
       {
         label: "Konferenzraum-Ausstattung planen",
@@ -810,9 +867,10 @@ export const partners: Partner[] = [
       },
       {
         label: "Videokonferenz-Systeme",
-        href: "/loesungen",
+        href: "/videokonferenzanlage",
         description: "Lösungsüberblick für hybride Meetings und Multi-Site-Umgebungen.",
       },
+      { label: "MeetingBoard Pro im Detail", href: "/ratgeber/yealink-meetingboard-pro", description: "Displaygrößen, Whiteboard und Einsatzszenarien des All-in-One-Systems." },
     ],
     websiteUrl: "https://www.yealink.com",
 
