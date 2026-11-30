@@ -15,6 +15,9 @@ export default {
     extend: {
       screens: {
         nav: "1400px",
+        // Height-based steps keep the homepage hero, counters included, inside the first screen.
+        short: { raw: "(min-width: 640px) and (max-height: 920px)" },
+        tiny: { raw: "(min-width: 640px) and (max-height: 780px)" },
       },
       fontFamily: {
         sans: ['Montserrat', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
