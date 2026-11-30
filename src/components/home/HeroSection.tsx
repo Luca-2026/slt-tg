@@ -1,70 +1,10 @@
-import { isPrerendering, motionDisabled } from "@/lib/prerender";
+import { isPrerendering } from "@/lib/prerender";
 import { Link } from "react-router-dom";
 import { ArrowRight, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { conferenceRoomSubscription as offer } from "@/data/conferenceRoomSubscription";
 import { useCountUp } from "@/hooks/useCountUp";
-import { useState, useEffect, useLayoutEffect, useCallback, useRef } from "react";
-
-const inspirationImages = [
-  "/assets/inspirationen/gea-display.jpg",
-  "/assets/inspirationen/meetingraum-display.jpg",
-  "/assets/inspirationen/teams-room.jpg",
-  "/assets/inspirationen/konferenzraum-byod.jpg",
-  "/assets/inspirationen/dual-display.jpg",
-  "/assets/inspirationen/langeoog-sunset.jpg",
-  "/assets/inspirationen/langeoog-strand.jpg",
-];
-
-function InspirationSlider() {
-  const [current, setCurrent] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-
-  const next = useCallback(() => {
-    setCurrent((prev) => (prev + 1) % inspirationImages.length);
-  }, []);
-
-  useEffect(() => {
-    if (isPaused || motionDisabled()) return;
-    const timer = setInterval(next, 3500);
-    return () => clearInterval(timer);
-  }, [isPaused, next]);
-
-  return (
-    <div className="animate-fade-in-up h-full flex flex-col" style={{ animationDelay: "0.9s", animationFillMode: "forwards" }}>
-      <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-1 shrink-0">Inspirationen</p>
-      <div
-        className="relative rounded-xl overflow-hidden flex-1 min-h-0 sm:aspect-[2/1] sm:flex-none"
-        onTouchStart={() => setIsPaused(true)}
-        onTouchEnd={() => setIsPaused(false)}
-      >
-        {inspirationImages.map((src, i) => (
-          <img
-            key={src}
-            src={src}
-            alt={`Inspiration ${i + 1}`}
-            className="absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-in-out"
-            style={{ opacity: i === current ? 1 : 0 }}
-            loading={i === 0 ? "eager" : "lazy"}
-          />
-        ))}
-        {/* Dots */}
-        <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
-          {inspirationImages.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => setCurrent(i)}
-              className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${
-                i === current ? "bg-white w-4" : "bg-white/50"
-              }`}
-              aria-label={`Bild ${i + 1}`}
-            />
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
+import { useState, useLayoutEffect, useRef } from "react";
 
 function CountUpStat({ end, suffix, label }: { end: number; suffix: string; label: string }) {
   const { count, ref } = useCountUp({ end, duration: 2000 });
@@ -196,7 +136,7 @@ export function HeroSection() {
         <div className="hidden sm:block absolute inset-0 bg-gradient-to-r from-hero/90 via-hero/70 to-hero/30 lg:bg-gradient-to-l lg:from-hero/90 lg:via-hero/60 lg:to-transparent" />
       </div>
       <div className="hidden lg:block absolute inset-0"><HeroHotspots /></div>
-      <div className="relative z-20 h-[100svh] flex flex-col justify-between px-5 pt-24 pb-4 sm:h-auto sm:block sm:w-full sm:max-w-7xl sm:mx-auto sm:px-6 sm:pt-32 sm:pb-16 lg:max-w-none lg:mx-0 lg:flex lg:items-end lg:justify-center lg:pr-16 xl:pr-24 lg:pt-36 lg:pb-16">
+      <div className="relative z-20 flex flex-col gap-6 px-5 pt-24 pb-8 sm:gap-0 sm:w-full sm:max-w-7xl sm:mx-auto sm:px-6 sm:pt-32 sm:pb-16 lg:max-w-none lg:mx-0 lg:items-end lg:pr-16 xl:pr-24 lg:pt-28 lg:pb-12">
         <div className="shrink-0 flex flex-col gap-4 sm:block sm:max-w-md lg:max-w-lg lg:w-full">
           <div className="self-start inline-flex items-center gap-2 px-3 py-1.5 lg:px-4 lg:py-2 rounded-full bg-accent/10 border border-accent/20 text-accent text-xs lg:text-sm font-medium sm:w-fit sm:bg-accent/15 sm:border-accent/25 sm:mb-6 lg:mb-8 animate-fade-in">
             <span className="w-1.5 h-1.5 lg:w-2 lg:h-2 rounded-full bg-accent animate-[pulse_3s_ease-in-out_infinite]" />
@@ -206,7 +146,7 @@ export function HeroSection() {
             Medientechnik für Konferenzräume und hybride Zusammenarbeit
           </h1>
           <p className="text-sm font-medium text-primary sm:text-accent sm:mb-4">your digital future.</p>
-          <p className="text-base text-muted-foreground sm:text-hero-foreground/80 lg:text-lg leading-relaxed sm:mb-8 lg:mb-8 sm:max-w-sm lg:max-w-xl">
+          <p className="text-base text-muted-foreground sm:text-hero-foreground/80 lg:text-lg leading-relaxed sm:mb-8 lg:mb-6 sm:max-w-sm lg:max-w-xl">
             Für IT, Einkauf und Projektverantwortliche: Wir planen und integrieren AV-Technik für Ihre Konferenzräume – abgestimmt auf Plattformen, vorhandene Infrastruktur und den laufenden Betrieb. Von Krefeld und Bonn aus begleiten wir Ihr Projekt.
           </p>
           <div className="flex gap-3 sm:mb-10 lg:mb-0 lg:gap-4 animate-fade-in-up">
@@ -217,7 +157,7 @@ export function HeroSection() {
               <Link to="/projekte"><Play className="hidden sm:block mr-2 h-5 w-5" />Referenzen<span className="hidden lg:inline">&nbsp;ansehen</span><ArrowRight className="sm:hidden ml-1.5 h-4 w-4" /></Link>
             </Button>
           </div>
-          <div className="sm:-mt-6 sm:mb-10 lg:mb-0 lg:mt-6 border-l-2 border-accent pl-3 text-sm text-muted-foreground sm:text-hero-foreground/80">
+          <div className="sm:-mt-6 sm:mb-10 lg:mb-0 lg:mt-5 border-l-2 border-accent pl-3 text-sm text-muted-foreground sm:text-hero-foreground/80">
             <Link to={`/managed-services#${offer.anchor}`} className="inline-flex items-center gap-2 font-semibold text-accent underline underline-offset-4 hover:text-accent/80">
               Neu: Konferenzräume im Abo<ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
             </Link>
@@ -226,8 +166,7 @@ export function HeroSection() {
             <p className="mt-1 text-xs">Netto zzgl. gesetzlicher Umsatzsteuer.</p>
           </div>
         </div>
-        <div className="sm:hidden flex-1 min-h-0 flex flex-col justify-center py-4"><InspirationSlider /></div>
-        <div className="grid grid-cols-3 gap-3 rounded-xl bg-primary/90 p-4 shrink-0 sm:bg-transparent sm:rounded-none sm:p-0 sm:gap-6 sm:pt-6 sm:border-t sm:border-white/20 sm:max-w-md lg:max-w-lg lg:w-full lg:gap-8 lg:pt-0 lg:border-0 lg:mt-16 animate-fade-in-up">
+        <div className="grid grid-cols-3 gap-3 rounded-xl bg-primary/90 p-4 shrink-0 sm:bg-transparent sm:rounded-none sm:p-0 sm:gap-6 sm:pt-6 sm:border-t sm:border-white/20 sm:max-w-md lg:max-w-lg lg:w-full lg:gap-8 lg:pt-5 lg:mt-6 animate-fade-in-up">
           <CountUpStat end={305} suffix="+" label="Projekte" />
           <CountUpStat end={228} suffix="+" label="Zufriedene Kunden" />
           <CountUpStat end={10} suffix="+" label="Jahre Erfahrung" />
